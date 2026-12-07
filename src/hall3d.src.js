@@ -693,11 +693,12 @@ class Hall3D {
     const v = this.view
     v.insertAdjacentHTML('beforeend', `
       <div class="h3d-fade-t"></div><div class="h3d-fade-b"></div>
-      <div class="h3d-veil"><div><p>展廳開燈中</p><i></i></div></div>
+      <div class="h3d-veil"><p class="h3d-loading">展廳開燈中</p></div>
       <div class="h3d-card" aria-live="polite"><p class="k"></p><h2></h2><p class="s"></p><button class="go" type="button">進入這件作品 →</button></div>
       <nav class="h3d-map" aria-label="展區導覽"></nav>
       <div class="h3d-hint"><span class="mouse"><i></i></span><span class="tx">${coarse ? '往上滑，走進展廳' : '往下捲動，走進展廳'}</span></div>
       <button class="h3d-skip" type="button">略過展示廳，直接看作品 ↓</button>`)
+    { const ld = v.querySelector('.h3d-loading'); if (ld) ld.style.animationDelay = `-${Math.round(document.timeline ? document.timeline.currentTime % 1400 : 0)}ms` }
     this.$card = v.querySelector('.h3d-card'); this.$veil = v.querySelector('.h3d-veil'); this.$map = v.querySelector('.h3d-map'); this.$hint = v.querySelector('.h3d-hint')
   }
   buildMap() {

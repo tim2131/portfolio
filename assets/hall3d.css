@@ -10,10 +10,8 @@
 /* 上下漸層：跟頁首、下一段自然銜接 */
 .h3d-fade-t{position:absolute;left:0;right:0;top:0;height:20%;background:linear-gradient(180deg,color-mix(in srgb,var(--h3d-bg) 80%,transparent),transparent);pointer-events:none;z-index:2}
 .h3d-fade-b{position:absolute;left:0;right:0;bottom:0;height:24%;background:linear-gradient(0deg,color-mix(in srgb,var(--h3d-bg) 88%,transparent),color-mix(in srgb,var(--h3d-bg) 40%,transparent) 40%,transparent);pointer-events:none;z-index:2}
-.h3d-veil{position:absolute;inset:0;display:grid;place-items:center;z-index:6;background:radial-gradient(60% 50% at 50% 50%,#1E1A16,#141210);transition:opacity 1.2s ease .2s;pointer-events:none}
+.h3d-veil{position:absolute;inset:0;z-index:6;background:radial-gradient(60% 50% at 50% 50%,#4A423B,#3B3530);transition:opacity 1.2s ease .2s;pointer-events:none}
 .h3d-veil.off{opacity:0}
-.h3d-veil p{font:500 12px/1 var(--mono);letter-spacing:.32em;color:var(--accent);margin:0 0 14px;text-align:center}
-.h3d-veil i{display:block;width:120px;height:1px;background:linear-gradient(90deg,transparent,var(--accent),transparent);animation:h3dPulse 1.4s ease-in-out infinite}
 @keyframes h3dPulse{0%,100%{opacity:.25;transform:scaleX(.4)}50%{opacity:1;transform:scaleX(1)}}
 /* 說明卡 */
 .h3d-card{position:absolute;z-index:4;left:max(5vw,24px);bottom:max(7vh,56px);width:min(400px,calc(100vw - 48px));padding:22px 24px 20px;border-radius:3px;
@@ -74,7 +72,6 @@
 #main dl.meta dd{word-break:keep-all;overflow-wrap:anywhere}
 
 /* 淺色展廳：上下漸層、說明卡、導覽點改淺色 */
-.h3d-view[data-ui=light] .h3d-veil{background:radial-gradient(60% 50% at 50% 50%,#F6F2EA,#E8E2D7)}
 .h3d-view[data-ui=light] .h3d-card{background:linear-gradient(160deg,rgba(255,252,246,.86),rgba(240,234,224,.88) 70%);border-color:rgba(154,117,54,.28);box-shadow:0 30px 60px -34px rgba(60,44,20,.45)}
 .h3d-view[data-ui=light] .h3d-card .k{color:#8A6A33}
 .h3d-view[data-ui=light] .h3d-card h2{color:#1E1A16}
@@ -116,5 +113,9 @@
 /* 舊的平面展示廳一律不顯示：3D 載入前顯示同色載入畫面；不支援 3D 的裝置直接跳過展示廳 */
 section.hall:not([data-h3d]) > *{visibility:hidden!important}
 section.hall:not([data-h3d]){background:radial-gradient(60% 50% at 50% 50%,#4A423B,#3B3530)!important}
-html.h3d-pending section.hall:not([data-h3d])::after{content:"展廳開燈中";position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);font:500 12px/1 var(--mono);letter-spacing:.32em;color:#C9A86A;padding-bottom:16px;background:linear-gradient(90deg,transparent,#C9A86A,transparent) bottom/120px 1px no-repeat;animation:h3dPulse 1.4s ease-in-out infinite;z-index:5}
+html.h3d-pending section.hall:not([data-h3d])::after{content:"展廳開燈中";position:fixed;left:50%;top:50vh;top:50svh;transform:translate(-50%,-50%);z-index:5}
+/* 同一套載入字樣：頁面佔位與 3D 開燈畫面位置、底色、動畫完全一致，接手時不跳動 */
+html.h3d-pending section.hall:not([data-h3d])::after,.h3d-loading{font:500 12px/1 var(--mono);letter-spacing:.32em;color:#C9A86A;margin:0;padding:0 0 16px .32em;white-space:nowrap;background:linear-gradient(90deg,transparent,#C9A86A,transparent) bottom/120px 1px no-repeat;animation:h3dPulseTxt 1.4s ease-in-out infinite}
+.h3d-loading{position:fixed;left:50%;top:50vh;top:50svh;transform:translate(-50%,-50%)}
+@keyframes h3dPulseTxt{0%,100%{opacity:.55}50%{opacity:1}}
 html.h3d-none section.hall{display:none!important}
