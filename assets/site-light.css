@@ -1,4 +1,7 @@
 /* 網站內容區淺色主題（展廳以外的區塊） */
 :root{color-scheme:light;--paper:#F4F0E8;--surface:#ECE6DB;--surface-2:#E3DCCF;--surface-3:#D9D0C1;--ink:#1E1A16;--ink-2:#4F473E;--ink-3:#7A7064;--line:#DDD5C8;--line-2:#E7E0D4;--line-strong:#C6BBAA;--accent:#9A7536;--accent-soft:#EFE5D1;--accent-dark:#7A5B26;--on-accent:#FFFFFF;--amber:#9A7536}
 body{background:var(--paper)!important;color:var(--ink)}
-header.hd{background:linear-gradient(180deg,rgba(244,240,232,.94),rgba(244,240,232,.7) 62%,rgba(244,240,232,0))!important}
+/* 頁首：不透明米白底，不會透出後面的展廳 */
+header.hd{background:rgba(244,240,232,.96)!important;-webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px);border-bottom:1px solid #DDD5C8}
+header.hd .brand .en{color:#5E554A!important;opacity:1!important}
+header.hd .brand .zh{color:#1E1A16!important}

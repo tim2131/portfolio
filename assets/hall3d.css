@@ -115,3 +115,14 @@
 .h3d-view[data-ui=light] .h3d-map button.on span{text-shadow:0 0 8px rgba(244,240,232,.9)}
 .h3d-view[data-ui=light] .h3d-map .grp b{background:transparent}
 .h3d-view[data-ui=light] .h3d-map::before{right:13px}
+
+/* 展區導覽：米白霧面底板＋深色字（灰牆上也清楚） */
+.h3d-view[data-ui=light] .h3d-map,.h3d-view[data-ui=light] .h3d-map:hover{background:rgba(246,242,234,.9);-webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px);box-shadow:0 10px 30px -12px rgba(40,30,20,.45);border:1px solid rgba(154,117,54,.25);padding:12px 12px 12px 16px;border-radius:3px}
+.h3d-view[data-ui=light] .h3d-map::before{right:17px;background:linear-gradient(180deg,transparent,rgba(122,91,38,.35) 10%,rgba(122,91,38,.35) 90%,transparent)}
+.h3d-view[data-ui=light] .h3d-map button{color:#6B6256;font-weight:500}
+.h3d-view[data-ui=light] .h3d-map button.on{color:#1E1A16;font-weight:700}
+.h3d-view[data-ui=light] .h3d-map button.on span{text-shadow:none}
+.h3d-view[data-ui=light] .h3d-map button b{background:#FFFDF8;border:1.5px solid #9A7536}
+.h3d-view[data-ui=light] .h3d-map button.on b{background:#7A5B26;border-color:#7A5B26;box-shadow:0 0 0 3px rgba(122,91,38,.18)}
+.h3d-view[data-ui=light] .h3d-map .grp{color:#7A5B26}
+.h3d-view[data-ui=light] .h3d-map .grp b{color:#7A5B26}

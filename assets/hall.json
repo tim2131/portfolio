@@ -1,5 +1,5 @@
 {
- "_說明": "3D 展示廳的展區與展品。zones 依序排成展區；items 可以填案例的 slug（會自動帶入首頁卡片的標題、說明、封面），或直接寫完整資料（海報等不在首頁卡片裡的作品）。device：web＝螢幕、app＝手機展示櫃、pwa＝手機＋筆電、poster＝海報牆。",
+ "_說明": "3D 展示廳的展區與展品。zones 依序排成展區；items 可以填案例的 slug（會自動帶入首頁卡片的標題、說明、封面），或直接寫完整資料（海報等不在首頁卡片裡的作品）。device：web＝螢幕、app＝手機展示櫃、pwa＝手機＋筆電、poster＝海報牆。 art：畫框裡放的圖（建議用作品最亮眼的實際畫面，16:10 橫式，例如 1760×1100）；沒填就用首頁卡片的封面。",
  "zones": [
   {
    "id": "web",
@@ -64,5 +64,10 @@
    "posters/c.jpg"
   ],
   "to": "#/case/xxx（可省略）"
+ },
+ "art": {
+  "camp5-remake": "art/camp5.jpg",
+  "ncku-scheduling": "art/ncku.jpg",
+  "english-test-app": "art/english.jpg"
  }
 }

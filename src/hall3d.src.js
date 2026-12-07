@@ -163,7 +163,7 @@ class Hall3D {
     const L = Z0 - Z1, zc = (Z0 + Z1) / 2
     // 牆面：暖灰灰泥，帶細微凹凸
     const plaster = noiseTex(256, 0.5, 0.5, 18, [L / 3, H / 3])
-    const wallMat = new THREE.MeshStandardMaterial({ color: TH.wall, roughness: 0.92, metalness: 0, bumpMap: plaster, bumpScale: 0.6 })
+    const wallMat = new THREE.MeshStandardMaterial({ color: TH.wall, roughness: 0.92, metalness: 0, bumpMap: plaster, bumpScale: 0.25 })
     const mk = (geo, mat, pos, rot) => { const m = new THREE.Mesh(geo, mat); m.position.set(...pos); if (rot) m.rotation.set(...rot); m.receiveShadow = true; s.add(m); return m }
     mk(new THREE.PlaneGeometry(L, H), wallMat, [-W / 2, H / 2, zc], [0, Math.PI / 2, 0])
     mk(new THREE.PlaneGeometry(L, H), wallMat, [W / 2, H / 2, zc], [0, -Math.PI / 2, 0])
@@ -183,8 +183,8 @@ class Hall3D {
     for (const x of [-W / 2 + 0.002, W / 2 - 0.002]) { const g = new THREE.Mesh(new THREE.PlaneGeometry(L, 0.07), gapMat); g.position.set(x, 0.035, zc); g.rotation.y = x < 0 ? Math.PI / 2 : -Math.PI / 2; s.add(g) }
 
     // 地面：拋光深色石材。桌機用倒影＋半透明石材疊出霧面反射
-    const rough = noiseTex(512, 0.55, 0.6, 24, [W / 2, L / 2])
-    const floorMat = this.floorMat = new THREE.MeshStandardMaterial({ color: TH.floor, roughness: TH.fr, roughnessMap: rough, metalness: 0.1, transparent: !LOW, opacity: LOW ? 1 : 0.86 })
+    const rough = noiseTex(512, 0.55, 0.3, 12, [W / 4, L / 4])
+    const floorMat = this.floorMat = new THREE.MeshStandardMaterial({ color: TH.floor, roughness: TH.fr, roughnessMap: rough, metalness: 0.1, transparent: !LOW, opacity: LOW ? 1 : 0.92 })
     if (!LOW) {
       const refl = new Reflector(new THREE.PlaneGeometry(W, L), { textureWidth: Math.floor(innerWidth * 0.45), textureHeight: Math.floor(innerHeight * 0.45), color: new THREE.Color(TH.refl), clipBias: 0.003 })
       refl.rotation.x = -Math.PI / 2; refl.position.set(0, -0.001, zc); s.add(refl); this.refl = refl
@@ -247,7 +247,7 @@ class Hall3D {
     const tex = canvasTex(2400, 3046, (c, w, h) => {
       const gr = c.createLinearGradient(0, 0, 0, h); gr.addColorStop(0, '#2A211A'); gr.addColorStop(0.5, '#231C16'); gr.addColorStop(1, '#1A1511')
       c.fillStyle = gr; c.fillRect(0, 0, w, h)
-      for (let k = 0; k < 700; k++) { c.strokeStyle = `rgba(${Math.random() < 0.5 ? '58,44,31' : '16,12,9'},${0.05 + Math.random() * 0.08})`; c.lineWidth = 1 + Math.random() * 2; const x = Math.random() * w; c.beginPath(); c.moveTo(x, 0); c.bezierCurveTo(x + (Math.random() - 0.5) * 24, h * 0.33, x + (Math.random() - 0.5) * 24, h * 0.66, x + (Math.random() - 0.5) * 16, h); c.stroke() }
+      for (let k = 0; k < 160; k++) { c.strokeStyle = `rgba(${Math.random() < 0.5 ? '58,44,31' : '16,12,9'},${0.03 + Math.random() * 0.05})`; c.lineWidth = 6 + Math.random() * 10; const x = Math.random() * w; c.beginPath(); c.moveTo(x, 0); c.bezierCurveTo(x + (Math.random() - 0.5) * 24, h * 0.33, x + (Math.random() - 0.5) * 24, h * 0.66, x + (Math.random() - 0.5) * 16, h); c.stroke() }
       c.strokeStyle = 'rgba(201,168,106,.6)'; c.lineWidth = 4
       for (const ox of [0, w / 2]) { c.strokeRect(ox + 84, 84, w / 2 - 168, h - 168); c.strokeRect(ox + 108, 108, w / 2 - 216, h - 216) }
       c.textAlign = 'center'
@@ -339,7 +339,7 @@ class Hall3D {
     if (rest.length) zones.push({ id: 'other', label: '其他作品', en: 'MORE WORKS', device: 'web', items: rest })
     for (const zn of zones) {
       const its = (zn.items || []).map(x => {
-        if (typeof x === 'string') { const it = bySlug[x]; if (!it || used.has(x)) return null; used.add(x); return { ...it, slug: x, screens: (this.cfg.screens || {})[x] || [] } }
+        if (typeof x === 'string') { const it = bySlug[x]; if (!it || used.has(x)) return null; used.add(x); return { ...it, slug: x, art: (this.cfg.art || {})[x], screens: (this.cfg.screens || {})[x] || [] } }
         return { kicker: '', blurb: '', ...x, screens: x.screens || [] }
       }).filter(Boolean)
       if (!its.length) continue
@@ -364,17 +364,18 @@ class Hall3D {
         const rotY = sd < 0 ? Math.PI / 2 : -Math.PI / 2
         // 展台放在觀眾右手邊、說明卡在左手邊（左下角是畫面上的說明框，不能擋到展台）
         const leftDz = sd < 0 ? -1 : 1
+        const half = this.paintSize(it)[0] / 2 + 0.145
         let hitGroup, artCenter = new THREE.Vector3(x, 1.75, it.z)
         if (it.device === 'poster') hitGroup = this.posterWall(it, x, rotY)
         else {
           hitGroup = this.painting(it, x, rotY)
-          this.device(it, new THREE.Vector3(x - sd * 0.62, 0, it.z + leftDz * 1.4), sd)
+          this.device(it, new THREE.Vector3(x - sd * 0.62, 0, it.z + leftDz * (half + 0.48)), sd)
         }
         const lab = this.labelCard(it, it.n - 1)
-        const lz = it.z - leftDz * 1.22
+        const lz = it.z - leftDz * (half + 0.36)
         lab.position.set(x - sd * 0.012, 1.42, lz); lab.rotation.y = rotY; s.add(lab)
-        this.spot([x - sd * 1.7, H - 0.05, it.z + 0.25], [x, 1.75, it.z], it.device === 'poster' ? 30 : 34, it.device === 'poster' ? 0.44 : 0.36, true)
-        if (it.device !== 'poster') this.spot([x - sd * 1.9, H - 0.05, it.z + leftDz * 1.4], [x - sd * 0.62, 1.05, it.z + leftDz * 1.4], 14, 0.3, false, false)
+        this.spot([x - sd * 1.7, H - 0.05, it.z + 0.25], [x, 1.72, it.z], it.device === 'poster' ? 30 : 34, it.art || it.device === 'poster' ? 0.44 : 0.36, true)
+        if (it.device !== 'poster') this.spot([x - sd * 1.9, H - 0.05, it.z + leftDz * (half + 0.48)], [x - sd * 0.62, 1.05, it.z + leftDz * (half + 0.48)], 14, 0.3, false, false)
         const si = this.stations.length
         if (it.to) this.hits.push({ group: hitGroup, to: it.to, i: si })
         const look = new THREE.Vector3(x, 1.52, it.z + leftDz * 0.1)
@@ -385,9 +386,11 @@ class Hall3D {
     this.recordPiece()
   }
 
+  // 畫作尺寸：有指定實際畫面（art）用 16:10 橫式，否則用直式封面
+  paintSize(it) { return it.art ? [1.76, 1.1] : [1.2, 1.5] }
   painting(it, x, rotY) {
-    const g = new THREE.Group(); g.position.set(x - it.side * 0.001, 1.75, it.z); g.rotation.y = rotY
-    const aw = 1.2, ah = 1.5
+    const [aw, ah] = this.paintSize(it)
+    const g = new THREE.Group(); g.position.set(x - it.side * 0.001, it.art ? 1.72 : 1.75, it.z); g.rotation.y = rotY
     const steps = [{ w: 0.05, d: 0.11, c: '#5E4A2A', r: 0.4 }, { w: 0.065, d: 0.085, c: C.accent, r: 0.26 }, { w: 0.03, d: 0.055, c: '#8A6B3A', r: 0.34 }]
     let off = steps.reduce((a, b) => a + b.w, 0)
     for (const st of steps) {
@@ -398,9 +401,9 @@ class Hall3D {
       }
       off -= st.w
     }
-    const art = new THREE.Mesh(new THREE.PlaneGeometry(aw, ah), new THREE.MeshPhysicalMaterial({ color: '#ffffff', roughness: 0.62, metalness: 0, bumpMap: this.weaveTex(), bumpScale: 0.55, clearcoat: 0.28, clearcoatRoughness: 0.45 }))
+    const art = new THREE.Mesh(new THREE.PlaneGeometry(aw, ah), new THREE.MeshPhysicalMaterial({ color: '#ffffff', roughness: 0.62, metalness: 0, bumpMap: this.weaveTex(), bumpScale: 0.22, clearcoat: 0.28, clearcoatRoughness: 0.45 }))
     art.position.z = 0.03; art.receiveShadow = true; g.add(art)
-    if (it.cover) this.paintify(it.cover).then(t => { if (t) { art.material.map = t; art.material.needsUpdate = true; this.dirty = true } })
+    if (it.art || it.cover) this.paintify(it.art || it.cover, aw / ah).then(t => { if (t) { art.material.map = t; art.material.needsUpdate = true; this.dirty = true } })
     const edge = new THREE.Mesh(new THREE.BoxGeometry(aw, ah, 0.02), new THREE.MeshStandardMaterial({ color: '#D8CFBE', roughness: 0.9 })); edge.position.z = 0.019; g.add(edge)
     this.scene.add(g)
     return g
@@ -531,18 +534,18 @@ class Hall3D {
         g.fillStyle = gr; g.fillRect(x * sz, y * sz, sz, sz)
       }
     }, false)
-    t.wrapS = t.wrapT = THREE.RepeatWrapping; t.repeat.set(26, 32.5)
+    t.wrapS = t.wrapT = THREE.RepeatWrapping; t.repeat.set(9, 11.25)
     return (this._weave = t)
   }
-  paintify(src) {
+  paintify(src, ratio = 0.8) {
     return new Promise(res => {
       const img = new Image(); img.decoding = 'async'
       img.onload = () => {
-        const w = 1216, h = 1520
+        const w = ratio >= 1 ? 1760 : 1216, h = Math.round(w / ratio)
         const t = canvasTex(w, h, (c) => {
-          c.drawImage(img, 0, 0, w, h)
+          { const ir = img.naturalWidth / img.naturalHeight; let sw = img.naturalWidth, sh = img.naturalHeight, sx = 0, sy = 0; if (ir > ratio) { sw = sh * ratio; sx = (img.naturalWidth - sw) / 2 } else { sh = sw / ratio } c.drawImage(img, sx, sy, sw, sh, 0, 0, w, h) }
           // 暖色調、像油彩的厚度：輕微的暖色疊加
-          c.globalCompositeOperation = 'multiply'; c.fillStyle = 'rgba(246,232,206,0.55)'; c.fillRect(0, 0, w, h)
+          c.globalCompositeOperation = 'multiply'; c.fillStyle = 'rgba(248,238,220,0.35)'; c.fillRect(0, 0, w, h)
           c.globalCompositeOperation = 'source-over'
           // 細顆粒
           const gi = c.getImageData(0, 0, w, h), d = gi.data
@@ -550,7 +553,7 @@ class Hall3D {
           c.putImageData(gi, 0, 0)
           // 邊緣微暗（像畫作在畫框裡的陰影與歲月）
           const vg = c.createRadialGradient(w / 2, h / 2, Math.min(w, h) * 0.38, w / 2, h / 2, Math.max(w, h) * 0.72)
-          vg.addColorStop(0, 'rgba(40,28,16,0)'); vg.addColorStop(1, 'rgba(40,28,16,0.38)')
+          vg.addColorStop(0, 'rgba(40,28,16,0)'); vg.addColorStop(1, 'rgba(40,28,16,0.26)')
           c.fillStyle = vg; c.fillRect(0, 0, w, h)
           // 畫框內緣投下的細陰影
           const sh = 26
@@ -616,8 +619,8 @@ class Hall3D {
     // 直式螢幕：站遠一點，讓畫作、展台、說明卡都進得了畫面
     const asp = this.view.clientWidth / Math.max(1, this.view.clientHeight)
     this.portrait = asp < 0.8
-    const D = asp < 0.8 ? 5.6 : asp < 1.2 ? 4.6 : 3.95
-    st.forEach(c => { if (c.kind === 'case') { c.pos = V(c.art.x - c.side * D, EYE, c.art.z + (c.side < 0 ? -1 : 1) * 0.1); c.look = V(c.art.x, asp < 0.8 ? 1.42 : 1.52, c.art.z + (c.side < 0 ? -1 : 1) * 0.1) } })
+    const D = asp < 0.8 ? 6.3 : asp < 1.2 ? 4.9 : 4.1
+    st.forEach(c => { if (c.kind === 'case') { c.pos = V(c.art.x - c.side * D, EYE, c.art.z + (c.side < 0 ? -1 : 1) * 0.1); c.look = V(c.art.x, asp < 0.8 ? 1.4 : 1.5, c.art.z + (c.side < 0 ? -1 : 1) * 0.12) } })
     const rec = st.find(x => x.kind === 'record'); if (rec) { rec.pos = V(0, EYE, Z1 + (asp < 0.8 ? 6.4 : 4.6)) }
     // 關鍵影格：站點（停留）與過場點
     const K = [
@@ -866,9 +869,12 @@ class Hall3D {
       }
     }
     // 畫質切換：移動中 → prMove；靜止 → prStill 畫一張後就不再重畫，直到畫面有變化
-    const pr = this.moving ? this.prMove : this.prStill
-    if (Math.abs(this.renderer.getPixelRatio() - pr) > 0.01) { this.renderer.setPixelRatio(pr); this.resize(); this.dirty = true }
-    if (!this.moving && !this.dirty) return
+    // 停下超過 0.45 秒才切高畫質；滾輪一格一格捲時不會來回切換（避免閃爍）
+    if (this.moving) this.stillT = 0; else if (!this.stillT) this.stillT = now
+    const still = !this.moving && now - this.stillT > 450
+    const pr = still ? this.prStill : this.prMove
+    if (Math.abs(this.renderer.getPixelRatio() - pr) > 0.01) { this.renderer.setPixelRatio(pr); this.resize(); this.dirty = true; this.prSwitches = (this.prSwitches || 0) + 1 }
+    if (!this.moving && !this.dirty && (still || this.stillT && now - this.stillT > 60)) return
     this.dirty = false
     if (this.composer) { this.grade.uniforms.uFade.value = fade; this.composer.render(dt) }
     else { this.renderer.render(this.scene, this.cam); this.view.style.setProperty('--fade', fade.toFixed(3)) }
