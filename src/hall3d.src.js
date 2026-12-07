@@ -699,8 +699,8 @@ class Hall3D {
       <nav class="h3d-map" aria-label="展區導覽"></nav>
       <div class="h3d-hint"><span class="mouse"><i></i></span><span class="tx">${coarse ? '往上滑，走進展廳' : '往下捲動，走進展廳'}</span></div>
       <button class="h3d-skip" type="button">略過展示廳，直接看作品 ↓</button>
-      <button class="h3d-free" type="button"><span class="on-off">自由走動</span>${coarse ? '' : '<kbd>W</kbd><kbd>A</kbd><kbd>S</kbd><kbd>D</kbd>'}</button>
-      <div class="h3d-help">${coarse ? '左下搖桿移動　·　拖曳畫面轉頭' : 'W A S D／方向鍵移動　·　拖曳滑鼠轉頭　·　Shift 走快　·　Esc 結束'}</div>
+      <button class="h3d-free" type="button"><span class="on-off">自由走動</span>${coarse ? '' : '<kbd>F</kbd>'}</button>
+      <div class="h3d-help"><span class="f">${coarse ? '左下搖桿移動　·　拖曳畫面轉頭' : 'W A S D／方向鍵移動　·　拖曳滑鼠轉頭　·　Shift 走快　·　F 或 Esc 回到導覽'}</span>${coarse ? '' : '<span class="g">滾輪、↓ 或 W 往前　·　↑ 或 S 往回　·　← → 換作品　·　Enter 看作品　·　F 自由走動</span>'}</div>
       <div class="h3d-joy" aria-hidden="true"><i></i></div>`)
     { const ld = v.querySelector('.h3d-loading'); if (ld) ld.style.animationDelay = `-${Math.round(document.timeline ? document.timeline.currentTime % 1400 : 0)}ms` }
     this.$card = v.querySelector('.h3d-card'); this.$veil = v.querySelector('.h3d-veil'); this.$map = v.querySelector('.h3d-map'); this.$hint = v.querySelector('.h3d-hint')
@@ -733,16 +733,23 @@ class Hall3D {
       if (e.target.closest && e.target.closest('input,textarea,select,[contenteditable]')) return
       const kn = this.keyName(e)
       if (this.free) {
-        if (e.key === 'Escape') { this.exitFree(); e.preventDefault(); e.stopPropagation(); return }
+        if (e.key === 'Escape' || e.code === 'KeyF') { this.exitFree(); e.preventDefault(); e.stopPropagation(); return }
         if ([' ', 'PageDown', 'PageUp', 'Home', 'End'].includes(e.key)) { e.preventDefault(); e.stopPropagation(); return }
         if (kn) { this.keys[kn] = true; e.preventDefault(); e.stopPropagation(); return }
         if (e.key === 'Enter') { const h = this.hits.find(x => x.i === this.activeSt); if (h) { this.enter(h); e.preventDefault() } e.stopPropagation(); return }
         return
       }
-      if (/^Key[WASD]$/.test(e.code) && !e.ctrlKey && !e.metaKey && !e.altKey) { this.enterFree(); this.keys[kn] = true; e.preventDefault(); e.stopPropagation(); return }
-      if (e.key === 'ArrowRight') { this.goStation(Math.min(this.stations.length - 1, this.nearestSt() + 1)); e.preventDefault(); e.stopPropagation() }
+      // 導覽模式：鍵盤跟滾輪走同一條路線。W／↓ 往前、S／↑ 往回（方向鍵跟一般網頁一樣：↓ 往下＝往前走；
+      // 按住持續走，跟滾輪一樣會停在作品前、走完接到作品區）
+      // A／← 上一站、D／→ 下一站；F 進入自由走動
+      if (e.ctrlKey || e.metaKey || e.altKey) return
+      const gn = this.gkName(e)
+      if (gn) { this.gk[gn] = true; if (e.shiftKey) this.gk.shift = true; e.preventDefault(); e.stopPropagation(); return }
+      if (kn === 'shift') { this.gk.shift = true; return }
+      if (e.code === 'KeyF') { this.enterFree(); e.preventDefault(); e.stopPropagation(); return }
+      if (kn === 'd') { if (!e.repeat) this.goStation(this.stepSt(1)); e.preventDefault(); e.stopPropagation() }
       else if (e.key === 'Escape') { this.skip(); e.preventDefault(); e.stopPropagation() }
-      else if (e.key === 'ArrowLeft') { this.goStation(Math.max(0, this.nearestSt() - 1)); e.preventDefault(); e.stopPropagation() }
+      else if (kn === 'a') { if (!e.repeat) this.goStation(this.stepSt(-1)); e.preventDefault(); e.stopPropagation() }
       else if (e.key === 'Enter' && !(e.target.closest && e.target.closest('button,a,input'))) { const h = this.hits.find(x => x.i === this.activeSt); if (h) { this.enter(h); e.preventDefault() } e.stopPropagation() }
     }
     document.addEventListener('keydown', this.onKey, true)
@@ -751,9 +758,17 @@ class Hall3D {
     this.keys = {}
     this.$free = this.view.querySelector('.h3d-free'); this.$joy = this.view.querySelector('.h3d-joy')
     this.$free.addEventListener('click', () => this.free ? this.exitFree() : this.enterFree())
-    this.onKeyUp = e => { const k = this.keyName(e); if (k) this.keys[k] = false }
+    this.gk = {}
+    if (!coarse) {
+      this.view.classList.add('hint')
+      const unhint = () => { clearTimeout(this.hintT); this.view.classList.remove('hint') }
+      this.hintT = setTimeout(unhint, 9000)
+      this.view.addEventListener('wheel', unhint, { once: true, passive: true })
+      document.addEventListener('keydown', e => { if (this.inView() && this.keyName(e)) unhint() }, true)
+    }
+    this.onKeyUp = e => { const k = this.keyName(e); if (k) this.keys[k] = false; const g = this.gkName(e); if (g) this.gk[g] = false; if (k === 'shift') this.gk.shift = false }
     document.addEventListener('keyup', this.onKeyUp, true)
-    addEventListener('blur', () => { this.keys = {} })
+    addEventListener('blur', () => { this.keys = {}; this.gk = {} })
     // 拖曳轉頭（滑鼠或手指）；拖曳超過 5px 就不算點擊
     this.view.addEventListener('pointerdown', e => {
       if (!this.free || e.target.closest('button,a,nav,.h3d-card,.h3d-joy')) return
@@ -786,6 +801,8 @@ class Hall3D {
     this.$joy.querySelector('i').style.transform = `translate(${dx}px,${dy}px)`
     this.joyV = { x: dx / R, y: dy / R }
   }
+  // 導覽模式的前進／後退鍵（方向鍵照網頁習慣：↓ 前進、↑ 後退）
+  gkName(e) { return { KeyW: 'w', ArrowDown: 'w', KeyS: 's', ArrowUp: 's' }[e.code] }
   keyName(e) {
     const m = { KeyW: 'w', KeyA: 'a', KeyS: 's', KeyD: 'd', ArrowUp: 'w', ArrowDown: 's', ArrowLeft: 'a', ArrowRight: 'd', ShiftLeft: 'shift', ShiftRight: 'shift' }
     return m[e.code]
@@ -857,6 +874,12 @@ class Hall3D {
   // 回到展示廳大門
   toDoor() { scrollTo({ top: 0, behavior: 'auto' }); this.u = this.uT = 0; this.dirty = true }
   inView() { const r = this.track.getBoundingClientRect(); return r.top < innerHeight * 0.5 && r.bottom > innerHeight * 0.5 }
+  // 上一站／下一站：以目前位置為準找前後最近的一站（停在兩站中間時不會跳過一站）
+  stepSt(dir) {
+    const u = this.uT, n = this.stationU.length, eps = 0.004
+    if (dir > 0) { for (let i = 0; i < n; i++) if (this.stationU[i] > u + eps) return i; return n - 1 }
+    for (let i = n - 1; i >= 0; i--) if (this.stationU[i] < u - eps) return i; return 0
+  }
   nearestSt() { let b = 0, d = 9; this.stationU.forEach((u, i) => { const dd = Math.abs(u - this.uT); if (dd < d) { d = dd; b = i } }); return b }
   goStation(i) {
     const u = this.stationU[i]; const r = this.track.getBoundingClientRect(); const top = scrollY + r.top
@@ -912,6 +935,14 @@ class Hall3D {
     if (!this.alive) return
     this.raf = requestAnimationFrame(this.loop)
     const dt = Math.min(0.05, (now - (this.last || now)) / 1000); this.last = now
+    // 導覽模式按住 W／S（↑／↓）：以固定速度捲動頁面，跟滾輪走同一條路線
+    if (!this.free && this.gk && (this.gk.w || this.gk.s) && !this.flying) {
+      const v = (this.gk.shift ? 1500 : 720) * ((this.gk.w ? 1 : 0) - (this.gk.s ? 1 : 0))
+      // 用實際經過的時間（慢的電腦也一樣快），單格最多算 0.25 秒避免跳太遠
+      const kdt = Math.min(0.25, (now - (this.gkLast || now)) / 1000)
+      if (v && kdt > 0) scrollTo({ top: scrollY + v * kdt, behavior: 'auto' })
+      this.gkLast = now
+    } else this.gkLast = 0
     const r = this.track.getBoundingClientRect()
     if (r.bottom < -50 || r.top > innerHeight + 50) { this.dirty = true; return }   // 不在畫面上就不畫
     const time = (now - this.t0) / 1000

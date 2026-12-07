@@ -142,6 +142,8 @@ html.h3d-walking{overscroll-behavior:none}
 .h3d-view.free .h3d-free kbd{display:none}
 .h3d-help{position:absolute;z-index:4;left:50%;top:86px;transform:translate(-50%,-6px);padding:8px 14px;border-radius:2px;font:500 12px/1 var(--sans);letter-spacing:.08em;color:#F1E7D0;background:rgba(42,36,30,.82);white-space:nowrap;opacity:0;pointer-events:none;transition:opacity .3s,transform .3s}
 .h3d-view.free .h3d-help{opacity:1;transform:translate(-50%,0)}
+.h3d-help .g{display:none}.h3d-view:not(.free) .h3d-help .f{display:none}.h3d-view:not(.free) .h3d-help .g{display:inline}
+.h3d-view.hint:not(.free) .h3d-help{opacity:1;transform:translate(-50%,0)}
 .h3d-view.free .h3d-skip{opacity:0;pointer-events:none}
 .h3d-joy{position:absolute;z-index:5;left:22px;bottom:26px;width:120px;height:120px;border-radius:50%;background:rgba(250,247,241,.28);border:1.5px solid rgba(250,247,241,.7);box-shadow:inset 0 0 0 1px rgba(40,30,20,.15),0 6px 18px -8px rgba(20,14,8,.5);display:none;touch-action:none}
 .h3d-joy i{position:absolute;left:50%;top:50%;width:48px;height:48px;margin:-24px 0 0 -24px;border-radius:50%;background:rgba(250,247,241,.92);box-shadow:0 2px 8px rgba(20,14,8,.4)}
