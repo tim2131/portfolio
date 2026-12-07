@@ -117,8 +117,11 @@ class Hall3D {
     const view = this.view = document.createElement('div'); view.className = 'h3d-view'; view.dataset.ui = TH.ui; view.style.setProperty('--h3d-bg', TH.bg)
     track.appendChild(view); sec.appendChild(track)
 
-    const renderer = this.renderer = new THREE.WebGLRenderer({ antialias: !LOW, powerPreference: 'high-performance' })
-    renderer.setPixelRatio(Math.min(devicePixelRatio, LOW ? 1.25 : 1.5))
+    const renderer = this.renderer = new THREE.WebGLRenderer({ antialias: true, powerPreference: 'high-performance' })
+    // 移動中用較低解析度保持流暢；停下來時用原生解析度 ×1.5 重畫一張（超取樣），輪廓才會銳利
+    this.prMove = Math.min(devicePixelRatio, LOW ? 1.25 : 1.5)
+    this.prStill = Math.min(devicePixelRatio * 1.5, LOW ? 2.5 : 3)
+    renderer.setPixelRatio(this.prMove)
     renderer.outputColorSpace = THREE.SRGBColorSpace
     renderer.toneMapping = THREE.ACESFilmicToneMapping
     renderer.toneMappingExposure = TH.exp
@@ -151,6 +154,7 @@ class Hall3D {
     this.t0 = performance.now()
     this.loop = this.loop.bind(this)
     this.raf = requestAnimationFrame(this.loop)
+    if (/[?&]h3ddebug/.test(location.search)) window.__h3d = this
   }
 
   // ── 空間 ──────────────────────────────────────────
@@ -396,7 +400,7 @@ class Hall3D {
     }
     const art = new THREE.Mesh(new THREE.PlaneGeometry(aw, ah), new THREE.MeshPhysicalMaterial({ color: '#ffffff', roughness: 0.62, metalness: 0, bumpMap: this.weaveTex(), bumpScale: 0.55, clearcoat: 0.28, clearcoatRoughness: 0.45 }))
     art.position.z = 0.03; art.receiveShadow = true; g.add(art)
-    if (it.cover) this.paintify(it.cover).then(t => { if (t) { art.material.map = t; art.material.needsUpdate = true } })
+    if (it.cover) this.paintify(it.cover).then(t => { if (t) { art.material.map = t; art.material.needsUpdate = true; this.dirty = true } })
     const edge = new THREE.Mesh(new THREE.BoxGeometry(aw, ah, 0.02), new THREE.MeshStandardMaterial({ color: '#D8CFBE', roughness: 0.9 })); edge.position.z = 0.019; g.add(edge)
     this.scene.add(g)
     return g
@@ -414,7 +418,7 @@ class Hall3D {
       const cx = -tot / 2 + pw / 2 + k * (pw + gap)
       const fr = new THREE.Mesh(new THREE.BoxGeometry(pw + 0.14, ph + 0.14, 0.04), frameM); fr.position.set(cx, 0, 0.02); fr.castShadow = true; g.add(fr)
       const mt = new THREE.Mesh(new THREE.PlaneGeometry(pw + 0.1, ph + 0.1), matM); mt.position.set(cx, 0, 0.041); g.add(mt)
-      const tex = loader.load(src, t => { t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 16 })
+      const tex = loader.load(src, t => { t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 16; this.dirty = true })
       const pm = new THREE.Mesh(new THREE.PlaneGeometry(pw, ph), new THREE.MeshStandardMaterial({ map: tex, roughness: 0.7 })); pm.position.set(cx, 0, 0.043); g.add(pm)
     })
     this.scene.add(g)
@@ -470,7 +474,7 @@ class Hall3D {
     const c = cv.getContext('2d'); c.fillStyle = '#F4F0E8'; c.fillRect(0, 0, w, h)
     const tex = new THREE.CanvasTexture(cv); tex.colorSpace = THREE.SRGBColorSpace; tex.anisotropy = 8
     const imgs = []
-    ;(list || []).forEach((src, k) => { const im = new Image(); im.onload = () => { imgs[k] = im; if (k === 0) { draw(im, 1); tex.needsUpdate = true } }; im.src = src })
+    ;(list || []).forEach((src, k) => { const im = new Image(); im.onload = () => { imgs[k] = im; if (k === 0) { draw(im, 1); tex.needsUpdate = true; this.dirty = true } }; im.src = src })
     function draw(im, a) {
       // 依寬度鋪滿、從上緣開始（網頁截圖看的是首屏）
       const sc = w / im.naturalWidth, dh = im.naturalHeight * sc
@@ -489,7 +493,7 @@ class Hall3D {
         const nx = (sc.idx + 1) % sc.n, im = sc.imgs[nx]
         if (!im) { sc.t0 = now; sc.idx = nx; continue }
         const k = Math.min(1, (el - 3.4) / 0.6)
-        sc.draw(im, k < 1 ? 0.18 : 1); sc.tex.needsUpdate = true
+        sc.draw(im, k < 1 ? 0.18 : 1); sc.tex.needsUpdate = true; this.dirty = true
         if (k >= 1) { sc.idx = nx; sc.t0 = now }
       }
     }
@@ -759,6 +763,7 @@ class Hall3D {
   }
 
   resize() {
+    this.dirty = true
     const w = this.view.clientWidth, h = this.view.clientHeight
     const cls = w / h < 0.8 ? 0 : w / h < 1.2 ? 1 : 2
     if (this.K && cls !== this.aspCls) { this.aspCls = cls; const u = this.u; this.path(); this.u = u; this.uT = u } else this.aspCls = cls
@@ -780,10 +785,10 @@ class Hall3D {
     this.raf = requestAnimationFrame(this.loop)
     const dt = Math.min(0.05, (now - (this.last || now)) / 1000); this.last = now
     const r = this.track.getBoundingClientRect()
-    if (r.bottom < -50 || r.top > innerHeight + 50) return   // 不在畫面上就不畫
+    if (r.bottom < -50 || r.top > innerHeight + 50) { this.dirty = true; return }   // 不在畫面上就不畫
     const time = (now - this.t0) / 1000
     // 開燈：燈一盞一盞亮起
-    this.lightsOn = reduce ? 1 : Math.min(1, this.lightsOn + dt / 2.2)
+    this.lightsOn = reduce ? 1 : Math.min(1, (now - this.t0) / 2200)
     this.spots.forEach((L, i) => { const k = clamp(this.lightsOn * 2.4 - i * 0.08, 0, 1); L.intensity = L.userData.full * smoother(k); const c = L.userData.cone; if (c) c.material.uniforms.uOp.value = smoother(k) })
     this.lenses.forEach((m, i) => m.visible = this.lightsOn * 2.4 - i * 0.08 > 0.05)
     this.fills.forEach(f => f.intensity = TH.fill * smoother(this.lightsOn))
@@ -794,7 +799,9 @@ class Hall3D {
 
     // 路線：捲動位置平滑跟上
     this.uT = this.progress()
-    this.u += (this.uT - this.u) * (1 - Math.exp(-dt / 0.22))
+    const rdt = Math.min(0.3, (now - (this.lastU || now)) / 1000); this.lastU = now
+    this.u += (this.uT - this.u) * (1 - Math.exp(-rdt / 0.22))
+    if (Math.abs(this.uT - this.u) < 0.00004) this.u = this.uT
     const S = this.sample(this.u)
     const pos = this.curveP.getPoint(S.t), look = this.curveL.getPoint(S.t)
     // 走路時極輕微的起伏
@@ -813,6 +820,7 @@ class Hall3D {
       if (k >= 1 && !f.done) { f.done = true; location.hash = f.to }
     }
     this.cam.position.copy(pos); this.lookNow = look; this.cam.lookAt(look)
+    this.moving = Math.abs(this.uT - this.u) > 0.00006 || !!this.flying || this.lightsOn < 1 || this.$veil && !this.$veil.classList.contains('off') || (now - (this.t0 || 0)) < 1500
     // 開門：越靠近門開得越大（往回捲會關上）
     const open = smoother(clamp((8.0 - pos.z) / 2.4, 0, 1))
     if (open !== this.openPrev) { this.doors.forEach(d => d.pivot.rotation.y = -d.sd * open * 1.72); this.openPrev = open; if (this.shadowDone) this.renderer.shadowMap.needsUpdate = true }
@@ -844,7 +852,7 @@ class Hall3D {
     this.scene.fog.density = lerp(TH.fog[0], TH.fog[1], this.u)
 
     // 效能自動調整：開燈後每 40 幀量一次，太慢就一級一級降（解析度 → 倒影 → 輝光）
-    if (this.lightsOn >= 1 && (this.qLevel || 0) < 4) {
+    if (this.lightsOn >= 1 && (this.qLevel || 0) < 4 && this.moving) {
       (this.ft || (this.ft = [])).push(dt)
       if (this.ft.length >= 40) {
         const sorted = this.ft.slice().sort((a, b) => a - b); const med = sorted[20]; this.ft = []
@@ -852,12 +860,17 @@ class Hall3D {
           // 先關倒影、再關輝光，最後才降解析度（最低 1 倍，避免畫面糊掉）
           if (this.refl && this.refl.visible) { this.refl.visible = false; this.floorMat.opacity = 1; this.floorMat.transparent = false; this.floorMat.needsUpdate = true; this.qLevel = 1 }
           else if (this.bloom && this.bloom.enabled) { this.bloom.enabled = false; this.qLevel = 2 }
-          else if (med > 0.03 && this.renderer.getPixelRatio() > 1.25) { this.renderer.setPixelRatio(1.25); this.resize(); this.qLevel = 3 }
+          else if (med > 0.03 && this.prMove > 1.25) { this.prMove = 1.25; this.qLevel = 3 }
           else this.qLevel = 4
         } else this.qLevel = 4
       }
     }
-    if (this.composer) { this.grade.uniforms.uTime.value = time % 10; this.grade.uniforms.uFade.value = fade; this.composer.render(dt) }
+    // 畫質切換：移動中 → prMove；靜止 → prStill 畫一張後就不再重畫，直到畫面有變化
+    const pr = this.moving ? this.prMove : this.prStill
+    if (Math.abs(this.renderer.getPixelRatio() - pr) > 0.01) { this.renderer.setPixelRatio(pr); this.resize(); this.dirty = true }
+    if (!this.moving && !this.dirty) return
+    this.dirty = false
+    if (this.composer) { this.grade.uniforms.uFade.value = fade; this.composer.render(dt) }
     else { this.renderer.render(this.scene, this.cam); this.view.style.setProperty('--fade', fade.toFixed(3)) }
   }
 
