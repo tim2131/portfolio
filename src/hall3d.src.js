@@ -893,7 +893,9 @@ class Hall3D {
 
 const DEFAULT_CFG = { zones: [{ id: 'web', label: '作品', en: 'WORKS', device: 'web', items: [] }] }
 let CFG = null, cfgDone = false
-const cfgReady = fetch(new URL('hall.json', import.meta.url), { cache: 'no-cache' }).then(r => r.ok ? r.json() : null).catch(() => null).then(j => { CFG = j; cfgDone = true })
+// 設定檔跟著程式的版本號一起載入（避免 CDN 快取到舊的設定）
+const cfgUrl = new URL('hall.json', import.meta.url); cfgUrl.search = new URL(import.meta.url).search
+const cfgReady = fetch(cfgUrl, { cache: 'no-cache' }).then(r => r.ok ? r.json() : null).catch(() => null).then(j => { CFG = j; cfgDone = true })
 // ── 掛載：Vue 每次回到首頁會重建 section.hall，這裡跟著建／拆 ──
 let cur = null
 function check() {
