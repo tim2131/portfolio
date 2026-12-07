@@ -1,8 +1,8 @@
 /* 3D 展示廳：覆蓋 Vue 平面展示廳的版面 */
 .hall[data-h3d]{height:auto!important;min-height:0!important;padding:0!important;background:#141210!important;overflow:visible!important}
 .hall[data-h3d]>.stage,.hall[data-h3d]>.turn,.hall[data-h3d]>.label,.hall[data-h3d]>.hint,.hall[data-h3d]>.masthead,.hall[data-h3d]>.skip{display:none!important}
-.h3d-track{position:relative;height:720svh}
-.h3d-view{position:sticky;top:0;height:100svh;min-height:560px;overflow:hidden;background:#141210;--fade:1}
+.h3d-track{position:relative;height:720vh;height:720svh}
+.h3d-view{position:sticky;top:0;height:100vh;height:100svh;overflow:hidden;background:#141210;--fade:1}
 .h3d-view canvas{display:block;width:100%!important;height:100%!important}
 .h3d-view::after{content:"";position:absolute;inset:0;background:#141210;opacity:var(--fade);pointer-events:none;transition:opacity .2s}
 /* 上下漸層：跟頁首、下一段自然銜接 */
@@ -45,7 +45,7 @@
 .h3d-skip:hover,.h3d-skip:focus-visible{color:var(--ink);border-color:var(--accent)}
 .h3d-view.flying .h3d-card,.h3d-view.flying .h3d-map,.h3d-view.flying .h3d-skip{opacity:0;pointer-events:none;transition:opacity .3s}
 @media (max-width:767px){
-  .h3d-track{height:640svh}
+  .h3d-track{height:640vh;height:640svh}
   .h3d-card{left:16px;right:16px;width:auto;bottom:76px;padding:16px 18px}
   .h3d-card h2{font-size:21px}
   .h3d-card .s{font-size:13px;line-height:1.65;margin-bottom:10px}
@@ -56,3 +56,31 @@
   .h3d-card .s{display:none}
   .h3d-card{bottom:72px}
 }
+
+/* 中小尺寸：捲動提示會撞到說明卡 → 收起（說明卡裡已經寫了怎麼走） */
+@media (max-width:1000px){.h3d-hint{display:none}}
+/* 矮螢幕（手機橫放、小筆電）：說明卡精簡、導覽點靠上 */
+@media (max-height:560px){
+  .h3d-card{bottom:16px;padding:12px 16px;width:min(360px,calc(100vw - 140px))}
+  .h3d-card .s{display:none}
+  .h3d-card h2{font-size:19px;margin-bottom:6px}
+  .h3d-card .k{margin-bottom:6px}
+  .h3d-map{top:64px;transform:none}
+  .h3d-map button{padding:5px 0}
+  .h3d-skip{bottom:14px;right:14px;left:auto;padding:9px 12px}
+}
+@media (max-height:560px) and (max-width:767px){.h3d-card{left:16px;right:auto;bottom:60px;width:calc(100vw - 32px)}.h3d-skip{left:16px;right:16px}}
+/* 門上已經寫了「往下捲動，推開大門」，不再另外顯示提示 */
+.h3d-hint{display:none!important}
+/* 網站標題字級：原本最大 88px 太突兀，收斂到 60px */
+#main h1{font-size:clamp(28px,3.9vw,52px);line-height:1.22;letter-spacing:0}
+#main h2{font-size:clamp(23px,2.5vw,34px);line-height:1.3}
+@media (max-width:767px){
+  #main .thesis{font-size:19px;line-height:1.6}
+  #main .stats .v{font-size:32px}
+  #main .pull{font-size:20px;line-height:1.6}
+  /* 案例資訊列：手機改兩欄，「角色」獨佔一列，詞不被拆開 */
+  #main dl.meta{grid-template-columns:1fr 1fr!important;row-gap:18px}
+  #main dl.meta>div:first-child{grid-column:1/-1}
+}
+#main dl.meta dd{word-break:keep-all;overflow-wrap:anywhere}
