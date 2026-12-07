@@ -608,7 +608,7 @@ class Hall3D {
     s.add(g)
     for (const x of [-1.1, 1.1]) this.spot([x, H - 0.05, Z1 + 2.2], [x * 0.7, 1.9, Z1], 40, 0.42, x < 0)
     this.hits.push({ mesh: panel, group: g, to: '#record', i: 4 })
-    this.stations.push({ kind: 'record', kicker: '實績', title: '參與專案全紀錄', blurb: `${get(0, { v: '21' }).v} 所大專院校、政府與法人單位，三年內 ${get(1, { v: '55+' }).v} 套以上的系統與網站。`, to: '#record', pos: new THREE.Vector3(0, EYE, Z1 + 4.6), look: new THREE.Vector3(0, 1.8, Z1), art: new THREE.Vector3(0, 1.9, Z1) })
+    this.stations.push({ kind: 'record', kicker: '實績', title: '參與專案全紀錄', blurb: `合作過 ${get(0, { v: '21' }).v} 所大專院校，也做過政府和法人單位的案子，三年下來共 ${get(1, { v: '55+' }).v} 套系統與網站。`, to: '#record', pos: new THREE.Vector3(0, EYE, Z1 + 4.6), look: new THREE.Vector3(0, 1.8, Z1), art: new THREE.Vector3(0, 1.9, Z1) })
   }
 
   // ── 導覽路線 ───────────────────────────────────────
@@ -722,17 +722,22 @@ class Hall3D {
     this.view.addEventListener('pointerleave', () => { this.mouse.x = this.mouse.y = 0; this.setHover(null) })
     this.view.addEventListener('click', e => { if (e.target.closest('button,a,nav')) return; const h = this.pick(e); if (h) this.enter(h) })
     this.$card.querySelector('.go').addEventListener('click', () => { const st = this.stations[this.activeSt]; if (!st) return; const h = this.hits.find(x => x.i === this.activeSt); h ? this.enter(h) : null })
-    this.view.querySelector('.h3d-skip').addEventListener('click', () => { const b = this.section.querySelector(':scope > .skip'); if (b) b.click(); else document.getElementById('work')?.scrollIntoView({ behavior: 'smooth' }) })
+    this.view.querySelector('.h3d-skip').addEventListener('click', () => this.skip())
     // 鍵盤：← → 走到上／下一站，Enter 進入目前的作品（攔在 Vue 原本的展台快捷鍵之前）
     this.onKey = e => {
       if (!this.inView()) return
       if (e.key === 'ArrowRight') { this.goStation(Math.min(this.stations.length - 1, this.nearestSt() + 1)); e.preventDefault(); e.stopPropagation() }
+      else if (e.key === 'Escape') { this.skip(); e.preventDefault(); e.stopPropagation() }
       else if (e.key === 'ArrowLeft') { this.goStation(Math.max(0, this.nearestSt() - 1)); e.preventDefault(); e.stopPropagation() }
       else if (e.key === 'Enter' && !(e.target.closest && e.target.closest('button,a,input'))) { const h = this.hits.find(x => x.i === this.activeSt); if (h) { this.enter(h); e.preventDefault() } e.stopPropagation() }
     }
     document.addEventListener('keydown', this.onKey, true)
     this.ray = new THREE.Raycaster()
   }
+  // 略過展示廳：只捲到作品區，展示廳留著，之後還能捲回來或點左上角名字回來
+  skip() { const w = document.getElementById('work'); if (w) scrollTo({ top: w.getBoundingClientRect().top + scrollY - 70, behavior: 'smooth' }) }
+  // 回到展示廳大門
+  toDoor() { scrollTo({ top: 0, behavior: 'auto' }); this.u = this.uT = 0; this.dirty = true }
   inView() { const r = this.track.getBoundingClientRect(); return r.top < innerHeight * 0.5 && r.bottom > innerHeight * 0.5 }
   nearestSt() { let b = 0, d = 9; this.stationU.forEach((u, i) => { const dd = Math.abs(u - this.uT); if (dd < d) { d = dd; b = i } }); return b }
   goStation(i) {
@@ -908,6 +913,16 @@ function check() {
   }
 }
 let disabled = false
+// 點左上角名字：在首頁就回到展示廳大門（原本在首頁點它不會有任何反應）
+document.addEventListener('click', e => {
+  const a = e.target.closest && e.target.closest('header a.brand')
+  if (!a) return
+  const h = location.hash
+  const onHome = h === '' || h === '#' || h === '#/' || h.startsWith('#/#') || h.startsWith('#/?')
+  if (!onHome) return
+  e.preventDefault(); e.stopPropagation()
+  if (cur) cur.toDoor(); else scrollTo({ top: 0, behavior: 'auto' })
+}, true)
 if (!webglOK()) { document.documentElement.classList.remove('h3d-pending'); document.documentElement.classList.add('h3d-none') }
 if (webglOK()) {   // 手機、平板、減少動態都用 3D；只有不支援 WebGL 才保留平面版
   const go = () => { if (!disabled) check() }

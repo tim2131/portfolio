@@ -126,3 +126,6 @@ html.h3d-none section.hall{display:none!important}
 #work .card.live{grid-template-columns:minmax(0,42%) minmax(0,1fr)!important}
 @media (min-width:1200px){#work .card.live{grid-template-columns:minmax(0,440px) minmax(0,1fr)!important}}
 @media (max-width:680px){#work .card.live{grid-template-columns:1fr!important}#work .card.live .shot{aspect-ratio:16/10!important;min-height:0}}
+
+/* 文案裡的換行當作段落分隔 */
+#main p{white-space:pre-line}
