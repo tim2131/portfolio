@@ -903,10 +903,11 @@ function check() {
   if (cur && (!sec || cur.section !== sec || !document.body.contains(cur.section))) { cur.destroy(); cur = null }
   if (sec && !cur && !sec.hasAttribute('data-h3d') && cfgDone) {
     if (!document.querySelector('#work .cases a.card.live')) return   // 等作品卡片渲染出來
-    try { cur = new Hall3D(sec, CFG) } catch (e) { console.warn('3D 展示廳啟用失敗，改用平面版', e); sec.removeAttribute('data-h3d'); sec.querySelector('.h3d-track')?.remove(); cur = null; disabled = true }
+    try { cur = new Hall3D(sec, CFG) } catch (e) { console.warn('3D 展示廳啟用失敗，改用平面版', e); document.documentElement.classList.remove('h3d-pending'); document.documentElement.classList.add('h3d-none'); sec.removeAttribute('data-h3d'); sec.querySelector('.h3d-track')?.remove(); cur = null; disabled = true }
   }
 }
 let disabled = false
+if (!webglOK()) { document.documentElement.classList.remove('h3d-pending'); document.documentElement.classList.add('h3d-none') }
 if (webglOK()) {   // 手機、平板、減少動態都用 3D；只有不支援 WebGL 才保留平面版
   const go = () => { if (!disabled) check() }
   new MutationObserver(go).observe(document.getElementById('app') || document.body, { childList: true, subtree: true })

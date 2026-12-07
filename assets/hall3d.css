@@ -112,3 +112,9 @@
 @media (max-height:560px){.h3d-map{top:86px;transform:none;gap:1px}.h3d-map .grp{margin-top:2px}.h3d-map button,.h3d-map .grp{height:20px}}
 .h3d-view.flying .h3d-map{opacity:0;pointer-events:none;transition:opacity .3s}
 .h3d-view.flying .h3d-card,.h3d-view.flying .h3d-skip{opacity:0;pointer-events:none;transition:opacity .3s}
+
+/* 舊的平面展示廳一律不顯示：3D 載入前顯示同色載入畫面；不支援 3D 的裝置直接跳過展示廳 */
+section.hall:not([data-h3d]) > *{visibility:hidden!important}
+section.hall:not([data-h3d]){background:radial-gradient(60% 50% at 50% 50%,#4A423B,#3B3530)!important}
+html.h3d-pending section.hall:not([data-h3d])::after{content:"展廳開燈中";position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);font:500 12px/1 var(--mono);letter-spacing:.32em;color:#C9A86A;padding-bottom:16px;background:linear-gradient(90deg,transparent,#C9A86A,transparent) bottom/120px 1px no-repeat;animation:h3dPulse 1.4s ease-in-out infinite;z-index:5}
+html.h3d-none section.hall{display:none!important}
