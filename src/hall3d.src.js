@@ -207,7 +207,7 @@ class Hall3D {
     const seat = new THREE.Mesh(new THREE.BoxGeometry(0.55, 0.09, 1.9), leather); seat.position.y = 0.44; seat.castShadow = true; bench.add(seat)
     for (const z of [-0.8, 0.8]) { const lg = new THREE.Mesh(new THREE.BoxGeometry(0.5, 0.4, 0.04), steel); lg.position.set(0, 0.2, z); lg.castShadow = true; bench.add(lg) }
     const bz = (this.plan[0] && this.plan[0].items[1]) ? this.plan[0].items[1] : null
-    if (bz) { bench.position.set(-bz.side * 1.7, 0, bz.z - 0.2); s.add(bench) }
+    if (bz) { bench.position.set(-bz.side * 1.7, 0, bz.z - 0.2); s.add(bench); (this.colliders || (this.colliders = [])).push({ x: -bz.side * 1.7, z: bz.z - 0.85, r: 0.5 }, { x: -bz.side * 1.7, z: bz.z + 0.45, r: 0.5 }) }
 
     // 牆面洗牆燈：在作品之間打出一圈圈柔和的光暈，讓牆面有明暗層次
     // （用漸層貼圖做光暈，不用真的燈：省效能）
@@ -432,6 +432,7 @@ class Hall3D {
   device(it, base, sd) {
     const s = this.scene
     const plinthM = new THREE.MeshStandardMaterial({ color: '#E8E2D6', roughness: 0.82 })
+    ;(this.colliders || (this.colliders = [])).push({ x: base.x, z: base.z, r: 0.62 })
     const plinth = new THREE.Mesh(new THREE.BoxGeometry(0.62, 1.0, 0.62), plinthM); plinth.position.set(base.x, 0.5, base.z); plinth.castShadow = plinth.receiveShadow = true; s.add(plinth)
     const g = new THREE.Group(); g.position.set(base.x, 1.0, base.z)
     // 朝向站點的觀眾
@@ -697,7 +698,10 @@ class Hall3D {
       <div class="h3d-card" aria-live="polite"><p class="k"></p><h2></h2><p class="s"></p><button class="go" type="button">進入這件作品 →</button></div>
       <nav class="h3d-map" aria-label="展區導覽"></nav>
       <div class="h3d-hint"><span class="mouse"><i></i></span><span class="tx">${coarse ? '往上滑，走進展廳' : '往下捲動，走進展廳'}</span></div>
-      <button class="h3d-skip" type="button">略過展示廳，直接看作品 ↓</button>`)
+      <button class="h3d-skip" type="button">略過展示廳，直接看作品 ↓</button>
+      <button class="h3d-free" type="button"><span class="on-off">自由走動</span>${coarse ? '' : '<kbd>W</kbd><kbd>A</kbd><kbd>S</kbd><kbd>D</kbd>'}</button>
+      <div class="h3d-help">${coarse ? '左下搖桿移動　·　拖曳畫面轉頭' : 'W A S D／方向鍵移動　·　拖曳滑鼠轉頭　·　Shift 走快　·　Esc 結束'}</div>
+      <div class="h3d-joy" aria-hidden="true"><i></i></div>`)
     { const ld = v.querySelector('.h3d-loading'); if (ld) ld.style.animationDelay = `-${Math.round(document.timeline ? document.timeline.currentTime % 1400 : 0)}ms` }
     this.$card = v.querySelector('.h3d-card'); this.$veil = v.querySelector('.h3d-veil'); this.$map = v.querySelector('.h3d-map'); this.$hint = v.querySelector('.h3d-hint')
   }
@@ -709,7 +713,7 @@ class Hall3D {
       html += `<button type="button" data-i="${i}"><b></b><span>${name}</span></button>`
     })
     this.$map.innerHTML = html
-    this.$map.querySelectorAll('button').forEach(b => b.addEventListener('click', () => this.goStation(+b.dataset.i)))
+    this.$map.querySelectorAll('button').forEach(b => b.addEventListener('click', () => this.free ? this.walkTo(+b.dataset.i) : this.goStation(+b.dataset.i)))
   }
 
   events() {
@@ -720,12 +724,22 @@ class Hall3D {
     this.onMove = e => { const r = this.view.getBoundingClientRect(); this.mouse.x = (e.clientX - r.left) / r.width * 2 - 1; this.mouse.y = (e.clientY - r.top) / r.height * 2 - 1; this.hoverTest() }
     this.view.addEventListener('pointermove', this.onMove)
     this.view.addEventListener('pointerleave', () => { this.mouse.x = this.mouse.y = 0; this.setHover(null) })
-    this.view.addEventListener('click', e => { if (e.target.closest('button,a,nav')) return; const h = this.pick(e); if (h) this.enter(h) })
+    this.view.addEventListener('click', e => { if (e.target.closest('button,a,nav,.h3d-joy') || this.dragMoved) return; const h = this.pick(e); if (h) this.enter(h) })
     this.$card.querySelector('.go').addEventListener('click', () => { const st = this.stations[this.activeSt]; if (!st) return; const h = this.hits.find(x => x.i === this.activeSt); h ? this.enter(h) : null })
     this.view.querySelector('.h3d-skip').addEventListener('click', () => this.skip())
     // 鍵盤：← → 走到上／下一站，Enter 進入目前的作品（攔在 Vue 原本的展台快捷鍵之前）
     this.onKey = e => {
       if (!this.inView()) return
+      if (e.target.closest && e.target.closest('input,textarea,select,[contenteditable]')) return
+      const kn = this.keyName(e)
+      if (this.free) {
+        if (e.key === 'Escape') { this.exitFree(); e.preventDefault(); e.stopPropagation(); return }
+        if ([' ', 'PageDown', 'PageUp', 'Home', 'End'].includes(e.key)) { e.preventDefault(); e.stopPropagation(); return }
+        if (kn) { this.keys[kn] = true; e.preventDefault(); e.stopPropagation(); return }
+        if (e.key === 'Enter') { const h = this.hits.find(x => x.i === this.activeSt); if (h) { this.enter(h); e.preventDefault() } e.stopPropagation(); return }
+        return
+      }
+      if (/^Key[WASD]$/.test(e.code) && !e.ctrlKey && !e.metaKey && !e.altKey) { this.enterFree(); this.keys[kn] = true; e.preventDefault(); e.stopPropagation(); return }
       if (e.key === 'ArrowRight') { this.goStation(Math.min(this.stations.length - 1, this.nearestSt() + 1)); e.preventDefault(); e.stopPropagation() }
       else if (e.key === 'Escape') { this.skip(); e.preventDefault(); e.stopPropagation() }
       else if (e.key === 'ArrowLeft') { this.goStation(Math.max(0, this.nearestSt() - 1)); e.preventDefault(); e.stopPropagation() }
@@ -733,6 +747,110 @@ class Hall3D {
     }
     document.addEventListener('keydown', this.onKey, true)
     this.ray = new THREE.Raycaster()
+    // ── 自由走動 ──
+    this.keys = {}
+    this.$free = this.view.querySelector('.h3d-free'); this.$joy = this.view.querySelector('.h3d-joy')
+    this.$free.addEventListener('click', () => this.free ? this.exitFree() : this.enterFree())
+    this.onKeyUp = e => { const k = this.keyName(e); if (k) this.keys[k] = false }
+    document.addEventListener('keyup', this.onKeyUp, true)
+    addEventListener('blur', () => { this.keys = {} })
+    // 拖曳轉頭（滑鼠或手指）；拖曳超過 5px 就不算點擊
+    this.view.addEventListener('pointerdown', e => {
+      if (!this.free || e.target.closest('button,a,nav,.h3d-card,.h3d-joy')) return
+      this.drag = { x: e.clientX, y: e.clientY, id: e.pointerId, moved: 0 }
+    })
+    addEventListener('pointermove', this.onDrag = e => {
+      const d = this.drag; if (!d || d.id !== e.pointerId || !this.free) return
+      const dx = e.clientX - d.x, dy = e.clientY - d.y; d.x = e.clientX; d.y = e.clientY; d.moved += Math.abs(dx) + Math.abs(dy)
+      const k = coarse ? 0.006 : 0.0042
+      this.fs.yaw -= dx * k; this.fs.pitch = clamp(this.fs.pitch - dy * k, -0.6, 0.5); this.fs.turned = performance.now()
+    })
+    addEventListener('pointerup', this.onDragEnd = e => { if (this.drag && this.drag.id === e.pointerId) { this.dragMoved = this.drag.moved > 5; this.drag = null; setTimeout(() => { this.dragMoved = false }, 0) } })
+    // 滾輪：前進後退
+    this.view.addEventListener('wheel', e => { if (!this.free) return; e.preventDefault(); this.fs.push = clamp((this.fs.push || 0) - e.deltaY * 0.004, -2.5, 2.5) }, { passive: false })
+    // 自由走動時擋住頁面捲動（不用 overflow:hidden，那會讓黏住的展廳畫面跑掉）
+    this.onTouchMove = e => { if (this.free) e.preventDefault() }
+    document.addEventListener('touchmove', this.onTouchMove, { passive: false })
+    this.onWheelDoc = e => { if (this.free) e.preventDefault() }
+    document.addEventListener('wheel', this.onWheelDoc, { passive: false })
+    // 手機搖桿
+    const joy = this.$joy, knob = joy.querySelector('i')
+    joy.addEventListener('pointerdown', e => { try { joy.setPointerCapture(e.pointerId) } catch (er) {} this.joy = { id: e.pointerId }; this.moveJoy(e); e.preventDefault() })
+    joy.addEventListener('pointermove', e => { if (this.joy && this.joy.id === e.pointerId) this.moveJoy(e) })
+    const endJoy = () => { this.joy = null; this.joyV = null; knob.style.transform = '' }
+    joy.addEventListener('pointerup', endJoy); joy.addEventListener('pointercancel', endJoy)
+  }
+  moveJoy(e) {
+    const r = this.$joy.getBoundingClientRect(), cx = r.left + r.width / 2, cy = r.top + r.height / 2, R = r.width / 2 - 14
+    let dx = e.clientX - cx, dy = e.clientY - cy; const L = Math.hypot(dx, dy); if (L > R) { dx *= R / L; dy *= R / L }
+    this.$joy.querySelector('i').style.transform = `translate(${dx}px,${dy}px)`
+    this.joyV = { x: dx / R, y: dy / R }
+  }
+  keyName(e) {
+    const m = { KeyW: 'w', KeyA: 'a', KeyS: 's', KeyD: 'd', ArrowUp: 'w', ArrowDown: 's', ArrowLeft: 'a', ArrowRight: 'd', ShiftLeft: 'shift', ShiftRight: 'shift' }
+    return m[e.code]
+  }
+  enterFree() {
+    if (this.free || this.flying) return
+    // 讓展廳完整佔滿畫面再開始
+    const r = this.track.getBoundingClientRect()
+    if (r.top > 0 || r.bottom < innerHeight) scrollTo({ top: scrollY + r.top + Math.max(0, this.u) * (r.height - innerHeight), behavior: 'auto' })
+    const d = this.lookNow.clone().sub(this.cam.position).normalize()
+    this.fs = { pos: this.cam.position.clone(), yaw: Math.atan2(-d.x, -d.z), pitch: Math.asin(clamp(d.y, -0.9, 0.9)), vel: new THREE.Vector3(), push: 0 }
+    this.fs.pos.y = EYE
+    this.free = true; this.keys = {}
+    this.view.classList.add('free'); document.documentElement.classList.add('h3d-walking')
+    this.$free.querySelector('.on-off').textContent = '回到導覽'
+    this.dirty = true
+  }
+  exitFree() {
+    if (!this.free) return
+    this.free = false; this.keys = {}; this.joyV = null
+    this.view.classList.remove('free'); document.documentElement.classList.remove('h3d-walking')
+    this.$free.querySelector('.on-off').textContent = '自由走動'
+    // 回到離現在位置最近的導覽站，鏡頭用 0.8 秒滑回路線
+    let best = 0, bd = 1e9
+    this.stations.forEach((st, i) => { const p = st.pos; if (!p) return; const dd = p.distanceTo(this.fs.pos); if (dd < bd) { bd = dd; best = i } })
+    this.blend = { t0: performance.now(), p0: this.cam.position.clone(), l0: this.lookNow.clone() }
+    const u = this.stationU[best], r = this.track.getBoundingClientRect()
+    scrollTo({ top: scrollY + r.top + u * (r.height - innerHeight), behavior: 'auto' })
+    this.u = this.uT = u; this.dirty = true
+  }
+  // 碰撞：牆、大門（只能從門洞進出）、展台與長椅
+  collide(p, prev) {
+    const m = 0.42
+    p.x = clamp(p.x, -W / 2 + m, W / 2 - m); p.z = clamp(p.z, Z1 + m + 0.2, Z0 - m)
+    const DZ = this.DZ || 4, half = 1.3 - 0.32
+    if (Math.abs(p.z - DZ) < 0.18 + m && Math.abs(p.x) > half) { if (Math.abs(prev.z - DZ) >= 0.18 + m) p.z = prev.z; else p.x = clamp(p.x, -half, half) }
+    for (const c of this.colliders || []) { const dx = p.x - c.x, dz = p.z - c.z, d = Math.hypot(dx, dz), rr = c.r + 0.25; if (d < rr && d > 1e-4) { p.x = c.x + dx / d * rr; p.z = c.z + dz / d * rr } }
+    return p
+  }
+  updateFree(dt, now) {
+    const f = this.fs, k = this.keys
+    let fwd = (k.w ? 1 : 0) - (k.s ? 1 : 0), str = (k.d ? 1 : 0) - (k.a ? 1 : 0)
+    if (this.joyV) { fwd -= this.joyV.y; str += this.joyV.x }
+    if (f.push) { fwd += Math.sign(f.push); f.push -= Math.sign(f.push) * Math.min(Math.abs(f.push), dt * 6) }
+    const fv = new THREE.Vector3(-Math.sin(f.yaw), 0, -Math.cos(f.yaw)), rv = new THREE.Vector3(Math.cos(f.yaw), 0, -Math.sin(f.yaw))
+    const want = fv.multiplyScalar(fwd).add(rv.multiplyScalar(str)); if (want.lengthSq() > 1) want.normalize()
+    want.multiplyScalar(k.shift ? 4.2 : 2.3)
+    f.vel.lerp(want, 1 - Math.exp(-dt / 0.12))
+    if (f.tween) {
+      const t = clamp((now - f.tween.t0) / 900, 0, 1), e = smoother(t)
+      f.pos.lerpVectors(f.tween.p0, f.tween.p1, e); f.yaw = f.tween.y0 + (f.tween.y1 - f.tween.y0) * e; f.pitch = f.tween.pi0 * (1 - e) + f.tween.pi1 * e
+      if (t >= 1) f.tween = null
+    } else if (f.vel.lengthSq() > 1e-5) {
+      const prev = f.pos.clone(); f.pos.addScaledVector(f.vel, dt); this.collide(f.pos, prev)
+    }
+    const look = f.pos.clone().add(new THREE.Vector3(-Math.sin(f.yaw) * Math.cos(f.pitch), Math.sin(f.pitch), -Math.cos(f.yaw) * Math.cos(f.pitch)))
+    this.walking = f.vel.lengthSq() > 0.004 || !!f.tween || (now - (f.turned || 0)) < 120
+    return { pos: f.pos.clone(), look }
+  }
+  // 自由走動時點右側導覽：走到那件作品前
+  walkTo(i) {
+    const st = this.stations[i]; if (!st || !st.pos) return
+    const d = st.look.clone().sub(st.pos)
+    let y1 = Math.atan2(-d.x, -d.z); while (y1 - this.fs.yaw > Math.PI) y1 -= Math.PI * 2; while (y1 - this.fs.yaw < -Math.PI) y1 += Math.PI * 2
+    this.fs.tween = { t0: performance.now(), p0: this.fs.pos.clone(), p1: new THREE.Vector3(st.pos.x, EYE, st.pos.z), y0: this.fs.yaw, y1, pi0: this.fs.pitch, pi1: Math.asin(clamp(d.normalize().y, -0.9, 0.9)) }
   }
   // 略過展示廳：只捲到作品區，展示廳留著，之後還能捲回來或點左上角名字回來
   skip() { const w = document.getElementById('work'); if (w) scrollTo({ top: w.getBoundingClientRect().top + scrollY - 70, behavior: 'smooth' }) }
@@ -767,6 +885,7 @@ class Hall3D {
     if (this.flying) return
     const st = this.stations[h.i]
     if (h.to === '#record') { document.getElementById('record')?.scrollIntoView({ behavior: 'smooth' }); return }
+    if (this.free) { this.free = false; this.view.classList.remove('free'); document.documentElement.classList.remove('h3d-walking') }
     this.flying = { t0: performance.now(), p0: this.cam.position.clone(), l0: this.lookNow.clone(), st, to: h.to }
     this.view.classList.add('flying')
   }
@@ -811,8 +930,19 @@ class Hall3D {
     const rdt = Math.min(0.3, (now - (this.lastU || now)) / 1000); this.lastU = now
     this.u += (this.uT - this.u) * (1 - Math.exp(-rdt / 0.22))
     if (Math.abs(this.uT - this.u) < 0.00004) this.u = this.uT
-    const S = this.sample(this.u)
-    const pos = this.curveP.getPoint(S.t), look = this.curveL.getPoint(S.t)
+    const S = this.free ? { active: -1 } : this.sample(this.u)
+    let pos, look
+    if (this.free) ({ pos, look } = this.updateFree(Math.min(0.15, rdt), now))   // 用實際經過的時間，慢的電腦走路速度也一樣
+    else {
+      pos = this.curveP.getPoint(S.t); look = this.curveL.getPoint(S.t)
+      // 剛離開自由走動：鏡頭從原位置滑回導覽路線
+      if (this.blend) { const k = clamp((now - this.blend.t0) / 800, 0, 1), e = smoother(k); pos.lerpVectors(this.blend.p0, pos, e); look.lerpVectors(this.blend.l0, look, e); if (k >= 1) this.blend = null }
+    }
+    if (this.free) {   // 走到作品前約 4.5 公尺內、面向它，就顯示說明卡
+      let best = -1, bd = 4.8
+      this.stations.forEach((st, i) => { if (i === 0 || !st.art) return; const to = st.art.clone().sub(pos); to.y = 0; const d = to.length(); const fd = look.clone().sub(pos); fd.y = 0; if (d < bd && fd.normalize().dot(to.normalize()) > 0.45) { bd = d; best = i } })
+      S.active = best
+    }
     // 走路時極輕微的起伏
     const speed = Math.abs(this.uT - this.u)
     // 滑鼠帶動視線
@@ -829,7 +959,7 @@ class Hall3D {
       if (k >= 1 && !f.done) { f.done = true; location.hash = f.to }
     }
     this.cam.position.copy(pos); this.lookNow = look; this.cam.lookAt(look)
-    this.moving = Math.abs(this.uT - this.u) > 0.00006 || !!this.flying || this.lightsOn < 1 || this.$veil && !this.$veil.classList.contains('off') || (now - (this.t0 || 0)) < 1500
+    this.moving = (this.free ? this.walking : Math.abs(this.uT - this.u) > 0.00006) || !!this.blend || !!this.flying || this.lightsOn < 1 || this.$veil && !this.$veil.classList.contains('off') || (now - (this.t0 || 0)) < 1500
     // 開門：越靠近門開得越大（往回捲會關上）
     const open = smoother(clamp((8.0 - pos.z) / 2.4, 0, 1))
     if (open !== this.openPrev) { this.doors.forEach(d => d.pivot.rotation.y = -d.sd * open * 1.72); this.openPrev = open; if (this.shadowDone) this.renderer.shadowMap.needsUpdate = true }
@@ -854,7 +984,7 @@ class Hall3D {
         this.$card.classList.add('on')
       } else this.$card.classList.remove('on')
     }
-    const near = this.nearestSt()
+    const near = this.free ? (S.active > 0 ? S.active : -1) : this.nearestSt()
     this.$map.querySelectorAll('button').forEach((b, i) => b.classList.toggle('on', i === near))
     this.$hint.classList.toggle('gone', this.uT > 0.02)
     // 漸層層次：越往裡走，霧越淡一點，讓底牆浮出來
@@ -891,6 +1021,10 @@ class Hall3D {
     cancelAnimationFrame(this.raf)
     removeEventListener('resize', this.onResize)
     document.removeEventListener('keydown', this.onKey, true)
+    document.removeEventListener('keyup', this.onKeyUp, true)
+    document.removeEventListener('touchmove', this.onTouchMove); document.removeEventListener('wheel', this.onWheelDoc)
+    removeEventListener('pointermove', this.onDrag); removeEventListener('pointerup', this.onDragEnd)
+    document.documentElement.classList.remove('h3d-walking')
     this.scene.traverse(o => { if (o.geometry) o.geometry.dispose(); if (o.material) [].concat(o.material).forEach(m => { for (const k in m) if (m[k] && m[k].isTexture) m[k].dispose(); m.dispose() }) })
     if (this.composer) this.composer.dispose()
     this.renderer.dispose(); this.renderer.forceContextLoss && this.renderer.forceContextLoss()
