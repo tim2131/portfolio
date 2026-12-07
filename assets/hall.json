@@ -30,28 +30,28 @@
  ],
  "screens": {
   "camp5-remake": [
-   "cases/camp5/01-首頁-第一次進站說明.jpg",
-   "cases/camp5/02-營地介紹-日曆與空位.jpg",
-   "cases/camp5/03-訂位-綠界測試付款.jpg",
-   "cases/camp5/04-營主中心-審核回收.jpg",
-   "cases/camp5/05-會員中心-我的點數.jpg",
-   "cases/camp5/06-管理後台-營運總覽.jpg"
+   "screens/camp5-01.jpg",
+   "screens/camp5-02.jpg",
+   "screens/camp5-03.jpg",
+   "screens/camp5-04.jpg",
+   "screens/camp5-05.jpg",
+   "screens/camp5-06.jpg"
   ],
   "ncku-scheduling": [
-   "cases/ncku/01-總覽.png",
-   "cases/ncku/02-課程管理.png",
-   "cases/ncku/04-學生分班.png",
-   "cases/ncku/05-排課行事曆.png",
-   "cases/ncku/06-排課工作台.png",
-   "cases/ncku/07-下一季自動分配.png"
+   "screens/ncku-01.jpg",
+   "screens/ncku-02.jpg",
+   "screens/ncku-03.jpg",
+   "screens/ncku-04.jpg",
+   "screens/ncku-05.jpg",
+   "screens/ncku-06.jpg"
   ],
   "english-test-app": [
-   "cases/E01-登入-表單規則.png",
-   "cases/E02-首頁-主視覺與商品卡.png",
-   "cases/E03-題本詳情-深色區塊標題.png",
-   "cases/E04-模擬測驗-題幹與方框選項.png",
-   "cases/E05-查看解答-中英對照.png",
-   "cases/E06-會員中心-功能磚.png"
+   "screens/english-01.jpg",
+   "screens/english-02.jpg",
+   "screens/english-03.jpg",
+   "screens/english-04.jpg",
+   "screens/english-05.jpg",
+   "screens/english-06.jpg"
   ]
  },
  "_海報範例": {
