@@ -119,3 +119,10 @@ html.h3d-pending section.hall:not([data-h3d])::after,.h3d-loading{font:500 12px/
 .h3d-loading{position:fixed;left:50%;top:50vh;top:50svh;transform:translate(-50%,-50%)}
 @keyframes h3dPulseTxt{0%,100%{opacity:.55}50%{opacity:1}}
 html.h3d-none section.hall{display:none!important}
+/* 首頁作品卡片：改用實際畫面（16:10），圖片填滿不留白邊，卡片高度跟著文字收斂 */
+#work .card.live{grid-template-columns:minmax(0,440px) minmax(0,1fr)!important;align-items:stretch}
+#work .card.live .shot{background:#E9E3D8!important;padding:0!important;min-height:250px;aspect-ratio:auto!important;display:block}
+#work .card.live .shot img{width:100%!important;height:100%!important;object-fit:cover!important;object-position:center center!important;display:block;border:0!important}
+#work .card.live{grid-template-columns:minmax(0,42%) minmax(0,1fr)!important}
+@media (min-width:1200px){#work .card.live{grid-template-columns:minmax(0,440px) minmax(0,1fr)!important}}
+@media (max-width:680px){#work .card.live{grid-template-columns:1fr!important}#work .card.live .shot{aspect-ratio:16/10!important;min-height:0}}
