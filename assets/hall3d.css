@@ -28,15 +28,6 @@
 .h3d-card .go:hover,.h3d-card .go:focus-visible{color:#fff;border-color:#fff}
 .h3d-card .go[hidden]{display:none}
 /* 展區導覽（小地圖） */
-.h3d-map{position:absolute;z-index:4;right:max(3vw,20px);top:50%;transform:translateY(-50%);display:flex;flex-direction:column;gap:2px;padding:10px 0}
-.h3d-map::before{content:"";position:absolute;right:5px;top:22px;bottom:22px;width:1px;background:linear-gradient(180deg,transparent,rgba(201,168,106,.4) 15%,rgba(201,168,106,.4) 85%,transparent)}
-.h3d-map button{all:unset;cursor:pointer;display:flex;flex-direction:row-reverse;align-items:center;gap:12px;padding:8px 0;color:var(--ink-3);font:500 12px/1 var(--sans);letter-spacing:.08em;transition:color .3s}
-.h3d-map button b{width:11px;height:11px;border-radius:50%;border:1px solid rgba(201,168,106,.55);background:#141210;position:relative;z-index:1;transition:all .3s}
-.h3d-map button.on{color:var(--ink)}
-.h3d-map button.on b{background:var(--accent);box-shadow:0 0 0 4px rgba(201,168,106,.15),0 0 14px rgba(226,199,144,.5)}
-.h3d-map button:hover{color:var(--ink-2)}
-.h3d-map button span{opacity:.0;transform:translateX(6px);transition:all .3s}
-.h3d-map:hover button span,.h3d-map button.on span{opacity:1;transform:none}
 /* 捲動提示 */
 .h3d-hint{position:absolute;z-index:4;left:50%;bottom:max(5vh,28px);transform:translateX(-50%);display:flex;flex-direction:column;align-items:center;gap:10px;color:var(--ink-2);font:500 12px/1 var(--sans);letter-spacing:.2em;transition:opacity .5s}
 .h3d-hint.gone{opacity:0}
@@ -45,14 +36,11 @@
 @keyframes h3dWheel{0%{opacity:0;transform:translateY(-2px)}30%{opacity:1}100%{opacity:0;transform:translateY(9px)}}
 .h3d-skip{all:unset;cursor:pointer;position:absolute;z-index:4;right:22px;bottom:22px;padding:12px 16px;font:500 13px/1 var(--sans);color:var(--ink-2);border:1px solid var(--line-strong);background:rgba(20,18,16,.55);backdrop-filter:blur(6px);border-radius:2px;transition:all .25s}
 .h3d-skip:hover,.h3d-skip:focus-visible{color:var(--ink);border-color:var(--accent)}
-.h3d-view.flying .h3d-card,.h3d-view.flying .h3d-map,.h3d-view.flying .h3d-skip{opacity:0;pointer-events:none;transition:opacity .3s}
 @media (max-width:767px){
   .h3d-track{height:640vh;height:640svh}
   .h3d-card{left:16px;right:16px;width:auto;bottom:76px;padding:16px 18px}
   .h3d-card h2{font-size:21px}
   .h3d-card .s{font-size:13px;line-height:1.65;margin-bottom:10px}
-  .h3d-map{right:10px;top:auto;bottom:auto;top:84px;transform:none}
-  .h3d-map button span{display:none}
   .h3d-skip{left:16px;right:16px;bottom:18px;text-align:center}
   .h3d-hint{display:none}
   .h3d-card .s{display:none}
@@ -67,11 +55,9 @@
   .h3d-card .s{display:none}
   .h3d-card h2{font-size:19px;margin-bottom:6px}
   .h3d-card .k{margin-bottom:6px}
-  .h3d-map{top:64px;transform:none}
-  .h3d-map button{padding:5px 0}
   .h3d-skip{bottom:14px;right:14px;left:auto;padding:9px 12px}
 }
-@media (max-height:560px) and (max-width:767px){.h3d-card{left:16px;right:auto;bottom:60px;width:calc(100vw - 32px)}.h3d-skip{left:16px;right:16px}}
+@media (max-height:560px) and (max-width:767px){.h3d-card{left:16px;right:auto;bottom:60px;width:calc(100vw - 80px)}.h3d-skip{left:16px;right:16px}}
 /* 門上已經寫了「往下捲動，推開大門」，不再另外顯示提示 */
 .h3d-hint{display:none!important}
 /* 網站標題字級：原本最大 88px 太突兀，收斂到 60px */
@@ -94,39 +80,35 @@
 .h3d-view[data-ui=light] .h3d-card h2{color:#1E1A16}
 .h3d-view[data-ui=light] .h3d-card .s{color:#4F473E}
 .h3d-view[data-ui=light] .h3d-card .go{color:#7A5B26;border-color:rgba(122,91,38,.4)}
-.h3d-view[data-ui=light] .h3d-map button{color:#7A7064}
-.h3d-view[data-ui=light] .h3d-map button.on{color:#1E1A16}
-.h3d-view[data-ui=light] .h3d-map button b{background:#F4F0E8;border-color:rgba(122,91,38,.6)}
-.h3d-view[data-ui=light] .h3d-map button.on b{background:#9A7536}
 .h3d-view[data-ui=light] .h3d-skip{color:#4F473E;border-color:#C9BFAF;background:rgba(244,240,232,.7)}
 
 /* 展區導覽：分組標題 */
-.h3d-map .grp{display:flex;flex-direction:row-reverse;align-items:center;gap:10px;margin:10px 0 2px;font:500 11px/1 var(--sans);letter-spacing:.14em;color:var(--accent)}
-.h3d-map .grp b{width:13px;text-align:center;font:700 12px/1 var(--serif);color:var(--accent);position:relative;z-index:1;background:var(--h3d-bg);padding:2px 0}
-.h3d-map .grp span{opacity:0;transition:opacity .3s}
-.h3d-map:hover .grp span{opacity:1}
-.h3d-map button span{max-width:180px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-@media (max-width:767px){.h3d-map .grp span{display:none}.h3d-map .grp{margin:6px 0 0}}
-@media (max-height:560px){.h3d-map .grp{margin:4px 0 0}}
 
 /* 導覽點在中灰牆面上要清楚：加一點底色 */
-.h3d-view[data-ui=light] .h3d-map{padding:10px 8px 10px 22px;border-radius:2px;transition:background .3s}
-.h3d-view[data-ui=light] .h3d-map:hover{background:linear-gradient(90deg,transparent,rgba(244,240,232,.75) 25%)}
-.h3d-view[data-ui=light] .h3d-map button.on span{text-shadow:0 0 8px rgba(244,240,232,.9)}
-.h3d-view[data-ui=light] .h3d-map .grp b{background:transparent}
-.h3d-view[data-ui=light] .h3d-map::before{right:13px}
 
 /* 展區導覽：米白霧面底板＋深色字（灰牆上也清楚） */
-.h3d-view[data-ui=light] .h3d-map,.h3d-view[data-ui=light] .h3d-map:hover{background:rgba(246,242,234,.9);-webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px);box-shadow:0 10px 30px -12px rgba(40,30,20,.45);border:1px solid rgba(154,117,54,.25);padding:12px 12px 12px 16px;border-radius:3px}
-.h3d-view[data-ui=light] .h3d-map::before{right:17px;background:linear-gradient(180deg,transparent,rgba(122,91,38,.35) 10%,rgba(122,91,38,.35) 90%,transparent)}
-.h3d-view[data-ui=light] .h3d-map button{color:#6B6256;font-weight:500}
-.h3d-view[data-ui=light] .h3d-map button.on{color:#1E1A16;font-weight:700}
-.h3d-view[data-ui=light] .h3d-map button.on span{text-shadow:none}
-.h3d-view[data-ui=light] .h3d-map button b{background:#FFFDF8;border:1.5px solid #9A7536}
-.h3d-view[data-ui=light] .h3d-map button.on b{background:#7A5B26;border-color:#7A5B26;box-shadow:0 0 0 3px rgba(122,91,38,.18)}
-.h3d-view[data-ui=light] .h3d-map .grp{color:#7A5B26}
-.h3d-view[data-ui=light] .h3d-map .grp b{color:#7A5B26}
 /* 實績分類：件數框與標題、左側編號垂直置中對齊 */
 #record .cats h3{align-items:center!important;gap:10px}
 #record .cats h3 em{display:inline-flex!important;align-items:center;justify-content:center;line-height:1!important;height:22px;min-width:24px;padding:0 7px!important;margin:0!important;box-sizing:border-box;transform:none!important;vertical-align:middle}
 #record .cats .cat > .no{line-height:27.2px!important;display:flex;align-items:center;height:27.2px}
+
+/* 展區導覽：細進度軸（不用整塊底板） */
+.h3d-map{position:absolute;z-index:4;right:max(3vw,22px);top:50%;transform:translateY(-50%);width:22px;display:flex;flex-direction:column;align-items:center;gap:6px;padding:6px 0}
+.h3d-map::before{content:"";position:absolute;left:50%;top:10px;bottom:10px;width:2px;margin-left:-1px;border-radius:1px;background:rgba(246,242,234,.55);box-shadow:0 0 0 1px rgba(40,30,20,.12)}
+.h3d-map button{all:unset;cursor:pointer;position:relative;width:22px;height:22px;display:flex;align-items:center;justify-content:center}
+.h3d-map button b{width:12px;height:12px;border-radius:50%;box-sizing:border-box;background:#FFFDF8;border:2px solid #8A6A33;box-shadow:0 1px 3px rgba(30,20,10,.35);transition:transform .25s,background .25s}
+.h3d-map button:hover b{transform:scale(1.15)}
+.h3d-map button.on b{width:14px;height:14px;background:#7A5B26;border-color:#FFFDF8;box-shadow:0 0 0 3px rgba(122,91,38,.35),0 1px 4px rgba(30,20,10,.4)}
+/* 名稱標籤：在圓點左邊，自帶底色；平常只顯示目前那站，滑鼠移上導覽才全部顯示 */
+.h3d-map button span{position:absolute;right:30px;top:50%;transform:translate(6px,-50%);white-space:nowrap;padding:5px 10px;border-radius:2px;font:500 12px/1 var(--sans);letter-spacing:.06em;color:#3D362E;background:rgba(250,247,241,.94);box-shadow:0 4px 14px -6px rgba(30,20,10,.45);opacity:0;pointer-events:none;transition:opacity .25s,transform .25s}
+.h3d-map button.on span{opacity:1;transform:translate(0,-50%);color:#1E1A16;font-weight:700}
+.h3d-map:hover button span{opacity:1;transform:translate(0,-50%)}
+/* 展區代號：實心小方塊壓在線上當作分段節點 */
+.h3d-map .grp{position:relative;width:22px;height:22px;margin:6px 0 0;display:flex;align-items:center;justify-content:center}
+.h3d-map .grp b{width:20px;height:20px;border-radius:3px;display:flex;align-items:center;justify-content:center;background:#2A241E;color:#E2C790;font:700 11px/1 var(--serif);box-shadow:0 1px 4px rgba(20,14,8,.4);position:relative;z-index:1}
+.h3d-map .grp span{position:absolute;right:30px;top:50%;transform:translateY(-50%);white-space:nowrap;padding:4px 8px;border-radius:2px;font:600 11px/1 var(--sans);letter-spacing:.12em;color:#E2C790;background:rgba(42,36,30,.92);opacity:0;pointer-events:none;transition:opacity .25s}
+.h3d-map:hover .grp span{opacity:1}
+@media (max-width:767px){.h3d-map{right:10px;top:84px;transform:none}.h3d-map button span,.h3d-map .grp span{display:none}}
+@media (max-height:560px){.h3d-map{top:86px;transform:none;gap:1px}.h3d-map .grp{margin-top:2px}.h3d-map button,.h3d-map .grp{height:20px}}
+.h3d-view.flying .h3d-map{opacity:0;pointer-events:none;transition:opacity .3s}
+.h3d-view.flying .h3d-card,.h3d-view.flying .h3d-skip{opacity:0;pointer-events:none;transition:opacity .3s}
