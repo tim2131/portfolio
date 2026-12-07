@@ -16,11 +16,20 @@ const C = {
   ink: '#F4F1E9', ink2: '#B4ACA0', ink3: '#857D71', accent: '#C9A86A', accentDark: '#E2C790',
   wall: '#3A332C', wallEnd: '#322C26', mat: '#EFE8D8', frame: '#15120F'
 }
+// 展廳主題（牆面、地面、燈光）。預設主題由 <html data-hall-theme> 或網址 ?hall= 指定
+const THEMES = {
+  night:  { name: '夜間展廳', bg: '#141210', wall: '#3A332C', end: '#322C26', ceil: '#100E0C', floor: '#16130F', fr: 0.42, refl: '#8A8178', fog: [0.036, 0.024], hemi: 0.42, env: 0.28, exp: 1.3, fill: 6, pools: 0.75, spot: 1, ui: 'dark' },
+  museum: { name: '暖白美術館', bg: '#E8E2D7', wall: '#E7E1D6', end: '#DCD4C6', ceil: '#F1ECE4', floor: '#8A8378', fr: 0.36, refl: '#C9C2B6', fog: [0.010, 0.006], hemi: 1.15, env: 0.75, exp: 1.0, fill: 12, pools: 0.22, spot: 0.8, ui: 'light' },
+  greige: { name: '灰褐畫廊', bg: '#3B3530', wall: '#8C8276', end: '#7E7468', ceil: '#2A2521', floor: '#3A2F26', fr: 0.4, refl: '#9C9286', fog: [0.016, 0.010], hemi: 0.95, env: 0.55, exp: 1.15, fill: 10, pools: 0.45, spot: 1, ui: 'light' },
+  green:  { name: '墨綠展廳', bg: '#17201C', wall: '#3C5246', end: '#33473C', ceil: '#141B18', floor: '#2B241D', fr: 0.4, refl: '#8E9A90', fog: [0.018, 0.012], hemi: 0.9, env: 0.5, exp: 1.2, fill: 10, pools: 0.5, spot: 1, ui: 'dark' }
+}
+const TH = THEMES[new URLSearchParams(location.search).get('hall') || document.documentElement.dataset.hallTheme || 'greige'] || THEMES.greige
 const SERIF = '"Noto Serif TC","Noto Serif CJK TC",Georgia,serif'
 const SANS = '"Noto Sans TC","Noto Sans CJK TC","PingFang TC",sans-serif'
 const MONO = '"JetBrains Mono",ui-monospace,Menlo,monospace'
 
-const W = 8, H = 4.3, Z0 = 9, Z1 = -26          // 展廳寬、高、入口、底牆
+const W = 8, H = 4.3, Z0 = 9          // 展廳寬、高、入口
+let Z1 = -26                          // 底牆（依展品數量自動延伸）
 const EYE = 1.62
 
 const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches
@@ -44,7 +53,7 @@ function readItems() {
   const stats = [...document.querySelectorAll('#record .stats li')].map(li => ({
     v: (li.querySelector('.v') || {}).textContent || '', k: (li.querySelector('.k') || {}).textContent || ''
   }))
-  return { items: items.slice(0, 3), stats }
+  return { items, stats }
 }
 
 // ── 小工具 ────────────────────────────────────────────
@@ -91,8 +100,9 @@ function wrapText(g, text, x, y, maxW, lh, maxLines) {
 
 // ── 主程式 ────────────────────────────────────────────
 class Hall3D {
-  constructor(section) {
+  constructor(section, cfg) {
     this.section = section
+    this.cfg = cfg || DEFAULT_CFG
     this.alive = true
     const { items, stats } = readItems()
     this.items = items; this.stats = stats
@@ -103,31 +113,32 @@ class Hall3D {
     const sec = this.section
     sec.setAttribute('data-h3d', '')
     // 版面：高的捲動軌道＋黏住的畫面
-    const track = this.track = document.createElement('div'); track.className = 'h3d-track'
-    const view = this.view = document.createElement('div'); view.className = 'h3d-view'
+    const track = this.track = document.createElement('div'); track.className = 'h3d-track'; track.style.setProperty('--h3d-bg2', TH.bg)
+    const view = this.view = document.createElement('div'); view.className = 'h3d-view'; view.dataset.ui = TH.ui; view.style.setProperty('--h3d-bg', TH.bg)
     track.appendChild(view); sec.appendChild(track)
 
     const renderer = this.renderer = new THREE.WebGLRenderer({ antialias: !LOW, powerPreference: 'high-performance' })
     renderer.setPixelRatio(Math.min(devicePixelRatio, LOW ? 1.25 : 1.5))
     renderer.outputColorSpace = THREE.SRGBColorSpace
     renderer.toneMapping = THREE.ACESFilmicToneMapping
-    renderer.toneMappingExposure = 1.3
+    renderer.toneMappingExposure = TH.exp
     renderer.shadowMap.enabled = !LOW
     renderer.shadowMap.type = THREE.PCFSoftShadowMap
     renderer.shadowMap.autoUpdate = false   // 場景是靜態的：陰影只算一次
     view.appendChild(renderer.domElement)
 
     const scene = this.scene = new THREE.Scene()
-    scene.background = new THREE.Color(C.paper)
-    scene.fog = new THREE.FogExp2(new THREE.Color(C.paper), 0.034)   // 景深漸層：越遠越沒入暗處
+    scene.background = new THREE.Color(TH.bg)
+    scene.fog = new THREE.FogExp2(new THREE.Color(TH.bg), TH.fog[0])   // 景深漸層：越遠越沒入暗處
     const pmrem = new THREE.PMREMGenerator(renderer)
     scene.environment = pmrem.fromScene(new RoomEnvironment(), 0.04).texture
-    scene.environmentIntensity = 0.28
+    scene.environmentIntensity = TH.env
     pmrem.dispose()
 
     const cam = this.cam = new THREE.PerspectiveCamera(52, 1, 0.05, 80)
     this.scene.add(cam)
 
+    this.layout()
     this.hud()
     this.room()
     this.exhibits()
@@ -148,15 +159,15 @@ class Hall3D {
     const L = Z0 - Z1, zc = (Z0 + Z1) / 2
     // 牆面：暖灰灰泥，帶細微凹凸
     const plaster = noiseTex(256, 0.5, 0.5, 18, [L / 3, H / 3])
-    const wallMat = new THREE.MeshStandardMaterial({ color: C.wall, roughness: 0.92, metalness: 0, bumpMap: plaster, bumpScale: 0.6 })
+    const wallMat = new THREE.MeshStandardMaterial({ color: TH.wall, roughness: 0.92, metalness: 0, bumpMap: plaster, bumpScale: 0.6 })
     const mk = (geo, mat, pos, rot) => { const m = new THREE.Mesh(geo, mat); m.position.set(...pos); if (rot) m.rotation.set(...rot); m.receiveShadow = true; s.add(m); return m }
     mk(new THREE.PlaneGeometry(L, H), wallMat, [-W / 2, H / 2, zc], [0, Math.PI / 2, 0])
     mk(new THREE.PlaneGeometry(L, H), wallMat, [W / 2, H / 2, zc], [0, -Math.PI / 2, 0])
-    const endMat = wallMat.clone(); endMat.color = new THREE.Color(C.wallEnd)
+    const endMat = wallMat.clone(); endMat.color = new THREE.Color(TH.end)
     mk(new THREE.PlaneGeometry(W, H), endMat, [0, H / 2, Z1])
     mk(new THREE.PlaneGeometry(W, H), endMat, [0, H / 2, Z0], [0, Math.PI, 0])
     // 天花板：深色，中間一條燈槽
-    const ceilMat = new THREE.MeshStandardMaterial({ color: '#100E0C', roughness: 1 })
+    const ceilMat = new THREE.MeshStandardMaterial({ color: TH.ceil, roughness: 1 })
     mk(new THREE.PlaneGeometry(W, L), ceilMat, [0, H, zc], [Math.PI / 2, 0, 0])
     const slot = new THREE.Mesh(new THREE.PlaneGeometry(0.06, L - 3), new THREE.MeshBasicMaterial({ color: new THREE.Color('#FFE3B0').multiplyScalar(1.6), toneMapped: false, fog: false }))
     slot.position.set(0, H - 0.005, zc); slot.rotation.x = Math.PI / 2; s.add(slot); this.slot = slot
@@ -169,9 +180,9 @@ class Hall3D {
 
     // 地面：拋光深色石材。桌機用倒影＋半透明石材疊出霧面反射
     const rough = noiseTex(512, 0.55, 0.6, 24, [W / 2, L / 2])
-    const floorMat = this.floorMat = new THREE.MeshStandardMaterial({ color: '#16130F', roughness: 0.42, roughnessMap: rough, metalness: 0.1, transparent: !LOW, opacity: LOW ? 1 : 0.86 })
+    const floorMat = this.floorMat = new THREE.MeshStandardMaterial({ color: TH.floor, roughness: TH.fr, roughnessMap: rough, metalness: 0.1, transparent: !LOW, opacity: LOW ? 1 : 0.86 })
     if (!LOW) {
-      const refl = new Reflector(new THREE.PlaneGeometry(W, L), { textureWidth: Math.floor(innerWidth * 0.45), textureHeight: Math.floor(innerHeight * 0.45), color: new THREE.Color('#8A8178'), clipBias: 0.003 })
+      const refl = new Reflector(new THREE.PlaneGeometry(W, L), { textureWidth: Math.floor(innerWidth * 0.45), textureHeight: Math.floor(innerHeight * 0.45), color: new THREE.Color(TH.refl), clipBias: 0.003 })
       refl.rotation.x = -Math.PI / 2; refl.position.set(0, -0.001, zc); s.add(refl); this.refl = refl
     }
     const floor = mk(new THREE.PlaneGeometry(W, L), floorMat, [0, 0, zc], [-Math.PI / 2, 0, 0])
@@ -180,11 +191,10 @@ class Hall3D {
     for (let z = Z0 - 1.5; z > Z1; z -= 3) { const sm = new THREE.Mesh(new THREE.PlaneGeometry(W, 0.008), seamMat); sm.rotation.x = -Math.PI / 2; sm.position.set(0, 0.002, z); s.add(sm) }
 
     // 環境光：很低，讓聚光燈主導，形成明暗層次
-    s.add(new THREE.HemisphereLight('#FFE9C7', '#0E0C0A', 0.42))
-    const fill = new THREE.PointLight('#FFD9A0', 6, 16, 2); fill.position.set(0, H - 0.4, 1.2); s.add(fill)
-    const fill2 = fill.clone(); fill2.position.set(0, H - 0.4, -10); s.add(fill2)
-    const fill3 = fill.clone(); fill3.position.set(0, H - 0.4, -21); s.add(fill3)
-    this.fills = [fill, fill2, fill3]
+    s.add(new THREE.HemisphereLight('#FFF1DC', TH.ui === 'light' ? '#8C8274' : '#0E0C0A', TH.hemi))
+    const fill = new THREE.PointLight('#FFE2B8', TH.fill, 16, 2); fill.position.set(0, H - 0.4, 1.2); s.add(fill)
+    this.fills = [fill]
+    for (let z = -9.5; z > Z1 + 2; z -= 10.5) { const f = fill.clone(); f.position.set(0, H - 0.4, z); s.add(f); this.fills.push(f) }
 
     // 長椅（面向第二件作品）
     const bench = new THREE.Group()
@@ -192,7 +202,8 @@ class Hall3D {
     const steel = new THREE.MeshStandardMaterial({ color: '#0E0D0C', roughness: 0.35, metalness: 0.8 })
     const seat = new THREE.Mesh(new THREE.BoxGeometry(0.55, 0.09, 1.9), leather); seat.position.y = 0.44; seat.castShadow = true; bench.add(seat)
     for (const z of [-0.8, 0.8]) { const lg = new THREE.Mesh(new THREE.BoxGeometry(0.5, 0.4, 0.04), steel); lg.position.set(0, 0.2, z); lg.castShadow = true; bench.add(lg) }
-    bench.position.set(-1.7, 0, -12.2); s.add(bench)
+    const bz = (this.plan[0] && this.plan[0].items[1]) ? this.plan[0].items[1] : null
+    if (bz) { bench.position.set(-bz.side * 1.7, 0, bz.z - 0.2); s.add(bench) }
 
     // 牆面洗牆燈：在作品之間打出一圈圈柔和的光暈，讓牆面有明暗層次
     // （用漸層貼圖做光暈，不用真的燈：省效能）
@@ -209,19 +220,19 @@ class Hall3D {
       g.putImageData(img, 0, 0)
     })
     this.pools = []
-    for (const z of [3.2, -2.6, -9, -15, -21.5]) for (const sd of [-1, 1]) {
-      if ((z === -9 && sd < 0) || (z === -15 && sd > 0)) continue
+    const occ = this.plan.flatMap(zn => zn.items.map(it => [it.z, it.side]))
+    for (let z = 3.2; z > Z1 + 2; z -= 3.2) for (const sd of [-1, 1]) {
+      if (occ.some(([oz, os]) => os === sd && Math.abs(oz - z) < 2.4)) continue
       const m = new THREE.Mesh(new THREE.PlaneGeometry(2.6, 3.9), new THREE.MeshBasicMaterial({ map: pool, transparent: true, opacity: 0, blending: THREE.AdditiveBlending, depthWrite: false, fog: true }))
       m.position.set(sd * (W / 2 - 0.004), H - 1.95, z); m.rotation.y = sd < 0 ? Math.PI / 2 : -Math.PI / 2; s.add(m); this.pools.push(m)
     }
     this.entrance()
-    this.dust()
   }
 
   // 入口：展廳大門。門上寫展名，往前走時兩扇門往內打開
   entrance() {
     const s = this.scene, DZ = this.DZ = 4.0, OW = 2.6, OH = 3.3, T = 0.3
-    const wallMat = new THREE.MeshStandardMaterial({ color: C.wall, roughness: 0.9 })
+    const wallMat = new THREE.MeshStandardMaterial({ color: TH.wall, roughness: 0.9 })
     const mk = (w, h, x, y) => { const m = new THREE.Mesh(new THREE.BoxGeometry(w, h, T), wallMat); m.position.set(x, y, DZ); m.castShadow = m.receiveShadow = true; s.add(m) }
     const side = (W - OW) / 2
     mk(side, H, -(OW / 2 + side / 2), H / 2); mk(side, H, OW / 2 + side / 2, H / 2); mk(OW, H - OH, 0, OH + (H - OH) / 2)
@@ -229,21 +240,23 @@ class Hall3D {
     const gold = new THREE.MeshStandardMaterial({ color: C.accent, roughness: 0.3, metalness: 0.9 })
     for (const [w, h, x, y] of [[OW + 0.24, 0.12, 0, OH + 0.06], [0.12, OH, -OW / 2 - 0.06, OH / 2], [0.12, OH, OW / 2 + 0.06, OH / 2]]) { const m = new THREE.Mesh(new THREE.BoxGeometry(w, h, T + 0.06), gold); m.position.set(x, y, DZ); s.add(m) }
     // 門上的展名（兩扇門共用一張圖，各取一半）
-    const tex = canvasTex(1560, 1980, (c, w, h) => {
+    const tex = canvasTex(2400, 3046, (c, w, h) => {
       const gr = c.createLinearGradient(0, 0, 0, h); gr.addColorStop(0, '#2A211A'); gr.addColorStop(0.5, '#231C16'); gr.addColorStop(1, '#1A1511')
       c.fillStyle = gr; c.fillRect(0, 0, w, h)
-      for (let k = 0; k < 900; k++) { c.strokeStyle = `rgba(${Math.random() < 0.5 ? '60,45,32' : '14,11,8'},${0.08 + Math.random() * 0.12})`; c.lineWidth = 0.6 + Math.random() * 1.8; const x = Math.random() * w; c.beginPath(); c.moveTo(x, 0); c.bezierCurveTo(x + (Math.random() - 0.5) * 18, h * 0.33, x + (Math.random() - 0.5) * 18, h * 0.66, x + (Math.random() - 0.5) * 12, h); c.stroke() }
-      c.strokeStyle = 'rgba(201,168,106,.55)'; c.lineWidth = 3
-      for (const ox of [0, w / 2]) { c.strokeRect(ox + 56, 56, w / 2 - 112, h - 112); c.strokeRect(ox + 72, 72, w / 2 - 144, h - 144) }
+      for (let k = 0; k < 700; k++) { c.strokeStyle = `rgba(${Math.random() < 0.5 ? '58,44,31' : '16,12,9'},${0.05 + Math.random() * 0.08})`; c.lineWidth = 1 + Math.random() * 2; const x = Math.random() * w; c.beginPath(); c.moveTo(x, 0); c.bezierCurveTo(x + (Math.random() - 0.5) * 24, h * 0.33, x + (Math.random() - 0.5) * 24, h * 0.66, x + (Math.random() - 0.5) * 16, h); c.stroke() }
+      c.strokeStyle = 'rgba(201,168,106,.6)'; c.lineWidth = 4
+      for (const ox of [0, w / 2]) { c.strokeRect(ox + 84, 84, w / 2 - 168, h - 168); c.strokeRect(ox + 108, 108, w / 2 - 216, h - 216) }
       c.textAlign = 'center'
-      c.fillStyle = C.accent; c.font = `500 30px ${MONO}`; c.fillText('PORTFOLIO EXHIBITION · 2026', w / 2, 420)
-      c.fillStyle = '#EADFC6'; c.font = `700 190px ${SERIF}`; c.fillText('蔡 岳 樺', w / 2, 680)
-      c.fillStyle = C.accent; c.font = `700 92px ${SERIF}`; c.fillText('作 品 展', w / 2, 830)
-      c.fillRect(w / 2 - 60, 900, 120, 3)
-      c.fillStyle = '#CFC6B6'; c.font = `500 40px ${SANS}`; c.fillText('把設計一路交付到 production', w / 2, 1010)
-      c.fillStyle = '#9C9384'; c.font = `400 28px ${MONO}`; c.fillText('TIM TSAI — PRODUCT DESIGNER', w / 2, 1080)
-      c.font = `400 30px ${SANS}`; c.fillText('三個案例　·　參與專案全紀錄', w / 2, 1150)
-      c.fillStyle = '#C9A86A'; c.font = `500 32px ${SANS}`; c.fillText(coarse ? '往上滑，推開大門 ↑' : '往下捲動，推開大門 ↓', w / 2, 1260)
+      // 字放在門縫兩側都看得清楚的大小；淡淡的陰影讓字從木紋上浮出來
+      c.shadowColor = 'rgba(0,0,0,.55)'; c.shadowBlur = 6; c.shadowOffsetY = 3
+      c.fillStyle = C.accentDark; c.font = `500 52px ${MONO}`; c.fillText('PORTFOLIO EXHIBITION · 2026', w / 2, 640)
+      c.fillStyle = '#F1E7D0'; c.font = `700 300px ${SERIF}`; c.fillText('蔡 岳 樺', w / 2, 1040)
+      c.fillStyle = C.accentDark; c.font = `700 150px ${SERIF}`; c.fillText('作 品 展', w / 2, 1270)
+      c.shadowBlur = 0; c.fillRect(w / 2 - 90, 1370, 180, 5); c.shadowBlur = 6
+      c.fillStyle = '#E6DCC8'; c.font = `500 66px ${SANS}`; c.fillText('把設計一路交付到 production', w / 2, 1530)
+      c.fillStyle = '#B9AE9C'; c.font = `500 46px ${MONO}`; c.fillText('TIM TSAI — PRODUCT DESIGNER', w / 2, 1640)
+      c.font = `500 50px ${SANS}`; c.fillText('三個案例　·　參與專案全紀錄', w / 2, 1740)
+      c.fillStyle = C.accentDark; c.font = `700 54px ${SANS}`; c.fillText(coarse ? '往上滑，推開大門 ↑' : '往下捲動，推開大門 ↓', w / 2, 1930)
     })
     const wood = new THREE.MeshStandardMaterial({ color: '#211A14', roughness: 0.55, metalness: 0.05 })
     this.doors = []
@@ -281,8 +294,8 @@ class Hall3D {
     const s = this.scene
     const L = new THREE.SpotLight('#FFE2B5', 0, 0, angle, 0.72, 2)
     L.position.set(...from); L.target.position.set(...to); s.add(L); s.add(L.target)
-    L.userData.full = intensity
-    if (shadow && !LOW) { L.castShadow = true; L.shadow.mapSize.set(1024, 1024); L.shadow.bias = -0.0004; L.shadow.radius = 4; L.shadow.camera.near = 0.3; L.shadow.camera.far = 12 }
+    L.userData.full = intensity * TH.spot
+    if (shadow && !LOW) { L.castShadow = true; L.shadow.mapSize.set(1024, 1024); L.shadow.bias = -0.0004; L.shadow.normalBias = 0.025; L.shadow.radius = 4; L.shadow.camera.near = 0.3; L.shadow.camera.far = 12 }
     ;(this.spots || (this.spots = [])).push(L)
     // 燈具
     const dir = new THREE.Vector3(...to).sub(new THREE.Vector3(...from)).normalize()
@@ -310,49 +323,196 @@ class Hall3D {
   }
 
   // ── 展品 ──────────────────────────────────────────
+  // 依 hall.json 的分類排出展區：每區開頭吊一塊區牌，作品左右交錯掛
+  layout() {
+    const bySlug = {}
+    this.items.forEach(it => { bySlug[(it.to || '').replace('#/case/', '')] = it })
+    const used = new Set(); this.plan = []
+    let z = 0.4, side = -1, n = 0
+    const zones = (this.cfg.zones || []).slice()
+    const listed = new Set(zones.flatMap(zn => zn.items || []).filter(x => typeof x === 'string'))
+    const rest = this.items.filter(it => !listed.has((it.to || '').replace('#/case/', '')))
+    if (rest.length) zones.push({ id: 'other', label: '其他作品', en: 'MORE WORKS', device: 'web', items: rest })
+    for (const zn of zones) {
+      const its = (zn.items || []).map(x => {
+        if (typeof x === 'string') { const it = bySlug[x]; if (!it || used.has(x)) return null; used.add(x); return { ...it, slug: x, screens: (this.cfg.screens || {})[x] || [] } }
+        return { kicker: '', blurb: '', ...x, screens: x.screens || [] }
+      }).filter(Boolean)
+      if (!its.length) continue
+      const zone = { ...zn, letter: 'ABCDEFGH'[this.plan.length], items: [] }
+      if (this.plan.length) z -= 0.8
+      zone.signZ = z - 0.8; z = zone.signZ - 4.0
+      for (const it of its) { zone.items.push({ ...it, device: it.device || zn.device || 'web', zone, z, side, n: ++n }); z -= 6.4; side = -side }
+      this.plan.push(zone)
+    }
+    Z1 = Math.min(-16, z - 1.2)
+  }
+
   exhibits() {
     const s = this.scene
-    this.hits = []
-        const slots = [{ side: -1, z: -6 }, { side: 1, z: -12 }, { side: -1, z: -18 }]
-    this.stations = [{ kind: 'title', kicker: '大門', title: '蔡岳樺 作品展', blurb: `三個案例，加上三年參與過的專案全紀錄。${coarse ? '往上滑' : '往下捲動'}，走進展廳。` }]
-    this.items.forEach((it, i) => {
-      const sl = slots[i]; const x = sl.side * (W / 2)
-      const g = new THREE.Group()
-      g.position.set(x - sl.side * 0.001, 1.75, sl.z)
-      g.rotation.y = sl.side < 0 ? Math.PI / 2 : -Math.PI / 2
-      // 畫框：三段階梯的鍍金畫框（外緣古銅 → 斜面亮金 → 內緣暗金），畫布內凹
-      const aw = 1.2, ah = 1.5
-      const steps = [{ w: 0.05, d: 0.11, c: '#5E4A2A', r: 0.4 }, { w: 0.065, d: 0.085, c: C.accent, r: 0.26 }, { w: 0.03, d: 0.055, c: '#8A6B3A', r: 0.34 }]
-      let off = steps.reduce((a, b) => a + b.w, 0)
-      for (const st of steps) {
-        const m = new THREE.MeshStandardMaterial({ color: st.c, roughness: st.r, metalness: 0.92 })
-        const ow = aw + off * 2, oh = ah + off * 2
-        for (const [w, h, px, py] of [[ow, st.w, 0, (oh - st.w) / 2], [ow, st.w, 0, -(oh - st.w) / 2], [st.w, oh - st.w * 2, -(ow - st.w) / 2, 0], [st.w, oh - st.w * 2, (ow - st.w) / 2, 0]]) {
-          const b = new THREE.Mesh(new THREE.BoxGeometry(w, h, st.d), m); b.position.set(px, py, st.d / 2); b.castShadow = true; b.receiveShadow = true; g.add(b)
+    this.hits = []; this.screens = []
+    const total = this.plan.reduce((a, zn) => a + zn.items.length, 0)
+    this.stations = [{ kind: 'title', kicker: '大門', title: '蔡岳樺 作品展', blurb: `${total} 件作品，加上三年參與過的專案全紀錄。` }]
+    for (const zone of this.plan) {
+      this.zoneSign(zone)
+      for (const it of zone.items) {
+        const x = it.side * (W / 2), sd = it.side
+        const rotY = sd < 0 ? Math.PI / 2 : -Math.PI / 2
+        // 展台放在觀眾右手邊、說明卡在左手邊（左下角是畫面上的說明框，不能擋到展台）
+        const leftDz = sd < 0 ? -1 : 1
+        let hitGroup, artCenter = new THREE.Vector3(x, 1.75, it.z)
+        if (it.device === 'poster') hitGroup = this.posterWall(it, x, rotY)
+        else {
+          hitGroup = this.painting(it, x, rotY)
+          this.device(it, new THREE.Vector3(x - sd * 0.62, 0, it.z + leftDz * 1.4), sd)
         }
-        off -= st.w
+        const lab = this.labelCard(it, it.n - 1)
+        const lz = it.z - leftDz * 1.22
+        lab.position.set(x - sd * 0.012, 1.42, lz); lab.rotation.y = rotY; s.add(lab)
+        this.spot([x - sd * 1.7, H - 0.05, it.z + 0.25], [x, 1.75, it.z], it.device === 'poster' ? 30 : 34, it.device === 'poster' ? 0.44 : 0.36, true)
+        if (it.device !== 'poster') this.spot([x - sd * 1.9, H - 0.05, it.z + leftDz * 1.4], [x - sd * 0.62, 1.05, it.z + leftDz * 1.4], 14, 0.3, false, false)
+        const si = this.stations.length
+        if (it.to) this.hits.push({ group: hitGroup, to: it.to, i: si })
+        const look = new THREE.Vector3(x, 1.52, it.z + leftDz * 0.1)
+        const pos = new THREE.Vector3(x - sd * 3.95, EYE, it.z + leftDz * 0.1)
+        this.stations.push({ kind: 'case', ...it, kicker: `${zone.letter}　${zone.label}　·　${(it.kicker || '').trim()}`, pos, look, art: artCenter, side: sd })
       }
-      // 畫布：圖片做成畫作質感（暖色、顆粒、邊緣微暗）＋畫布紋理凹凸＋一層凡尼斯光澤
-      const art = new THREE.Mesh(new THREE.PlaneGeometry(aw, ah), new THREE.MeshPhysicalMaterial({ color: '#ffffff', roughness: 0.62, metalness: 0, bumpMap: this.weaveTex(), bumpScale: 0.55, clearcoat: 0.28, clearcoatRoughness: 0.45 }))
-      art.position.z = 0.03; art.receiveShadow = true; g.add(art)
-      this.paintify(it.cover).then(t => { art.material.map = t; art.material.needsUpdate = true })
-      // 畫布側邊（從畫框內緣看得到一點厚度）
-      const edge = new THREE.Mesh(new THREE.BoxGeometry(aw, ah, 0.02), new THREE.MeshStandardMaterial({ color: '#D8CFBE', roughness: 0.9 })); edge.position.z = 0.019; g.add(edge)
-      s.add(g)
-      // 說明卡（在作品右手邊）
-      const lab = this.labelCard(it, i)
-      const lz = sl.z + (sl.side < 0 ? -1.42 : 1.42)
-      lab.position.set(x - sl.side * 0.012, 1.42, lz); lab.rotation.y = g.rotation.y; s.add(lab)
-      // 打光：作品一盞、說明卡一盞小的
-      const from = [x - sl.side * 1.7, H - 0.05, sl.z + 0.25], to = [x, 1.75, sl.z]
-      this.spot(from, to, 34, 0.36, true)
-      this.hits.push({ mesh: art, group: g, to: it.to, i: i + 1 })
-            // 站點：站在作品前約 3.4 公尺，視線略偏向說明卡
-      const look = new THREE.Vector3(x, 1.68, sl.z + (sl.side < 0 ? -0.42 : 0.42))
-      const pos = new THREE.Vector3(x - sl.side * 3.45, EYE, sl.z - (sl.side < 0 ? 0.25 : -0.25))
-      this.stations.push({ kind: 'case', ...it, pos, look, art: new THREE.Vector3(x, 1.75, sl.z), side: sl.side })
-    })
+    }
     this.recordPiece()
+  }
+
+  painting(it, x, rotY) {
+    const g = new THREE.Group(); g.position.set(x - it.side * 0.001, 1.75, it.z); g.rotation.y = rotY
+    const aw = 1.2, ah = 1.5
+    const steps = [{ w: 0.05, d: 0.11, c: '#5E4A2A', r: 0.4 }, { w: 0.065, d: 0.085, c: C.accent, r: 0.26 }, { w: 0.03, d: 0.055, c: '#8A6B3A', r: 0.34 }]
+    let off = steps.reduce((a, b) => a + b.w, 0)
+    for (const st of steps) {
+      const m = new THREE.MeshStandardMaterial({ color: st.c, roughness: st.r, metalness: 0.92 })
+      const ow = aw + off * 2, oh = ah + off * 2
+      for (const [w, h, px, py] of [[ow, st.w, 0, (oh - st.w) / 2], [ow, st.w, 0, -(oh - st.w) / 2], [st.w, oh - st.w * 2, -(ow - st.w) / 2, 0], [st.w, oh - st.w * 2, (ow - st.w) / 2, 0]]) {
+        const b = new THREE.Mesh(new THREE.BoxGeometry(w, h, st.d), m); b.position.set(px, py, st.d / 2); b.castShadow = true; b.receiveShadow = true; g.add(b)
+      }
+      off -= st.w
+    }
+    const art = new THREE.Mesh(new THREE.PlaneGeometry(aw, ah), new THREE.MeshPhysicalMaterial({ color: '#ffffff', roughness: 0.62, metalness: 0, bumpMap: this.weaveTex(), bumpScale: 0.55, clearcoat: 0.28, clearcoatRoughness: 0.45 }))
+    art.position.z = 0.03; art.receiveShadow = true; g.add(art)
+    if (it.cover) this.paintify(it.cover).then(t => { if (t) { art.material.map = t; art.material.needsUpdate = true } })
+    const edge = new THREE.Mesh(new THREE.BoxGeometry(aw, ah, 0.02), new THREE.MeshStandardMaterial({ color: '#D8CFBE', roughness: 0.9 })); edge.position.z = 0.019; g.add(edge)
+    this.scene.add(g)
+    return g
+  }
+
+  // 海報牆：最多三張直式海報並排，細黑框＋白卡紙
+  posterWall(it, x, rotY) {
+    const g = new THREE.Group(); g.position.set(x - it.side * 0.001, 1.72, it.z); g.rotation.y = rotY
+    const list = (it.posters || [it.cover]).filter(Boolean).slice(0, 3)
+    const pw = 0.72, ph = 1.02, gap = 0.26, tot = list.length * pw + (list.length - 1) * gap
+    const frameM = new THREE.MeshStandardMaterial({ color: '#111', roughness: 0.45, metalness: 0.4 })
+    const matM = new THREE.MeshStandardMaterial({ color: '#F3EFE7', roughness: 0.95 })
+    const loader = new THREE.TextureLoader()
+    list.forEach((src, k) => {
+      const cx = -tot / 2 + pw / 2 + k * (pw + gap)
+      const fr = new THREE.Mesh(new THREE.BoxGeometry(pw + 0.14, ph + 0.14, 0.04), frameM); fr.position.set(cx, 0, 0.02); fr.castShadow = true; g.add(fr)
+      const mt = new THREE.Mesh(new THREE.PlaneGeometry(pw + 0.1, ph + 0.1), matM); mt.position.set(cx, 0, 0.041); g.add(mt)
+      const tex = loader.load(src, t => { t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 16 })
+      const pm = new THREE.Mesh(new THREE.PlaneGeometry(pw, ph), new THREE.MeshStandardMaterial({ map: tex, roughness: 0.7 })); pm.position.set(cx, 0, 0.043); g.add(pm)
+    })
+    this.scene.add(g)
+    return g
+  }
+
+  // 展台上的裝置：網站＝螢幕、App＝玻璃展示櫃裡的手機、PWA＝手機＋筆電；螢幕輪播作品畫面
+  device(it, base, sd) {
+    const s = this.scene
+    const plinthM = new THREE.MeshStandardMaterial({ color: '#E8E2D6', roughness: 0.82 })
+    const plinth = new THREE.Mesh(new THREE.BoxGeometry(0.62, 1.0, 0.62), plinthM); plinth.position.set(base.x, 0.5, base.z); plinth.castShadow = plinth.receiveShadow = true; s.add(plinth)
+    const g = new THREE.Group(); g.position.set(base.x, 1.0, base.z)
+    // 朝向站點的觀眾
+    const viewer = new THREE.Vector3(it.side * (W / 2) - sd * 4.6, 1.0, it.z)
+    g.lookAt(viewer)
+    s.add(g)
+    const dark = new THREE.MeshStandardMaterial({ color: '#141312', roughness: 0.35, metalness: 0.6 })
+    const mkScreen = (w, h, portrait) => {
+      const cw = portrait ? 540 : 1280, ch = Math.round(cw * h / w)
+      const scr = this.slideshow(it.screens, cw, ch)
+      const m = new THREE.Mesh(new THREE.PlaneGeometry(w, h), new THREE.MeshBasicMaterial({ map: scr.tex, toneMapped: false, color: new THREE.Color(0.92, 0.92, 0.92) }))
+      this.screens.push({ ...scr, pos: new THREE.Vector3(base.x, 1.3, base.z) })
+      return m
+    }
+    if (it.device === 'web') {
+      const neck = new THREE.Mesh(new THREE.CylinderGeometry(0.018, 0.018, 0.28, 12), dark); neck.position.y = 0.14; g.add(neck)
+      const foot = new THREE.Mesh(new THREE.BoxGeometry(0.24, 0.012, 0.16), dark); foot.position.y = 0.006; g.add(foot)
+      const bez = new THREE.Mesh(new THREE.BoxGeometry(0.7, 0.45, 0.025), dark); bez.position.set(0, 0.5, 0); bez.castShadow = true; g.add(bez)
+      const scr = mkScreen(0.67, 0.419, false); scr.position.set(0, 0.5, 0.0131); g.add(scr)
+    } else {
+      // 玻璃展示櫃
+      const glass = new THREE.Mesh(new THREE.BoxGeometry(0.56, 0.5, 0.56), new THREE.MeshPhysicalMaterial({ color: '#ffffff', roughness: 0.04, transmission: 0, transparent: true, opacity: 0.12, clearcoat: 1, depthWrite: false }))
+      glass.position.y = 0.25; g.add(glass)
+      const edgeM = new THREE.MeshStandardMaterial({ color: '#B9A27A', roughness: 0.3, metalness: 0.9 })
+      for (const [px, pz] of [[-0.28, -0.28], [0.28, -0.28], [-0.28, 0.28], [0.28, 0.28]]) { const e = new THREE.Mesh(new THREE.BoxGeometry(0.008, 0.5, 0.008), edgeM); e.position.set(px, 0.25, pz); g.add(e) }
+      const phone = new THREE.Group(); phone.position.set(it.device === 'pwa' ? 0.12 : 0, 0.06, 0)
+      const body = new THREE.Mesh(new THREE.BoxGeometry(0.17, 0.35, 0.014), dark); body.position.y = 0.175; body.castShadow = true; phone.add(body)
+      const scr = mkScreen(0.156, 0.336, true); scr.position.set(0, 0.175, 0.0075); phone.add(scr)
+      const stand = new THREE.Mesh(new THREE.BoxGeometry(0.1, 0.06, 0.08), edgeM); stand.position.set(0, -0.03, -0.02); phone.add(stand)
+      phone.rotation.x = -0.12; g.add(phone)
+      if (it.device === 'pwa') {
+        const lap = new THREE.Group(); lap.position.set(-0.1, 0.0, 0.02)
+        const kb = new THREE.Mesh(new THREE.BoxGeometry(0.3, 0.01, 0.2), dark); kb.position.y = 0.005; lap.add(kb)
+        const lid = new THREE.Group(); lid.position.set(0, 0.01, -0.1); lid.rotation.x = -0.25
+        const lb = new THREE.Mesh(new THREE.BoxGeometry(0.3, 0.2, 0.008), dark); lb.position.y = 0.1; lid.add(lb)
+        const ls = mkScreen(0.28, 0.175, false); ls.position.set(0, 0.1, 0.0045); lid.add(ls)
+        lap.add(lid); g.add(lap)
+      }
+    }
+  }
+  slideshow(list, w, h) {
+    const cv = document.createElement('canvas'); cv.width = w; cv.height = h
+    const c = cv.getContext('2d'); c.fillStyle = '#F4F0E8'; c.fillRect(0, 0, w, h)
+    const tex = new THREE.CanvasTexture(cv); tex.colorSpace = THREE.SRGBColorSpace; tex.anisotropy = 8
+    const imgs = []
+    ;(list || []).forEach((src, k) => { const im = new Image(); im.onload = () => { imgs[k] = im; if (k === 0) { draw(im, 1); tex.needsUpdate = true } }; im.src = src })
+    function draw(im, a) {
+      // 依寬度鋪滿、從上緣開始（網頁截圖看的是首屏）
+      const sc = w / im.naturalWidth, dh = im.naturalHeight * sc
+      c.globalAlpha = a; c.drawImage(im, 0, 0, w, Math.max(dh, h) === dh ? dh : h); c.globalAlpha = 1
+    }
+    const st = { tex, idx: 0, t0: 0, fading: false, imgs, draw, n: (list || []).length }
+    return st
+  }
+  updateScreens(now) {
+    for (const sc of this.screens) {
+      if (sc.n < 2 || !sc.imgs[0]) continue
+      if (sc.pos.distanceTo(this.cam.position) > 9) continue          // 走遠了就不換頁，省效能
+      if (!sc.t0) sc.t0 = now
+      const el = (now - sc.t0) / 1000
+      if (el > 3.4) {
+        const nx = (sc.idx + 1) % sc.n, im = sc.imgs[nx]
+        if (!im) { sc.t0 = now; sc.idx = nx; continue }
+        const k = Math.min(1, (el - 3.4) / 0.6)
+        sc.draw(im, k < 1 ? 0.18 : 1); sc.tex.needsUpdate = true
+        if (k >= 1) { sc.idx = nx; sc.t0 = now }
+      }
+    }
+  }
+
+  // 展區吊牌：從天花板垂下，寫著展區代號、名稱與件數
+  zoneSign(zone) {
+    const tex = canvasTex(1600, 380, (c, w, h) => {
+      const gr = c.createLinearGradient(0, 0, w, 0); gr.addColorStop(0, '#1E1A16'); gr.addColorStop(1, '#2A241E')
+      c.fillStyle = gr; c.fillRect(0, 0, w, h)
+      c.strokeStyle = 'rgba(201,168,106,.55)'; c.lineWidth = 4; c.strokeRect(18, 18, w - 36, h - 36)
+      c.fillStyle = C.accentDark; c.font = `700 190px ${SERIF}`; c.textBaseline = 'middle'; c.fillText(zone.letter, 80, h / 2 + 8)
+      c.fillStyle = 'rgba(201,168,106,.5)'; c.fillRect(250, 80, 3, h - 160)
+      c.fillStyle = '#F1E7D0'; c.font = `700 104px ${SERIF}`; c.fillText(zone.label, 300, h / 2 - 36)
+      c.fillStyle = '#B9AE9C'; c.font = `500 44px ${MONO}`; c.fillText(`${zone.en || ''}　·　${zone.items.length} 件`, 304, h / 2 + 74)
+    })
+    const g = new THREE.Group(); g.position.set(0, 3.32, zone.signZ)
+    const panel = new THREE.Mesh(new THREE.BoxGeometry(3.2, 0.76, 0.05), [0, 0, 0, 0, 0, 0].map((_, k) => k === 4 ? new THREE.MeshStandardMaterial({ map: tex, roughness: 0.6, metalness: 0.1 }) : new THREE.MeshStandardMaterial({ color: '#15120F', roughness: 0.6 })))
+    g.add(panel)
+    const wireM = new THREE.MeshBasicMaterial({ color: '#2A2520' })
+    for (const x of [-1.4, 1.4]) { const wr = new THREE.Mesh(new THREE.CylinderGeometry(0.004, 0.004, H - 3.7, 6), wireM); wr.position.set(x, (H - 3.32) / 2 + 0.38 - 0.0, 0); wr.position.y = 0.38 + (H - 3.7) / 2; g.add(wr) }
+    this.scene.add(g)
+    this.spot([0, H - 0.05, zone.signZ + 1.6], [0, 3.32, zone.signZ], 12, 0.4, false, false)
   }
 
   weaveTex() {
@@ -449,20 +609,28 @@ class Hall3D {
     const st = this.stations
     const V = (x, y, z) => new THREE.Vector3(x, y, z)
     st[0].pos = V(0, EYE, 8.3); st[0].look = V(0, 1.72, 4)
+    // 直式螢幕：站遠一點，讓畫作、展台、說明卡都進得了畫面
+    const asp = this.view.clientWidth / Math.max(1, this.view.clientHeight)
+    this.portrait = asp < 0.8
+    const D = asp < 0.8 ? 5.6 : asp < 1.2 ? 4.6 : 3.95
+    st.forEach(c => { if (c.kind === 'case') { c.pos = V(c.art.x - c.side * D, EYE, c.art.z + (c.side < 0 ? -1 : 1) * 0.1); c.look = V(c.art.x, asp < 0.8 ? 1.42 : 1.52, c.art.z + (c.side < 0 ? -1 : 1) * 0.1) } })
+    const rec = st.find(x => x.kind === 'record'); if (rec) { rec.pos = V(0, EYE, Z1 + (asp < 0.8 ? 6.4 : 4.6)) }
     // 關鍵影格：站點（停留）與過場點
     const K = [
       { p: st[0].pos, l: st[0].look, s: 0 },
-      { p: V(0, EYE, 5.4), l: V(0, 1.7, 0) },
-      { p: V(0.15, EYE, 2.0), l: V(-0.8, 1.7, -6) },
-      { p: V(0.5, EYE, -2.2), l: V(-2.6, 1.7, -6.8) },
+      { p: V(0, EYE, 5.4), l: V(0, 1.75, 0) }
     ]
-    const caseSt = st.filter(x => x.kind === 'case')
-    caseSt.forEach((c, k) => {
-      K.push({ p: c.pos, l: c.look, s: st.indexOf(c) })
-      const next = caseSt[k + 1]
-      if (next) K.push({ p: V(0, EYE, (c.art.z + next.art.z) / 2), l: V(next.side * 1.2, 1.7, next.art.z - 2) })
-    })
-    const rec = st.find(x => x.kind === 'record')
+    let prev = null
+    for (const zone of this.plan) {
+      // 走到區牌前抬頭看一眼，再轉向第一件作品
+      K.push({ p: V(0.1, EYE, zone.signZ + 3.4), l: V(0, 2.75, zone.signZ) })
+      zone.items.forEach((it, k) => {
+        const c = st.find(x => x.kind === 'case' && x.n === it.n)
+        if (k > 0) K.push({ p: V(0, EYE, (prev.art.z + c.art.z) / 2), l: V(c.side * 1.2, 1.7, c.art.z - 2) })
+        K.push({ p: c.pos, l: c.look, s: st.indexOf(c) })
+        prev = c
+      })
+    }
     if (rec) { K.push({ p: V(0, EYE, rec.pos.z + 3.2), l: V(0, 1.8, Z1) }); K.push({ p: rec.pos, l: rec.look, s: st.indexOf(rec) }) }
     this.K = K
     this.curveP = new THREE.CatmullRomCurve3(K.map(k => k.p), false, 'catmullrom', 0.35)
@@ -492,21 +660,21 @@ class Hall3D {
   // ── 後製：輝光、暗角、底片顆粒（畫面層次）────────────
   post() {
     if (LOW) return
-    const comp = this.composer = new EffectComposer(this.renderer)
+    const rt = new THREE.WebGLRenderTarget(2, 2, { type: THREE.HalfFloatType, samples: this.renderer.capabilities.isWebGL2 ? 4 : 0 })
+    const comp = this.composer = new EffectComposer(this.renderer, rt)
     comp.addPass(new RenderPass(this.scene, this.cam))
     this.bloom = new UnrealBloomPass(new THREE.Vector2(256, 256), 0.18, 0.4, 0.96)
     comp.addPass(this.bloom)
     this.grade = new ShaderPass({
-      uniforms: { tDiffuse: { value: null }, uTime: { value: 0 }, uFade: { value: 1 } },
+      uniforms: { tDiffuse: { value: null }, uTime: { value: 0 }, uFade: { value: 1 }, uBg: { value: new THREE.Color(TH.bg) } },
       vertexShader: `varying vec2 vUv; void main(){ vUv = uv; gl_Position = projectionMatrix*modelViewMatrix*vec4(position,1.); }`,
-      fragmentShader: `uniform sampler2D tDiffuse; uniform float uTime; uniform float uFade; varying vec2 vUv;
+      fragmentShader: `uniform sampler2D tDiffuse; uniform float uTime; uniform float uFade; uniform vec3 uBg; varying vec2 vUv;
         float rnd(vec2 p){ return fract(sin(dot(p, vec2(12.9898,78.233)) + uTime*7.0) * 43758.5453); }
         void main(){
           vec4 c = texture2D(tDiffuse, vUv);
           vec2 d = vUv - .5; float v = smoothstep(.85, .18, length(d*vec2(1.15,1.0)));
-          c.rgb *= mix(.42, 1.0, v);                                  // 暗角：四周往暖黑漸層
-          c.rgb += (rnd(vUv) - .5) * .018;                             // 細顆粒
-          c.rgb = mix(c.rgb, vec3(0.078,0.071,0.063), uFade);          // 開場與離場的淡入淡出
+          c.rgb *= mix(${TH.ui === 'light' ? '.8' : '.42'}, 1.0, v);                                  // 暗角：四周往暖黑漸層
+          c.rgb = mix(c.rgb, uBg, uFade);          // 開場與離場的淡入淡出
           gl_FragColor = c; }`
     })
     comp.addPass(this.grade)
@@ -526,8 +694,13 @@ class Hall3D {
     this.$card = v.querySelector('.h3d-card'); this.$veil = v.querySelector('.h3d-veil'); this.$map = v.querySelector('.h3d-map'); this.$hint = v.querySelector('.h3d-hint')
   }
   buildMap() {
-    const names = this.stations.map((s, i) => i === 0 ? '大門' : s.kind === 'record' ? '實績' : `展品 ${String(i).padStart(2, '0')}`)
-    this.$map.innerHTML = names.map((n, i) => `<button type="button" data-i="${i}"><b></b><span>${n}</span></button>`).join('')
+    let html = '', lastZone = null
+    this.stations.forEach((st, i) => {
+      if (st.kind === 'case' && st.zone !== lastZone) { lastZone = st.zone; html += `<p class="grp"><b>${st.zone.letter}</b><span>${st.zone.label}</span></p>` }
+      const name = i === 0 ? '大門' : st.kind === 'record' ? '實績' : st.title
+      html += `<button type="button" data-i="${i}"><b></b><span>${name}</span></button>`
+    })
+    this.$map.innerHTML = html
     this.$map.querySelectorAll('button').forEach(b => b.addEventListener('click', () => this.goStation(+b.dataset.i)))
   }
 
@@ -587,6 +760,8 @@ class Hall3D {
 
   resize() {
     const w = this.view.clientWidth, h = this.view.clientHeight
+    const cls = w / h < 0.8 ? 0 : w / h < 1.2 ? 1 : 2
+    if (this.K && cls !== this.aspCls) { this.aspCls = cls; const u = this.u; this.path(); this.u = u; this.uT = u } else this.aspCls = cls
     this.renderer.setSize(w, h, false)
     this.cam.aspect = w / h
     this.cam.fov = w / h < 0.8 ? 64 : w / h < 1.2 ? 58 : 52   // 直式螢幕視角放寬，畫作才放得進來
@@ -611,8 +786,8 @@ class Hall3D {
     this.lightsOn = reduce ? 1 : Math.min(1, this.lightsOn + dt / 2.2)
     this.spots.forEach((L, i) => { const k = clamp(this.lightsOn * 2.4 - i * 0.08, 0, 1); L.intensity = L.userData.full * smoother(k); const c = L.userData.cone; if (c) c.material.uniforms.uOp.value = smoother(k) })
     this.lenses.forEach((m, i) => m.visible = this.lightsOn * 2.4 - i * 0.08 > 0.05)
-    this.fills.forEach(f => f.intensity = 6 * smoother(this.lightsOn))
-    this.pools.forEach(m => m.material.opacity = 0.75 * smoother(this.lightsOn))
+    this.fills.forEach(f => f.intensity = TH.fill * smoother(this.lightsOn))
+    this.pools.forEach(m => m.material.opacity = TH.pools * smoother(this.lightsOn))
     if (!this.shadowDone && this.frames++ > 2) { this.renderer.shadowMap.needsUpdate = true; this.shadowDone = true }
     this.slot.material.color.setRGB(1, 0.89, 0.69).multiplyScalar(0.12 + 0.75 * smoother(this.lightsOn))
     if (this.lightsOn > 0.25) this.$veil.classList.add('off')
@@ -624,12 +799,10 @@ class Hall3D {
     const pos = this.curveP.getPoint(S.t), look = this.curveL.getPoint(S.t)
     // 走路時極輕微的起伏
     const speed = Math.abs(this.uT - this.u)
-    if (!reduce) pos.y += Math.sin(time * 7.2) * 0.012 * clamp(speed * 40, 0, 1)
     // 滑鼠帶動視線
     this.mouse.sx += (this.mouse.x - this.mouse.sx) * (1 - Math.exp(-dt / 0.35))
     this.mouse.sy += (this.mouse.y - this.mouse.sy) * (1 - Math.exp(-dt / 0.35))
     const fwd = look.clone().sub(pos); const right = new THREE.Vector3().crossVectors(fwd, new THREE.Vector3(0, 1, 0)).normalize()
-    look.addScaledVector(right, this.mouse.sx * 0.28 * fwd.length() / 3.4).add(new THREE.Vector3(0, -this.mouse.sy * 0.16 * fwd.length() / 3.4, 0))
     let fade = 1 - smoother(clamp(this.lightsOn * 1.6, 0, 1))
     if (this.flying) {
       const f = this.flying, k = clamp((now - f.t0) / (reduce ? 350 : 1100), 0, 1), e = smoother(k)
@@ -645,12 +818,12 @@ class Hall3D {
     if (open !== this.openPrev) { this.doors.forEach(d => d.pivot.rotation.y = -d.sd * open * 1.72); this.openPrev = open; if (this.shadowDone) this.renderer.shadowMap.needsUpdate = true }
 
     // 微塵
-    const pa = this.dustPts.geometry.attributes.position
-    if (!reduce) {
+    if (false) { const pa = null
     for (let i = 0; i < pa.count; i++) { let y = pa.getY(i) + this.dustV[i] * dt * (Math.sin(time + i) > 0 ? 1 : -0.6); if (y > H) y = 0.1; if (y < 0) y = H - 0.1; pa.setY(i, y); pa.setX(i, pa.getX(i) + Math.sin(time * 0.3 + i) * dt * 0.01) }
     pa.needsUpdate = true
     }
 
+    this.updateScreens(now)
     // HUD
     const act = S.active
     if (act !== this.activeSt) {
@@ -668,7 +841,7 @@ class Hall3D {
     this.$map.querySelectorAll('button').forEach((b, i) => b.classList.toggle('on', i === near))
     this.$hint.classList.toggle('gone', this.uT > 0.02)
     // 漸層層次：越往裡走，霧越淡一點，讓底牆浮出來
-    this.scene.fog.density = lerp(0.036, 0.024, this.u)
+    this.scene.fog.density = lerp(TH.fog[0], TH.fog[1], this.u)
 
     // 效能自動調整：開燈後每 40 幀量一次，太慢就一級一級降（解析度 → 倒影 → 輝光）
     if (this.lightsOn >= 1 && (this.qLevel || 0) < 4) {
@@ -679,7 +852,7 @@ class Hall3D {
           // 先關倒影、再關輝光，最後才降解析度（最低 1 倍，避免畫面糊掉）
           if (this.refl && this.refl.visible) { this.refl.visible = false; this.floorMat.opacity = 1; this.floorMat.transparent = false; this.floorMat.needsUpdate = true; this.qLevel = 1 }
           else if (this.bloom && this.bloom.enabled) { this.bloom.enabled = false; this.qLevel = 2 }
-          else if (this.renderer.getPixelRatio() > 1) { this.renderer.setPixelRatio(1); this.resize(); this.qLevel = 3 }
+          else if (med > 0.03 && this.renderer.getPixelRatio() > 1.25) { this.renderer.setPixelRatio(1.25); this.resize(); this.qLevel = 3 }
           else this.qLevel = 4
         } else this.qLevel = 4
       }
@@ -699,14 +872,17 @@ class Hall3D {
   }
 }
 
+const DEFAULT_CFG = { zones: [{ id: 'web', label: '作品', en: 'WORKS', device: 'web', items: [] }] }
+let CFG = null, cfgDone = false
+const cfgReady = fetch(new URL('hall.json', import.meta.url), { cache: 'no-cache' }).then(r => r.ok ? r.json() : null).catch(() => null).then(j => { CFG = j; cfgDone = true })
 // ── 掛載：Vue 每次回到首頁會重建 section.hall，這裡跟著建／拆 ──
 let cur = null
 function check() {
   const sec = document.querySelector('section.hall')
   if (cur && (!sec || cur.section !== sec || !document.body.contains(cur.section))) { cur.destroy(); cur = null }
-  if (sec && !cur && !sec.hasAttribute('data-h3d')) {
+  if (sec && !cur && !sec.hasAttribute('data-h3d') && cfgDone) {
     if (!document.querySelector('#work .cases a.card.live')) return   // 等作品卡片渲染出來
-    try { cur = new Hall3D(sec) } catch (e) { console.warn('3D 展示廳啟用失敗，改用平面版', e); sec.removeAttribute('data-h3d'); sec.querySelector('.h3d-track')?.remove(); cur = null; disabled = true }
+    try { cur = new Hall3D(sec, CFG) } catch (e) { console.warn('3D 展示廳啟用失敗，改用平面版', e); sec.removeAttribute('data-h3d'); sec.querySelector('.h3d-track')?.remove(); cur = null; disabled = true }
   }
 }
 let disabled = false
@@ -716,5 +892,5 @@ if (webglOK()) {   // 手機、平板、減少動態都用 3D；只有不支援 
   const fontsReady = document.fonts && document.fonts.load
     ? Promise.all([document.fonts.load(`700 100px ${SERIF}`, '蔡岳樺作品展森活營家英語檢定練習華語中心排課系統實績參與專案全紀錄'), document.fonts.load(`500 40px ${SANS}`, '把設計一路交付到點畫作進入這件作品三個案例'), document.fonts.load(`500 40px ${MONO}`, 'PORTFOLIO')]).catch(() => {})
     : Promise.resolve()
-  Promise.race([fontsReady, new Promise(r => setTimeout(r, 1500))]).then(go)
+  Promise.all([Promise.race([fontsReady, new Promise(r => setTimeout(r, 1500))]), cfgReady]).then(go)
 }

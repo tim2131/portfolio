@@ -2,12 +2,14 @@
 .hall[data-h3d]{height:auto!important;min-height:0!important;padding:0!important;background:#141210!important;overflow:visible!important}
 .hall[data-h3d]>.stage,.hall[data-h3d]>.turn,.hall[data-h3d]>.label,.hall[data-h3d]>.hint,.hall[data-h3d]>.masthead,.hall[data-h3d]>.skip{display:none!important}
 .h3d-track{position:relative;height:720vh;height:720svh}
-.h3d-view{position:sticky;top:0;height:100vh;height:100svh;overflow:hidden;background:#141210;--fade:1}
+/* 展廳結束 → 淺色內容區：用漸層過渡，不要一刀切 */
+.h3d-track::after{content:"";position:absolute;left:0;right:0;bottom:-140px;height:140px;background:linear-gradient(180deg,var(--h3d-bg2,#3B3530),var(--paper));pointer-events:none}
+.h3d-view{position:sticky;top:0;height:100vh;height:100svh;overflow:hidden;background:var(--h3d-bg,#141210);--fade:1}
 .h3d-view canvas{display:block;width:100%!important;height:100%!important}
-.h3d-view::after{content:"";position:absolute;inset:0;background:#141210;opacity:var(--fade);pointer-events:none;transition:opacity .2s}
+.h3d-view::after{content:"";position:absolute;inset:0;background:var(--h3d-bg,#141210);opacity:var(--fade);pointer-events:none;transition:opacity .2s}
 /* 上下漸層：跟頁首、下一段自然銜接 */
-.h3d-fade-t{position:absolute;left:0;right:0;top:0;height:22%;background:linear-gradient(180deg,rgba(20,18,16,.85),rgba(20,18,16,.35) 45%,rgba(20,18,16,0));pointer-events:none;z-index:2}
-.h3d-fade-b{position:absolute;left:0;right:0;bottom:0;height:26%;background:linear-gradient(0deg,rgba(20,18,16,.92),rgba(20,18,16,.45) 40%,rgba(20,18,16,0));pointer-events:none;z-index:2}
+.h3d-fade-t{position:absolute;left:0;right:0;top:0;height:20%;background:linear-gradient(180deg,color-mix(in srgb,var(--h3d-bg) 80%,transparent),transparent);pointer-events:none;z-index:2}
+.h3d-fade-b{position:absolute;left:0;right:0;bottom:0;height:24%;background:linear-gradient(0deg,color-mix(in srgb,var(--h3d-bg) 88%,transparent),color-mix(in srgb,var(--h3d-bg) 40%,transparent) 40%,transparent);pointer-events:none;z-index:2}
 .h3d-veil{position:absolute;inset:0;display:grid;place-items:center;z-index:6;background:radial-gradient(60% 50% at 50% 50%,#1E1A16,#141210);transition:opacity 1.2s ease .2s;pointer-events:none}
 .h3d-veil.off{opacity:0}
 .h3d-veil p{font:500 12px/1 var(--mono);letter-spacing:.32em;color:var(--accent);margin:0 0 14px;text-align:center}
@@ -84,3 +86,32 @@
   #main dl.meta>div:first-child{grid-column:1/-1}
 }
 #main dl.meta dd{word-break:keep-all;overflow-wrap:anywhere}
+
+/* 淺色展廳：上下漸層、說明卡、導覽點改淺色 */
+.h3d-view[data-ui=light] .h3d-veil{background:radial-gradient(60% 50% at 50% 50%,#F6F2EA,#E8E2D7)}
+.h3d-view[data-ui=light] .h3d-card{background:linear-gradient(160deg,rgba(255,252,246,.86),rgba(240,234,224,.88) 70%);border-color:rgba(154,117,54,.28);box-shadow:0 30px 60px -34px rgba(60,44,20,.45)}
+.h3d-view[data-ui=light] .h3d-card .k{color:#8A6A33}
+.h3d-view[data-ui=light] .h3d-card h2{color:#1E1A16}
+.h3d-view[data-ui=light] .h3d-card .s{color:#4F473E}
+.h3d-view[data-ui=light] .h3d-card .go{color:#7A5B26;border-color:rgba(122,91,38,.4)}
+.h3d-view[data-ui=light] .h3d-map button{color:#7A7064}
+.h3d-view[data-ui=light] .h3d-map button.on{color:#1E1A16}
+.h3d-view[data-ui=light] .h3d-map button b{background:#F4F0E8;border-color:rgba(122,91,38,.6)}
+.h3d-view[data-ui=light] .h3d-map button.on b{background:#9A7536}
+.h3d-view[data-ui=light] .h3d-skip{color:#4F473E;border-color:#C9BFAF;background:rgba(244,240,232,.7)}
+
+/* 展區導覽：分組標題 */
+.h3d-map .grp{display:flex;flex-direction:row-reverse;align-items:center;gap:10px;margin:10px 0 2px;font:500 11px/1 var(--sans);letter-spacing:.14em;color:var(--accent)}
+.h3d-map .grp b{width:13px;text-align:center;font:700 12px/1 var(--serif);color:var(--accent);position:relative;z-index:1;background:var(--h3d-bg);padding:2px 0}
+.h3d-map .grp span{opacity:0;transition:opacity .3s}
+.h3d-map:hover .grp span{opacity:1}
+.h3d-map button span{max-width:180px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+@media (max-width:767px){.h3d-map .grp span{display:none}.h3d-map .grp{margin:6px 0 0}}
+@media (max-height:560px){.h3d-map .grp{margin:4px 0 0}}
+
+/* 導覽點在中灰牆面上要清楚：加一點底色 */
+.h3d-view[data-ui=light] .h3d-map{padding:10px 8px 10px 22px;border-radius:2px;transition:background .3s}
+.h3d-view[data-ui=light] .h3d-map:hover{background:linear-gradient(90deg,transparent,rgba(244,240,232,.75) 25%)}
+.h3d-view[data-ui=light] .h3d-map button.on span{text-shadow:0 0 8px rgba(244,240,232,.9)}
+.h3d-view[data-ui=light] .h3d-map .grp b{background:transparent}
+.h3d-view[data-ui=light] .h3d-map::before{right:13px}
