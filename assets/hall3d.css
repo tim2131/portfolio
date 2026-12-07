@@ -1,0 +1,58 @@
+/* 3D 展示廳：覆蓋 Vue 平面展示廳的版面 */
+.hall[data-h3d]{height:auto!important;min-height:0!important;padding:0!important;background:#141210!important;overflow:visible!important}
+.hall[data-h3d]>.stage,.hall[data-h3d]>.turn,.hall[data-h3d]>.label,.hall[data-h3d]>.hint,.hall[data-h3d]>.masthead,.hall[data-h3d]>.skip{display:none!important}
+.h3d-track{position:relative;height:720svh}
+.h3d-view{position:sticky;top:0;height:100svh;min-height:560px;overflow:hidden;background:#141210;--fade:1}
+.h3d-view canvas{display:block;width:100%!important;height:100%!important}
+.h3d-view::after{content:"";position:absolute;inset:0;background:#141210;opacity:var(--fade);pointer-events:none;transition:opacity .2s}
+/* 上下漸層：跟頁首、下一段自然銜接 */
+.h3d-fade-t{position:absolute;left:0;right:0;top:0;height:22%;background:linear-gradient(180deg,rgba(20,18,16,.85),rgba(20,18,16,.35) 45%,rgba(20,18,16,0));pointer-events:none;z-index:2}
+.h3d-fade-b{position:absolute;left:0;right:0;bottom:0;height:26%;background:linear-gradient(0deg,rgba(20,18,16,.92),rgba(20,18,16,.45) 40%,rgba(20,18,16,0));pointer-events:none;z-index:2}
+.h3d-veil{position:absolute;inset:0;display:grid;place-items:center;z-index:6;background:radial-gradient(60% 50% at 50% 50%,#1E1A16,#141210);transition:opacity 1.2s ease .2s;pointer-events:none}
+.h3d-veil.off{opacity:0}
+.h3d-veil p{font:500 12px/1 var(--mono);letter-spacing:.32em;color:var(--accent);margin:0 0 14px;text-align:center}
+.h3d-veil i{display:block;width:120px;height:1px;background:linear-gradient(90deg,transparent,var(--accent),transparent);animation:h3dPulse 1.4s ease-in-out infinite}
+@keyframes h3dPulse{0%,100%{opacity:.25;transform:scaleX(.4)}50%{opacity:1;transform:scaleX(1)}}
+/* 說明卡 */
+.h3d-card{position:absolute;z-index:4;left:max(5vw,24px);bottom:max(7vh,56px);width:min(400px,calc(100vw - 48px));padding:22px 24px 20px;border-radius:3px;
+  background:linear-gradient(160deg,rgba(48,44,39,.72),rgba(20,18,16,.78) 70%);border:1px solid rgba(201,168,106,.22);
+  box-shadow:0 30px 60px -30px rgba(0,0,0,.8),inset 0 1px 0 rgba(255,240,210,.06);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);
+  opacity:0;transform:translateY(14px);transition:opacity .45s ease,transform .45s ease;pointer-events:none}
+.h3d-card.on{opacity:1;transform:none;pointer-events:auto}
+.h3d-card .k{font:500 11px/1.4 var(--mono);letter-spacing:.18em;color:var(--accent);margin:0 0 10px}
+.h3d-card h2{font:700 26px/1.25 var(--serif);color:var(--ink);margin:0 0 10px;letter-spacing:.02em}
+.h3d-card .s{font:400 14px/1.75 var(--sans);color:var(--ink-2);margin:0 0 14px}
+.h3d-card .go{all:unset;cursor:pointer;font:500 14px/1 var(--sans);color:var(--accent-dark);border-bottom:1px solid rgba(226,199,144,.4);padding-bottom:4px}
+.h3d-card .go:hover,.h3d-card .go:focus-visible{color:#fff;border-color:#fff}
+.h3d-card .go[hidden]{display:none}
+/* 展區導覽（小地圖） */
+.h3d-map{position:absolute;z-index:4;right:max(3vw,20px);top:50%;transform:translateY(-50%);display:flex;flex-direction:column;gap:2px;padding:10px 0}
+.h3d-map::before{content:"";position:absolute;right:5px;top:22px;bottom:22px;width:1px;background:linear-gradient(180deg,transparent,rgba(201,168,106,.4) 15%,rgba(201,168,106,.4) 85%,transparent)}
+.h3d-map button{all:unset;cursor:pointer;display:flex;flex-direction:row-reverse;align-items:center;gap:12px;padding:8px 0;color:var(--ink-3);font:500 12px/1 var(--sans);letter-spacing:.08em;transition:color .3s}
+.h3d-map button b{width:11px;height:11px;border-radius:50%;border:1px solid rgba(201,168,106,.55);background:#141210;position:relative;z-index:1;transition:all .3s}
+.h3d-map button.on{color:var(--ink)}
+.h3d-map button.on b{background:var(--accent);box-shadow:0 0 0 4px rgba(201,168,106,.15),0 0 14px rgba(226,199,144,.5)}
+.h3d-map button:hover{color:var(--ink-2)}
+.h3d-map button span{opacity:.0;transform:translateX(6px);transition:all .3s}
+.h3d-map:hover button span,.h3d-map button.on span{opacity:1;transform:none}
+/* 捲動提示 */
+.h3d-hint{position:absolute;z-index:4;left:50%;bottom:max(5vh,28px);transform:translateX(-50%);display:flex;flex-direction:column;align-items:center;gap:10px;color:var(--ink-2);font:500 12px/1 var(--sans);letter-spacing:.2em;transition:opacity .5s}
+.h3d-hint.gone{opacity:0}
+.h3d-hint .mouse{width:20px;height:32px;border:1px solid rgba(244,241,233,.4);border-radius:10px;position:relative}
+.h3d-hint .mouse i{position:absolute;left:50%;top:7px;width:2px;height:6px;margin-left:-1px;border-radius:1px;background:var(--accent);animation:h3dWheel 1.6s ease-in-out infinite}
+@keyframes h3dWheel{0%{opacity:0;transform:translateY(-2px)}30%{opacity:1}100%{opacity:0;transform:translateY(9px)}}
+.h3d-skip{all:unset;cursor:pointer;position:absolute;z-index:4;right:22px;bottom:22px;padding:12px 16px;font:500 13px/1 var(--sans);color:var(--ink-2);border:1px solid var(--line-strong);background:rgba(20,18,16,.55);backdrop-filter:blur(6px);border-radius:2px;transition:all .25s}
+.h3d-skip:hover,.h3d-skip:focus-visible{color:var(--ink);border-color:var(--accent)}
+.h3d-view.flying .h3d-card,.h3d-view.flying .h3d-map,.h3d-view.flying .h3d-skip{opacity:0;pointer-events:none;transition:opacity .3s}
+@media (max-width:767px){
+  .h3d-track{height:640svh}
+  .h3d-card{left:16px;right:16px;width:auto;bottom:76px;padding:16px 18px}
+  .h3d-card h2{font-size:21px}
+  .h3d-card .s{font-size:13px;line-height:1.65;margin-bottom:10px}
+  .h3d-map{right:10px;top:auto;bottom:auto;top:84px;transform:none}
+  .h3d-map button span{display:none}
+  .h3d-skip{left:16px;right:16px;bottom:18px;text-align:center}
+  .h3d-hint{display:none}
+  .h3d-card .s{display:none}
+  .h3d-card{bottom:72px}
+}
