@@ -40,3 +40,12 @@ html.h3d-xfer .case-art .art-frame{visibility:hidden}
 /* 展燈柔光只是氣氛，不能撐出橫向捲軸 */
 article[data-v-065f5db9]{overflow-x:clip}
 @media (max-width:900px){.case-art[data-v-065f5db9]::before{inset:-16% -6% -12%}.screens[data-v-065f5db9] figure::before{inset:-24px -10px 30%}}
+/* 名字旁的金甲蟲標誌（取代原本的金色直線）：像一枚金飾別針，滑過時輕輕轉一下、亮一下 */
+.brand[data-v-b71d65dd]{display:grid;grid-template-columns:auto minmax(0,1fr);grid-template-rows:auto auto;column-gap:10px;row-gap:2px;align-items:center;padding-left:0}
+.brand[data-v-b71d65dd]::before{position:static;transform:none;grid-row:1 / 3;grid-column:1;width:36px;height:36px;background:url(../brand/beetle.svg) center/contain no-repeat;filter:drop-shadow(0 1.5px 1.5px rgba(70,48,14,.28));transition:transform .45s cubic-bezier(.3,1.4,.5,1),filter .3s}
+.brand .zh[data-v-b71d65dd],.brand .en[data-v-b71d65dd]{grid-column:2}
+.brand .zh[data-v-b71d65dd]{align-self:end}.brand .en[data-v-b71d65dd]{align-self:start}
+.brand:hover[data-v-b71d65dd]::before,.brand:focus-visible[data-v-b71d65dd]::before{transform:rotate(-8deg) scale(1.06);filter:drop-shadow(0 2px 3px rgba(70,48,14,.32)) brightness(1.08)}
+@media (max-width:900px){.brand[data-v-b71d65dd]::before{width:32px;height:32px}.brand[data-v-b71d65dd]{column-gap:9px}}
+@media (max-width:420px){.brand[data-v-b71d65dd]::before{width:30px;height:30px;grid-row:1}.brand[data-v-b71d65dd]{column-gap:8px}.brand .zh[data-v-b71d65dd]{align-self:center}}
+@media (prefers-reduced-motion:reduce){.brand[data-v-b71d65dd]::before{transition:none}}
