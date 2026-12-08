@@ -130,6 +130,70 @@ function wrapText(g, text, x, y, maxW, lh, maxLines) {
 }
 
 // ── 主程式 ────────────────────────────────────────────
+// 網站的 html 設了 scroll-behavior:smooth，程式要「直接跳到」某個位置時暫時關掉，不然每次都會慢慢滑過去
+const jumpTo = top => { const el = document.documentElement, st = el.style, o = st.scrollBehavior; st.scrollBehavior = 'auto'; getComputedStyle(el).scrollBehavior; scrollTo(0, top); st.scrollBehavior = o }   // 讀一次樣式，瀏覽器才會用到剛改的設定
+// ---------- 畫作 → 案例頁主畫面：共用元素轉場
+// 展廳裡的畫（3D）和案例頁最上面的主畫面是同一張圖、同一款畫框。走到畫前時，用清晰的原圖浮層疊在 3D 畫上淡入，
+// 換頁後浮層從原位置平滑移到案例頁主畫面的位置（只改位置和寬度、不用 transform 縮放，所以全程是原圖解析度，不會糊），落定後交給頁面
+const FR = { w: 1.76 + 0.29, h: 1.1 + 0.29 }   // 畫框外緣尺寸（公尺）：畫面 1.76×1.1，四邊各 0.145
+const FRATIO = FR.w / FR.h
+const nextFrame = () => new Promise(r => requestAnimationFrame(() => r()))
+const Xfer = {
+  el: null,
+  begin(src) {
+    this.end()
+    const veil = document.createElement('div'); veil.className = 'h3d-xveil'
+    const fig = document.createElement('div'); fig.className = 'h3d-xart'; fig.setAttribute('aria-hidden', 'true')
+    fig.innerHTML = '<div class="art-frame"><span class="g"><span class="i"><img alt="" width="1760" height="1100"></span></span></div>'
+    const img = fig.querySelector('img'); img.decoding = 'sync'; img.src = src
+    if (img.decode) img.decode().catch(() => {})
+    fig.style.opacity = '0'
+    document.body.append(veil, fig)
+    this.el = fig; this.veil = veil
+    document.documentElement.classList.add('h3d-xfer')
+    clearTimeout(this.guard); this.guard = setTimeout(() => this.end(), 5000)   // 萬一換頁失敗，不會一直蓋著
+    return true
+  },
+  place(cx, cy, w, op, vop) {
+    if (!this.el) return
+    const h = w / FRATIO, s = this.el.style
+    s.left = (cx - w / 2) + 'px'; s.top = (cy - h / 2) + 'px'; s.width = w + 'px'; s.opacity = op
+    this.veil.style.opacity = vop
+  },
+  async land() {
+    const el = this.el; if (!el) return
+    clearTimeout(this.guard); this.guard = setTimeout(() => this.end(), 6000)
+    const html = document.documentElement, hs = html.style
+    hs.scrollBehavior = 'auto'   // 換頁時直接到頁首，不要從展廳的位置慢慢滑上去
+    this.place(parseFloat(el.style.left) + el.offsetWidth / 2, parseFloat(el.style.top) + el.offsetWidth / FRATIO / 2, el.offsetWidth, 1, 1)
+    const t0 = performance.now(); let tgt
+    while (!(tgt = document.querySelector('.case-art .art-frame')) && performance.now() - t0 < 3000) await nextFrame()
+    await nextFrame(); await nextFrame()
+    if (scrollY) scrollTo(0, 0)
+    if (!tgt || this.el !== el) { this.fadeOut(el); hs.scrollBehavior = ''; return }
+    const ti = tgt.querySelector('img')
+    if (ti && ti.decode) await Promise.race([ti.decode().catch(() => {}), new Promise(r => setTimeout(r, 700))])
+    const a = el.getBoundingClientRect(), b = tgt.getBoundingClientRect()
+    const ease = 'cubic-bezier(.25,.8,.25,1)'
+    const mv = el.animate([{ left: a.left + 'px', top: a.top + 'px', width: a.width + 'px' }, { left: b.left + 'px', top: b.top + 'px', width: b.width + 'px' }], { duration: 760, easing: ease, fill: 'forwards' })
+    this.veil.animate([{ opacity: 1 }, { opacity: 0 }], { duration: 560, delay: 200, easing: 'ease-out', fill: 'forwards' })
+    try { await mv.finished } catch (e) {}
+    html.classList.remove('h3d-xfer')   // 先顯示頁面上的那幅，下一格再拿掉浮層，中間不會閃
+    await nextFrame()
+    if (this.el === el) this.end()
+    hs.scrollBehavior = ''
+  },
+  fadeOut(el) {
+    document.documentElement.classList.remove('h3d-xfer')
+    const v = this.veil
+    Promise.all([el.animate([{ opacity: 1 }, { opacity: 0 }], { duration: 400, fill: 'forwards' }).finished, v && v.animate([{ opacity: 1 }, { opacity: 0 }], { duration: 400, fill: 'forwards' }).finished]).catch(() => {}).then(() => { if (this.el === el) this.end() })
+  },
+  end() {
+    clearTimeout(this.guard)
+    this.el?.remove(); this.veil?.remove(); this.el = this.veil = null
+    document.documentElement.classList.remove('h3d-xfer')
+  }
+}
 class Hall3D {
   constructor(section, cfg) {
     this.section = section
@@ -300,10 +364,10 @@ class Hall3D {
     for (const sd of [-1, 1]) {
       const t = tex.clone(); t.needsUpdate = true; t.repeat.set(0.5, 1); t.offset.set(sd < 0 ? 0 : 0.5, 0)
       const face = new THREE.MeshStandardMaterial({ map: t, roughness: 0.5, metalness: 0.08 })
-      const leaf = new THREE.Mesh(new THREE.BoxGeometry(OW / 2 - 0.02, OH - 0.024, 0.08), [wood, wood, wood, wood, face, wood])   // 跟飾條留 4mm 縫，關門時不互相穿插
+      const leaf = new THREE.Mesh(new THREE.BoxGeometry(OW / 2 - 0.012, OH - 0.024, 0.08), [wood, wood, wood, wood, face, wood])   // 門軸那側跟飾條留縫（關門時不互相穿插）；兩扇門中間密合，不會透出一條光
       leaf.castShadow = leaf.receiveShadow = true
       const pivot = new THREE.Group(); pivot.position.set(sd * OW / 2, 0, DZ + 0.05)
-      leaf.position.set(-sd * (OW / 4), OH / 2 - 0.005, 0)
+      leaf.position.set(-sd * (0.012 + (OW / 2 - 0.012) / 2), OH / 2 - 0.005, 0)
       pivot.add(leaf)
       // 把手：直立的金屬握把
       const bar = new THREE.Mesh(new THREE.CylinderGeometry(0.018, 0.018, 0.62, 16), gold)
@@ -413,7 +477,7 @@ class Hall3D {
         if (it.to) this.hits.push({ group: hitGroup, to: it.to, i: si })
         const look = new THREE.Vector3(x, 1.52, it.z + leftDz * 0.1)
         const pos = new THREE.Vector3(x - sd * 3.95, EYE, it.z + leftDz * 0.1)
-        this.stations.push({ kind: 'case', ...it, kicker: `${zone.letter}　${zone.label}　·　${(it.kicker || '').trim()}`, pos, look, art: artCenter, side: sd })
+        this.stations.push({ kind: 'case', ...it, kicker: `${zone.letter}　${zone.label}　·　${(it.kicker || '').trim()}`, pos, look, art: artCenter, artSrc: it.device !== 'poster' && it.art || '', side: sd })
       }
     }
     this.recordPiece()
@@ -865,7 +929,7 @@ class Hall3D {
     // 自由走動時擋住頁面捲動（不用 overflow:hidden，那會讓黏住的展廳畫面跑掉）
     this.onTouchMove = e => { if (this.free && !(e.target.closest && e.target.closest('.h3d-helppanel'))) e.preventDefault() }
     document.addEventListener('touchmove', this.onTouchMove, { passive: false })
-    this.onWheelDoc = e => { if ((this.free || this.helpOpen) && !(e.target.closest && e.target.closest('.h3d-helppanel'))) e.preventDefault() }   // 說明打開時頁面不捲動（說明本身可以捲）
+    this.onWheelDoc = e => { if ((this.free || this.helpOpen || this.flying) && !(e.target.closest && e.target.closest('.h3d-helppanel'))) e.preventDefault() }   // 說明打開時頁面不捲動（說明本身可以捲）
     document.addEventListener('wheel', this.onWheelDoc, { passive: false })
     // 手機導覽模式：滑一下就走到下一件／上一件作品（不用一直捲動長長的頁面，也不用先按「自由走動」）
     // 往上滑或往左滑＝下一件；往下滑或往右滑＝上一件；最後一件再往上滑就到作品區；輕點畫作＝看作品
@@ -908,7 +972,7 @@ class Hall3D {
     if (this.free || this.flying) return
     // 讓展廳完整佔滿畫面再開始
     const r = this.track.getBoundingClientRect()
-    if (r.top > 0 || r.bottom < innerHeight) scrollTo({ top: scrollY + r.top + Math.max(0, this.u) * (r.height - innerHeight), behavior: 'auto' })
+    if (r.top > 0 || r.bottom < innerHeight) jumpTo(scrollY + r.top + Math.max(0, this.u) * (r.height - innerHeight))
     const d = this.lookNow.clone().sub(this.cam.position).normalize()
     this.fs = { pos: this.cam.position.clone(), yaw: Math.atan2(-d.x, -d.z), pitch: Math.asin(clamp(d.y, -0.9, 0.9)), vel: new THREE.Vector3(), push: 0 }
     this.fs.pos.y = EYE
@@ -927,7 +991,7 @@ class Hall3D {
     this.stations.forEach((st, i) => { const p = st.pos; if (!p) return; const dd = p.distanceTo(this.fs.pos); if (dd < bd) { bd = dd; best = i } })
     this.blend = { t0: performance.now(), p0: this.cam.position.clone(), l0: this.lookNow.clone() }
     const u = this.stationU[best], r = this.track.getBoundingClientRect()
-    scrollTo({ top: scrollY + r.top + u * (r.height - innerHeight), behavior: 'auto' })
+    jumpTo(scrollY + r.top + u * (r.height - innerHeight))
     this.u = this.uT = u; this.dirty = true
   }
   // 碰撞：牆、大門（只能從門洞進出）、展台與長椅
@@ -969,7 +1033,16 @@ class Hall3D {
   // 略過展示廳：只捲到作品區，展示廳留著，之後還能捲回來或點左上角名字回來
   skip() { const w = document.getElementById('work'); if (w) scrollTo({ top: w.getBoundingClientRect().top + scrollY - 70, behavior: 'smooth' }) }
   // 回到展示廳大門
-  toDoor() { scrollTo({ top: 0, behavior: 'auto' }); this.u = this.uT = 0; this.dirty = true }
+  toDoor() {
+    // 不管現在在哪（自由走動、說明打開、正在走向畫作、滑到一半），都直接回到一開始關著燈的大門，再重新開燈
+    if (this.helpOpen) this.closeHelp()
+    if (this.free) { this.free = false; this.view.classList.remove('free'); document.documentElement.classList.remove('h3d-walking'); this.$free.querySelector('.on-off').textContent = '自由走動' }
+    this.keys = {}; this.gk = {}; this.joyV = null; this.blend = null; this.navAt = 0
+    if (this.flying) { this.flying = null; this.view.classList.remove('flying') }
+    const v = this.$veil; v.style.transition = 'none'; v.classList.remove('off'); void v.offsetWidth; v.style.transition = ''
+    jumpTo(0); requestAnimationFrame(() => { if (scrollY) jumpTo(0) })   // 前一個平滑捲動還沒結束時，下一格再確認一次
+    this.u = this.uT = 0; this.lastU = 0; this.tl0 = performance.now(); this.dirty = true
+  }
   inView() { const r = this.track.getBoundingClientRect(); return r.top < innerHeight * 0.5 && r.bottom > innerHeight * 0.5 }
   // 上一站／下一站：以目前位置為準找前後最近的一站（停在兩站中間時不會跳過一站）
   stepSt(dir) {
@@ -1010,13 +1083,21 @@ class Hall3D {
   }
   setHover(h) { this.hover = h; this.view.style.cursor = h ? 'pointer' : '' }
 
-  // 點畫作：走到畫作前、淡出、進入案例頁
+  // 鏡頭停在畫作正前方多遠：讓畫框在畫面上的寬度，剛好接近案例頁主畫面的寬度（之後只需要小幅移動，不會忽大忽小）
+  fitDist() {
+    const cw = this.view.clientWidth || innerWidth, ch = this.view.clientHeight || innerHeight
+    const want = innerWidth <= 560 ? innerWidth - 32 : Math.min(innerWidth - 48, 820, Math.max(520, (innerHeight - 300) * 1.4748))
+    const q = clamp(want / cw, 0.3, 0.95), t = Math.tan(this.cam.fov * Math.PI / 360)
+    return clamp(FR.w / (2 * q * t * (cw / ch)), 1.1, W - 0.8)
+  }
+  // 點畫作：走到畫作前、畫面換成案例頁的同一幅畫、再縮放到案例頁主畫面的位置
   enter(h) {
     if (this.flying) return
     const st = this.stations[h.i]
     if (h.to === '#record') { document.getElementById('record')?.scrollIntoView({ behavior: 'smooth' }); return }
     if (this.free) { this.free = false; this.view.classList.remove('free'); document.documentElement.classList.remove('h3d-walking') }
-    this.flying = { t0: performance.now(), p0: this.cam.position.clone(), l0: this.lookNow.clone(), st, to: h.to }
+    const x = !reduce && st.artSrc && /^#\/case\//.test(h.to) ? Xfer.begin(st.artSrc) : null
+    this.flying = { t0: performance.now(), p0: this.cam.position.clone(), l0: this.lookNow.clone(), st, to: h.to, x, d: x ? this.fitDist() : 1.25 }
     this.view.classList.add('flying')
   }
 
@@ -1048,14 +1129,14 @@ class Hall3D {
       const v = (this.gk.shift ? 1500 : 720) * ((this.gk.w ? 1 : 0) - (this.gk.s ? 1 : 0))
       // 用實際經過的時間（慢的電腦也一樣快），單格最多算 0.25 秒避免跳太遠
       const kdt = Math.min(0.25, (now - (this.gkLast || now)) / 1000)
-      if (v && kdt > 0) scrollTo({ top: scrollY + v * kdt, behavior: 'auto' })
+      if (v && kdt > 0) jumpTo(scrollY + v * kdt)
       this.gkLast = now
     } else this.gkLast = 0
     const r = this.track.getBoundingClientRect()
     if (r.bottom < -50 || r.top > innerHeight + 50) { this.dirty = true; return }   // 不在畫面上就不畫
     const time = (now - this.t0) / 1000
     // 開燈：燈一盞一盞亮起
-    this.lightsOn = reduce ? 1 : Math.min(1, (now - this.t0) / 2200)
+    this.lightsOn = reduce ? 1 : Math.min(1, (now - (this.tl0 || this.t0)) / 2200)
     this.spots.forEach((L, i) => { const k = clamp(this.lightsOn * 2.4 - i * 0.08, 0, 1); L.intensity = L.userData.full * smoother(k); const c = L.userData.cone; if (c) c.material.uniforms.uOp.value = smoother(k) })
     this.lenses.forEach((m, i) => m.visible = this.lightsOn * 2.4 - i * 0.08 > 0.05)
     this.fills.forEach(f => f.intensity = TH.fill * smoother(this.lightsOn))
@@ -1090,15 +1171,27 @@ class Hall3D {
     const fwd = look.clone().sub(pos); const right = new THREE.Vector3().crossVectors(fwd, new THREE.Vector3(0, 1, 0)).normalize()
     let fade = 1 - smoother(clamp(this.lightsOn * 1.6, 0, 1))
     if (this.flying) {
-      const f = this.flying, k = clamp((now - f.t0) / (reduce ? 350 : 1100), 0, 1), e = smoother(k)
+      const f = this.flying, k = clamp((now - f.t0) / (reduce ? 350 : f.x ? 1300 : 1100), 0, 1), e = smoother(k)
       const st = f.st, n = new THREE.Vector3(-st.side, 0, 0)
-      const p1 = st.art.clone().addScaledVector(n, 1.25); p1.y = 1.7
-      pos.lerpVectors(f.p0, p1, e); look.lerpVectors(f.l0, st.art, e)
-      fade = Math.max(fade, smoother(clamp((k - 0.55) / 0.45, 0, 1)))
-      if (k >= 1 && !f.done) { f.done = true; location.hash = f.to }
+      const c = st.art.clone(); if (st.artSrc) c.y = 1.72
+      const p1 = c.clone().addScaledVector(n, f.d); p1.y = f.x ? c.y : 1.7
+      pos.lerpVectors(f.p0, p1, e); look.lerpVectors(f.l0, c, e)
+      if (!f.x) fade = Math.max(fade, smoother(clamp((k - 0.55) / 0.45, 0, 1)))
+      if (f.x) {   // 畫框投影到螢幕上的位置，浮層（清晰的原圖＋同款畫框）疊在上面淡入
+        this.cam.position.copy(pos); this.cam.lookAt(look); this.cam.updateMatrixWorld()
+        const r = this.view.getBoundingClientRect(), fx = c.x + n.x * 0.07
+        let x0 = 1e9, x1 = -1e9, y0 = 1e9, y1 = -1e9
+        for (const [dz, dy] of [[-1, -1], [1, -1], [-1, 1], [1, 1]]) {
+          const v = new THREE.Vector3(fx, c.y + dy * FR.h / 2, c.z + dz * FR.w / 2).project(this.cam)
+          const sx = r.left + (v.x + 1) / 2 * r.width, sy = r.top + (1 - v.y) / 2 * r.height
+          x0 = Math.min(x0, sx); x1 = Math.max(x1, sx); y0 = Math.min(y0, sy); y1 = Math.max(y1, sy)
+        }
+        Xfer.place((x0 + x1) / 2, (y0 + y1) / 2, x1 - x0, smoother(clamp((k - 0.58) / 0.3, 0, 1)), smoother(clamp((k - 0.7) / 0.3, 0, 1)))
+      }
+      if (k >= 1 && !f.done) { f.done = true; location.hash = f.to; if (f.x) Xfer.land() }
     }
     this.cam.position.copy(pos); this.lookNow = look; this.cam.lookAt(look)
-    this.moving = (this.free ? this.walking : Math.abs(this.uT - this.u) > 0.00006) || !!this.blend || !!this.flying || this.lightsOn < 1 || this.$veil && !this.$veil.classList.contains('off') || (now - (this.t0 || 0)) < 1500
+    this.moving = (this.free ? this.walking : Math.abs(this.uT - this.u) > 0.00006) || !!this.blend || !!this.flying || this.lightsOn < 1 || this.$veil && !this.$veil.classList.contains('off') || (now - (this.tl0 || this.t0 || 0)) < 1500
     // 開門：越靠近門開得越大（往回捲會關上）
     const open = smoother(clamp((8.0 - pos.z) / 2.4, 0, 1))
     if (open !== this.openPrev) { this.doors.forEach(d => d.pivot.rotation.y = -d.sd * open * 1.72); this.openPrev = open; if (this.shadowDone) this.renderer.shadowMap.needsUpdate = true }
@@ -1192,9 +1285,12 @@ document.addEventListener('click', e => {
   if (!a) return
   const h = location.hash
   const onHome = h === '' || h === '#' || h === '#/' || h.startsWith('#/#') || h.startsWith('#/?')
-  if (!onHome) return
+  if (!onHome) {   // 從案例頁回首頁：直接出現在大門，不要從頁面中間慢慢滑上去
+    const st = document.documentElement.style; st.scrollBehavior = 'auto'; setTimeout(() => { st.scrollBehavior = '' }, 700); return
+  }
   e.preventDefault(); e.stopPropagation()
-  if (cur) cur.toDoor(); else scrollTo({ top: 0, behavior: 'auto' })
+  document.querySelector('header .burger[aria-expanded="true"]')?.click()   // 手機選單開著就順便關掉
+  if (cur) cur.toDoor(); else jumpTo(0)
 }, true)
 if (!webglOK()) { document.documentElement.classList.remove('h3d-pending'); document.documentElement.classList.add('h3d-none') }
 if (webglOK()) {   // 手機、平板、減少動態都用 3D；只有不支援 WebGL 才保留平面版

@@ -11,3 +11,32 @@ header.hd .brand .zh{color:#1E1A16!important}
 .actions[data-v-065f5db9] .btn{justify-content:center;text-align:center;white-space:nowrap;padding-left:30px;padding-right:30px;box-sizing:border-box}
 @media (max-width:900px){.actions[data-v-065f5db9]{display:grid;width:100%;grid-auto-columns:minmax(0,1fr)}.actions[data-v-065f5db9] .btn{padding-left:12px;padding-right:12px}}
 @media (max-width:560px){.actions[data-v-065f5db9]{grid-auto-flow:row;grid-auto-columns:auto;grid-template-columns:1fr;gap:10px}.actions[data-v-065f5db9] .btn{min-height:48px}}
+/* ===== 展廳 × 頁面統一 =====
+   案例頁主畫面＝展廳裡那幅畫：同一張圖、同樣的木框／金框／內框，比例跟 3D 畫框完全相同
+   （以畫面寬度計：外木框 2.84%、金框 3.69%、內框 1.70%；換算成各層 padding 百分比），任何寬度都不變形 */
+.top.has-art[data-v-065f5db9]{display:flex;flex-direction:column;padding-block:56px 64px}
+.case-art[data-v-065f5db9]{order:-1;position:relative;isolation:isolate;align-self:center;margin:0 0 52px;width:min(calc(100% - 48px),820px,max(360px,calc((100svh - 300px) * 1.4748)))}
+.case-art[data-v-065f5db9]::before{content:"";position:absolute;z-index:-1;inset:-20% -16% -14%;background:radial-gradient(50% 52% at 50% 40%,rgba(255,222,160,.5),rgba(255,222,160,.16) 58%,transparent 76%);pointer-events:none}
+.art-frame{display:block;padding:2.439%;background:linear-gradient(160deg,#715A35,#5E4A2A 45%,#4A3A20);box-shadow:inset 0 1px 0 rgba(255,255,255,.1),0 26px 50px -18px rgba(40,30,15,.5),0 6px 14px -6px rgba(40,30,15,.35)}
+.art-frame .g{display:block;padding:3.333%;background:linear-gradient(135deg,#E8CF96,#C9A86A 36%,#A2824A 60%,#DABE83 84%,#B8955A)}
+.art-frame .i{display:block;padding:1.649%;background:linear-gradient(135deg,#9A7A45,#8A6B3A 50%,#6F552C)}
+.art-frame img{display:block;width:100%;height:auto;aspect-ratio:1760/1100;margin:0;padding:0;border:0!important;border-radius:0!important;background:#D8CFBE}
+@media (max-width:560px){.top.has-art[data-v-065f5db9]{padding-block:28px 40px}.case-art[data-v-065f5db9]{width:calc(100% - 32px);margin-bottom:34px}}
+/* 轉場時先藏住目標，等飛過來的畫落定才顯示（避免出現兩張） */
+html.h3d-xfer .case-art .art-frame{visibility:hidden}
+/* 轉場用的浮層：跟案例頁同一套畫框 */
+.h3d-xveil{position:fixed;inset:0;z-index:29;background:var(--paper,#F4F0E8);opacity:0;pointer-events:none}
+.h3d-xart{position:fixed;z-index:29;margin:0;pointer-events:none;will-change:left,top,width;contain:layout}
+/* 截圖＝展牆上的作品：白卡紙襯邊、金色細線、展燈的柔光與影子；圖片本身不縮放、不加濾鏡 */
+.screens[data-v-065f5db9] figure{position:relative;isolation:isolate}
+.screens[data-v-065f5db9] figure::before{content:"";position:absolute;z-index:-1;inset:-36px -28px 30%;background:radial-gradient(55% 60% at 50% 30%,rgba(255,222,160,.38),transparent 72%);pointer-events:none}
+.screens:not(.phone) figure img[data-v-065f5db9]{padding:clamp(8px,1.6%,14px);background:#FBF8F2;border:1px solid #CDB68A;border-radius:0;box-shadow:inset 0 0 0 1px #FBF8F2,0 22px 44px -22px rgba(40,30,15,.42),0 4px 10px -4px rgba(40,30,15,.18)}
+.screens.phone figure img[data-v-065f5db9]{border:1px solid #CDB68A;box-shadow:0 22px 40px -20px rgba(40,30,15,.45),0 4px 10px -4px rgba(40,30,15,.18)}
+/* 首頁作品卡：截圖也襯白卡紙＋金線，像掛在牆上的小幅作品 */
+#work .card.live .shot{padding:10px;background:#FBF8F2;box-sizing:border-box}
+#work .card.live .shot img{outline:1px solid #CDB68A;outline-offset:-1px;box-shadow:0 10px 22px -12px rgba(40,30,15,.45)}
+#work .card.live:hover .shot img{transform:none}
+#work .card.live:hover .shot{background:#FFFDF7}
+/* 展燈柔光只是氣氛，不能撐出橫向捲軸 */
+article[data-v-065f5db9]{overflow-x:clip}
+@media (max-width:900px){.case-art[data-v-065f5db9]::before{inset:-16% -6% -12%}.screens[data-v-065f5db9] figure::before{inset:-24px -10px 30%}}
