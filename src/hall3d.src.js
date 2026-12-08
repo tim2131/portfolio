@@ -700,7 +700,7 @@ class Hall3D {
       <div class="h3d-hint"><span class="mouse"><i></i></span><span class="tx">${coarse ? '往上滑，走進展廳' : '往下捲動，走進展廳'}</span></div>
       <button class="h3d-skip" type="button">略過展示廳，直接看作品 ↓</button>
       <button class="h3d-free" type="button"><span class="on-off">自由走動</span>${coarse ? '' : '<kbd>F</kbd>'}</button>
-      <div class="h3d-help"><span class="f">${coarse ? '左下搖桿移動　·　拖曳畫面轉頭' : 'W A S D／方向鍵移動　·　拖曳滑鼠轉頭　·　Shift 走快　·　F 或 Esc 回到導覽'}</span>${coarse ? '' : '<span class="g">滾輪、↓ 或 W 往前　·　↑ 或 S 往回　·　← → 換作品　·　Enter 看作品　·　F 自由走動</span>'}</div>
+      <div class="h3d-help"><span class="f">${coarse ? '左下搖桿移動　·　拖曳畫面轉頭' : 'W A S D／方向鍵移動　·　拖曳滑鼠轉頭　·　Shift 走快　·　F 或 Esc 回到導覽'}</span><span class="g">${coarse ? '上滑下一件 · 下滑上一件 · 點畫作看作品' : '滾輪、↓ 或 W 往前　·　↑ 或 S 往回　·　← → 換作品　·　Enter 看作品　·　F 自由走動'}</span></div>
       <div class="h3d-joy" aria-hidden="true"><i></i></div>`)
     { const ld = v.querySelector('.h3d-loading'); if (ld) ld.style.animationDelay = `-${Math.round(document.timeline ? document.timeline.currentTime % 1400 : 0)}ms` }
     this.$card = v.querySelector('.h3d-card'); this.$veil = v.querySelector('.h3d-veil'); this.$map = v.querySelector('.h3d-map'); this.$hint = v.querySelector('.h3d-hint')
@@ -759,7 +759,11 @@ class Hall3D {
     this.$free = this.view.querySelector('.h3d-free'); this.$joy = this.view.querySelector('.h3d-joy')
     this.$free.addEventListener('click', () => this.free ? this.exitFree() : this.enterFree())
     this.gk = {}
-    if (!coarse) {
+    if (coarse) {
+      // 手機：一進展廳就提示怎麼滑，第一次滑動後收起
+      this.view.classList.add('hint')
+      this.hintT = setTimeout(() => this.view.classList.remove('hint'), 12000)
+    } else {
       this.view.classList.add('hint')
       const unhint = () => { clearTimeout(this.hintT); this.view.classList.remove('hint') }
       this.hintT = setTimeout(unhint, 9000)
@@ -788,6 +792,24 @@ class Hall3D {
     document.addEventListener('touchmove', this.onTouchMove, { passive: false })
     this.onWheelDoc = e => { if (this.free) e.preventDefault() }
     document.addEventListener('wheel', this.onWheelDoc, { passive: false })
+    // 手機導覽模式：滑一下就走到下一件／上一件作品（不用一直捲動長長的頁面，也不用先按「自由走動」）
+    // 往上滑或往左滑＝下一件；往下滑或往右滑＝上一件；最後一件再往上滑就到作品區；輕點畫作＝看作品
+    if (coarse) {
+      this.view.classList.add('swipe')
+      let t0 = null
+      this.view.addEventListener('touchstart', e => {
+        if (this.free || e.touches.length !== 1 || e.target.closest('button,a,.h3d-joy')) { t0 = null; return }   // 說明卡上滑動也算（卡片裡的按鈕照常點）
+        const t = e.touches[0]; t0 = { x: t.clientX, y: t.clientY }
+      }, { passive: true })
+      this.view.addEventListener('touchmove', e => { if (t0 && !this.free) e.preventDefault() }, { passive: false })
+      this.view.addEventListener('touchend', e => {
+        if (!t0 || this.free) return
+        const t = e.changedTouches[0], dx = t.clientX - t0.x, dy = t.clientY - t0.y; t0 = null
+        if (Math.max(Math.abs(dx), Math.abs(dy)) < 28) return   // 輕點：交給點擊（看作品）
+        this.swipeStep(Math.abs(dy) >= Math.abs(dx) ? (dy < 0 ? 1 : -1) : (dx < 0 ? 1 : -1))
+      }, { passive: true })
+      this.view.addEventListener('touchcancel', () => { t0 = null }, { passive: true })
+    }
     // 手機搖桿
     const joy = this.$joy, knob = joy.querySelector('i')
     joy.addEventListener('pointerdown', e => { try { joy.setPointerCapture(e.pointerId) } catch (er) {} this.joy = { id: e.pointerId }; this.moveJoy(e); e.preventDefault() })
@@ -879,6 +901,16 @@ class Hall3D {
     const u = this.uT, n = this.stationU.length, eps = 0.004
     if (dir > 0) { for (let i = 0; i < n; i++) if (this.stationU[i] > u + eps) return i; return n - 1 }
     for (let i = n - 1; i >= 0; i--) if (this.stationU[i] < u - eps) return i; return 0
+  }
+  // 滑動換站：連續快速滑動時從「正要去的那一站」往下算，不會卡在同一站
+  swipeStep(dir) {
+    clearTimeout(this.hintT); this.view.classList.remove('hint')
+    const now = performance.now(), n = this.stationU.length
+    const from = this.navAt && now - this.navAt < 1100 ? this.navSt : this.nearestSt()
+    if (dir > 0 && from >= n - 1) { this.skip(); return }          // 看完最後一件：往作品區
+    if (dir < 0 && from <= 0) { scrollTo({ top: 0, behavior: 'smooth' }); return }
+    const to = clamp(from + dir, 0, n - 1)
+    this.navSt = to; this.navAt = now; this.goStation(to)
   }
   nearestSt() { let b = 0, d = 9; this.stationU.forEach((u, i) => { const dd = Math.abs(u - this.uT); if (dd < d) { d = dd; b = i } }); return b }
   goStation(i) {
