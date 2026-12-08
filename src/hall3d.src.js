@@ -34,6 +34,37 @@ const EYE = 1.62
 
 const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches
 const coarse = matchMedia('(pointer: coarse)').matches
+// 裝置：電腦（滑鼠＋鍵盤）、平板（觸控大螢幕）、手機（觸控小螢幕）——操作方式與說明各自不同
+const devOf = () => (!coarse ? 'desk' : Math.min(innerWidth, innerHeight) >= 600 ? 'tab' : 'phone')
+const KB = (...k) => k.map(x => `<kbd>${x}</kbd>`).join('')
+const GUIDE = {
+  desk: {
+    label: '電腦・滑鼠＋鍵盤',
+    hint: `${KB('滾輪')} 或 ${KB('↓')} 往前走<i></i>${KB('←')}${KB('→')} 換作品<i></i>點畫作看作品<i></i>${KB('?')} 操作說明`,
+    free: `${KB('W')}${KB('A')}${KB('S')}${KB('D')} 移動<i></i>拖曳滑鼠轉頭<i></i>${KB('Shift')} 走快<i></i>${KB('F')} 或 ${KB('Esc')} 回到導覽`,
+    tour: [[`滾輪往下、${KB('↓')} 或 ${KB('W')}`, '往前走，會停在每件作品前'], [`滾輪往上、${KB('↑')} 或 ${KB('S')}`, '往回走'], [`${KB('←')} ${KB('→')} 或 ${KB('A')} ${KB('D')}`, '上一件／下一件作品'],
+      [`點畫作、${KB('Enter')}`, '進入這件作品'], ['點右側展區導覽', '直接跳到那件作品'], [`${KB('F')} 或「自由走動」`, '自己走動逛展'], [`${KB('Esc')} 或「略過展示廳」`, '直接看作品列表']],
+    walk: [[`${KB('W')}${KB('A')}${KB('S')}${KB('D')} 或方向鍵`, '前後左右走'], ['按住滑鼠拖曳', '轉頭看四周'], [`按住 ${KB('Shift')}`, '走快一點'], ['滾輪', '往前／往後走'],
+      [`點畫作、${KB('Enter')}`, '進入面前的作品'], ['點右側展區導覽', '走到那件作品前'], [`${KB('F')} 或 ${KB('Esc')}`, '回到導覽']],
+  },
+  tab: {
+    label: '平板・觸控',
+    hint: '上下滑動換作品<i></i>點畫作看作品<i></i>點右側導覽跳到作品',
+    free: '拖曳左下搖桿移動<i></i>在畫面上拖曳轉頭<i></i>點畫作看作品',
+    tour: [['往上滑（或往左滑）', '下一件作品'], ['往下滑（或往右滑）', '上一件作品'], ['點畫作或「進入這件作品」', '進入這件作品'], ['點右側展區導覽', '直接跳到那件作品'],
+      ['看完最後一件再往上滑', '到作品列表'], ['「自由走動」', '自己走動逛展'], [`接上鍵盤：${KB('←')} ${KB('→')}、${KB('Enter')}`, '換作品、進入作品']],
+    walk: [['拖曳左下搖桿', '往搖桿的方向走'], ['在畫面上拖曳', '轉頭看四周'], ['點畫作', '進入面前的作品'], ['點右側展區導覽', '走到那件作品前'], ['「回到導覽」', '回到導覽'],
+      [`接上鍵盤：${KB('W')}${KB('A')}${KB('S')}${KB('D')}`, '移動（F 或 Esc 回到導覽）']],
+  },
+  phone: {
+    label: '手機・觸控',
+    hint: '上滑下一件<i></i>下滑上一件<i></i>點畫作看作品',
+    free: '拖曳搖桿移動<i></i>拖曳畫面轉頭',
+    tour: [['往上滑（或往左滑）', '下一件作品'], ['往下滑（或往右滑）', '上一件作品'], ['點畫作或「進入這件作品」', '進入這件作品'], ['點右側圓點', '直接跳到那件作品'],
+      ['看完最後一件再往上滑', '到作品列表'], ['「自由走動」', '自己走動逛展'], ['「略過展示廳」', '直接看作品列表']],
+    walk: [['拖曳左下搖桿', '往搖桿的方向走'], ['在畫面上拖曳', '轉頭看四周'], ['點畫作', '進入面前的作品'], ['點右側圓點', '走到那件作品前'], ['「回到導覽」', '回到導覽']],
+  },
+}
 const LOW = coarse || (navigator.hardwareConcurrency || 8) <= 4 || Math.min(innerWidth, innerHeight) < 600
 
 function webglOK() {
@@ -242,7 +273,9 @@ class Hall3D {
     mk(side, H, -(OW / 2 + side / 2), H / 2); mk(side, H, OW / 2 + side / 2, H / 2); mk(OW, H - OH, 0, OH + (H - OH) / 2)
     // 門框：鍍金飾條
     const gold = new THREE.MeshStandardMaterial({ color: C.accent, roughness: 0.3, metalness: 0.9 })
-    for (const [w, h, x, y] of [[OW + 0.24, 0.12, 0, OH + 0.06], [0.12, OH, -OW / 2 - 0.06, OH / 2], [0.12, OH, OW / 2 + 0.06, OH / 2]]) { const m = new THREE.Mesh(new THREE.BoxGeometry(w, h, T + 0.06), gold); m.position.set(x, y, DZ); s.add(m) }
+    // 飾條往門洞內側多蓋 6mm：內側面不再跟牆的門洞面重疊在同一個平面（重疊會讓兩側在開門時閃爍）
+    const IN = 0.006
+    for (const [w, h, x, y] of [[OW + 0.24 - 2 * IN, 0.12, 0, OH + 0.06 - IN], [0.12, OH - IN, -OW / 2 - 0.06 + IN, (OH - IN) / 2], [0.12, OH - IN, OW / 2 + 0.06 - IN, (OH - IN) / 2]]) { const m = new THREE.Mesh(new THREE.BoxGeometry(w, h, T + 0.06), gold); m.position.set(x, y, DZ); s.add(m) }
     // 門上的展名（兩扇門共用一張圖，各取一半）
     const tex = canvasTex(2400, 3046, (c, w, h) => {
       const gr = c.createLinearGradient(0, 0, 0, h); gr.addColorStop(0, '#2A211A'); gr.addColorStop(0.5, '#231C16'); gr.addColorStop(1, '#1A1511')
@@ -267,7 +300,7 @@ class Hall3D {
     for (const sd of [-1, 1]) {
       const t = tex.clone(); t.needsUpdate = true; t.repeat.set(0.5, 1); t.offset.set(sd < 0 ? 0 : 0.5, 0)
       const face = new THREE.MeshStandardMaterial({ map: t, roughness: 0.5, metalness: 0.08 })
-      const leaf = new THREE.Mesh(new THREE.BoxGeometry(OW / 2 - 0.01, OH - 0.02, 0.08), [wood, wood, wood, wood, face, wood])
+      const leaf = new THREE.Mesh(new THREE.BoxGeometry(OW / 2 - 0.02, OH - 0.024, 0.08), [wood, wood, wood, wood, face, wood])   // 跟飾條留 4mm 縫，關門時不互相穿插
       leaf.castShadow = leaf.receiveShadow = true
       const pivot = new THREE.Group(); pivot.position.set(sd * OW / 2, 0, DZ + 0.05)
       leaf.position.set(-sd * (OW / 4), OH / 2 - 0.005, 0)
@@ -698,12 +731,46 @@ class Hall3D {
       <div class="h3d-card" aria-live="polite"><p class="k"></p><h2></h2><p class="s"></p><button class="go" type="button">進入這件作品 →</button></div>
       <nav class="h3d-map" aria-label="展區導覽"></nav>
       <div class="h3d-hint"><span class="mouse"><i></i></span><span class="tx">${coarse ? '往上滑，走進展廳' : '往下捲動，走進展廳'}</span></div>
-      <button class="h3d-skip" type="button">略過展示廳，直接看作品 ↓</button>
-      <button class="h3d-free" type="button"><span class="on-off">自由走動</span>${coarse ? '' : '<kbd>F</kbd>'}</button>
-      <div class="h3d-help"><span class="f">${coarse ? '左下搖桿移動　·　拖曳畫面轉頭' : 'W A S D／方向鍵移動　·　拖曳滑鼠轉頭　·　Shift 走快　·　F 或 Esc 回到導覽'}</span><span class="g">${coarse ? '上滑下一件 · 下滑上一件 · 點畫作看作品' : '滾輪、↓ 或 W 往前　·　↑ 或 S 往回　·　← → 換作品　·　Enter 看作品　·　F 自由走動'}</span></div>
+      <div class="h3d-ctrl">
+        <div class="row"><button class="h3d-helpbtn" type="button" aria-haspopup="dialog" aria-expanded="false" aria-label="操作說明"><b aria-hidden="true">?</b><span class="t">操作說明</span></button><button class="h3d-free" type="button"><span class="on-off">自由走動</span><kbd>F</kbd></button></div>
+        <button class="h3d-skip" type="button"><span class="l">略過展示廳，直接看作品</span><span class="s">略過展示廳</span> ↓</button>
+      </div>
+      <div class="h3d-help"><span class="f"></span><span class="g"></span></div>
+      <div class="h3d-helpback" hidden></div>
+      <div class="h3d-helppanel" role="dialog" aria-modal="true" aria-labelledby="h3d-help-t" hidden>
+        <button class="x" type="button" aria-label="關閉操作說明">×</button>
+        <p class="k">HOW TO VISIT</p><h2 id="h3d-help-t">怎麼逛展示廳</h2><p class="dv"></p>
+        <div class="cols"><div class="col"><h3>導覽模式<small>預設</small></h3><dl class="tour"></dl></div><div class="col"><h3>自由走動<small>自己逛</small></h3><dl class="walk"></dl></div></div>
+        <button class="ok" type="button">知道了</button>
+      </div>
       <div class="h3d-joy" aria-hidden="true"><i></i></div>`)
     { const ld = v.querySelector('.h3d-loading'); if (ld) ld.style.animationDelay = `-${Math.round(document.timeline ? document.timeline.currentTime % 1400 : 0)}ms` }
     this.$card = v.querySelector('.h3d-card'); this.$veil = v.querySelector('.h3d-veil'); this.$map = v.querySelector('.h3d-map'); this.$hint = v.querySelector('.h3d-hint')
+    this.$panel = v.querySelector('.h3d-helppanel'); this.$back = v.querySelector('.h3d-helpback'); this.$helpBtn = v.querySelector('.h3d-helpbtn')
+    this.applyDev()
+  }
+  // 依裝置換上對應的操作提示與說明（平板分割畫面、旋轉時會重新判斷）
+  applyDev() {
+    const dev = devOf(); if (dev === this.dev) return
+    this.dev = dev; const G = GUIDE[dev], v = this.view
+    v.dataset.dev = dev
+    v.querySelector('.h3d-help .g').innerHTML = G.hint
+    v.querySelector('.h3d-help .f').innerHTML = G.free
+    const rows = (list) => list.map(([a, b]) => `<dt>${a}</dt><dd>${b}</dd>`).join('')
+    this.$panel.querySelector('.dv').textContent = '目前的操作方式：' + G.label
+    this.$panel.querySelector('.tour').innerHTML = rows(G.tour)
+    this.$panel.querySelector('.walk').innerHTML = rows(G.walk)
+  }
+  openHelp() {
+    if (this.helpOpen) return; this.helpOpen = true; this.keys = {}; this.gk = {}; this.joyV = null
+    this.$panel.hidden = false; this.$back.hidden = false; this.$helpBtn.setAttribute('aria-expanded', 'true')
+    clearTimeout(this.hintT); this.view.classList.remove('hint'); this.view.classList.add('helping')
+    this.$panel.querySelector('.ok').focus({ preventScroll: true })
+  }
+  closeHelp() {
+    if (!this.helpOpen) return; this.helpOpen = false
+    this.$panel.hidden = true; this.$back.hidden = true; this.$helpBtn.setAttribute('aria-expanded', 'false'); this.view.classList.remove('helping')
+    this.$helpBtn.focus({ preventScroll: true })
   }
   buildMap() {
     let html = '', lastZone = null
@@ -724,14 +791,22 @@ class Hall3D {
     this.onMove = e => { const r = this.view.getBoundingClientRect(); this.mouse.x = (e.clientX - r.left) / r.width * 2 - 1; this.mouse.y = (e.clientY - r.top) / r.height * 2 - 1; this.hoverTest() }
     this.view.addEventListener('pointermove', this.onMove)
     this.view.addEventListener('pointerleave', () => { this.mouse.x = this.mouse.y = 0; this.setHover(null) })
-    this.view.addEventListener('click', e => { if (e.target.closest('button,a,nav,.h3d-joy') || this.dragMoved) return; const h = this.pick(e); if (h) this.enter(h) })
+    this.view.addEventListener('click', e => { if (e.target.closest('button,a,nav,.h3d-joy,.h3d-help,.h3d-helppanel,.h3d-helpback') || this.dragMoved || this.helpOpen) return; const h = this.pick(e); if (h) this.enter(h) })
     this.$card.querySelector('.go').addEventListener('click', () => { const st = this.stations[this.activeSt]; if (!st) return; const h = this.hits.find(x => x.i === this.activeSt); h ? this.enter(h) : null })
     this.view.querySelector('.h3d-skip').addEventListener('click', () => this.skip())
+    this.$helpBtn.addEventListener('click', () => this.helpOpen ? this.closeHelp() : this.openHelp())
+    this.$panel.querySelector('.x').addEventListener('click', () => this.closeHelp())
+    this.$panel.querySelector('.ok').addEventListener('click', () => this.closeHelp())
+    this.$back.addEventListener('click', () => this.closeHelp())
+    this.view.querySelector('.h3d-help').addEventListener('click', () => this.openHelp())
     // 鍵盤：← → 走到上／下一站，Enter 進入目前的作品（攔在 Vue 原本的展台快捷鍵之前）
     this.onKey = e => {
       if (!this.inView()) return
       if (e.target.closest && e.target.closest('input,textarea,select,[contenteditable]')) return
       const kn = this.keyName(e)
+      // 操作說明：? 或 H 開關；打開時只接受 Esc（其他按鍵不會讓鏡頭亂跑）
+      if (this.helpOpen) { if (e.key === 'Escape' || e.key === '?' || e.code === 'KeyH') { this.closeHelp(); e.preventDefault() } else if (e.key !== 'Tab') e.preventDefault(); e.stopPropagation(); return }
+      if ((e.key === '?' || e.code === 'KeyH') && !e.ctrlKey && !e.metaKey && !e.altKey) { this.openHelp(); e.preventDefault(); e.stopPropagation(); return }
       if (this.free) {
         if (e.key === 'Escape' || e.code === 'KeyF') { this.exitFree(); e.preventDefault(); e.stopPropagation(); return }
         if ([' ', 'PageDown', 'PageUp', 'Home', 'End'].includes(e.key)) { e.preventDefault(); e.stopPropagation(); return }
@@ -760,7 +835,7 @@ class Hall3D {
     this.$free.addEventListener('click', () => this.free ? this.exitFree() : this.enterFree())
     this.gk = {}
     if (coarse) {
-      // 手機：一進展廳就提示怎麼滑，第一次滑動後收起
+      // 觸控：一進展廳就提示怎麼滑，第一次滑動後收起（點提示可打開完整說明）
       this.view.classList.add('hint')
       this.hintT = setTimeout(() => this.view.classList.remove('hint'), 12000)
     } else {
@@ -775,7 +850,7 @@ class Hall3D {
     addEventListener('blur', () => { this.keys = {}; this.gk = {} })
     // 拖曳轉頭（滑鼠或手指）；拖曳超過 5px 就不算點擊
     this.view.addEventListener('pointerdown', e => {
-      if (!this.free || e.target.closest('button,a,nav,.h3d-card,.h3d-joy')) return
+      if (!this.free || this.helpOpen || e.target.closest('button,a,nav,.h3d-card,.h3d-joy,.h3d-helppanel')) return
       this.drag = { x: e.clientX, y: e.clientY, id: e.pointerId, moved: 0 }
     })
     addEventListener('pointermove', this.onDrag = e => {
@@ -788,9 +863,9 @@ class Hall3D {
     // 滾輪：前進後退
     this.view.addEventListener('wheel', e => { if (!this.free) return; e.preventDefault(); this.fs.push = clamp((this.fs.push || 0) - e.deltaY * 0.004, -2.5, 2.5) }, { passive: false })
     // 自由走動時擋住頁面捲動（不用 overflow:hidden，那會讓黏住的展廳畫面跑掉）
-    this.onTouchMove = e => { if (this.free) e.preventDefault() }
+    this.onTouchMove = e => { if (this.free && !(e.target.closest && e.target.closest('.h3d-helppanel'))) e.preventDefault() }
     document.addEventListener('touchmove', this.onTouchMove, { passive: false })
-    this.onWheelDoc = e => { if (this.free) e.preventDefault() }
+    this.onWheelDoc = e => { if ((this.free || this.helpOpen) && !(e.target.closest && e.target.closest('.h3d-helppanel'))) e.preventDefault() }   // 說明打開時頁面不捲動（說明本身可以捲）
     document.addEventListener('wheel', this.onWheelDoc, { passive: false })
     // 手機導覽模式：滑一下就走到下一件／上一件作品（不用一直捲動長長的頁面，也不用先按「自由走動」）
     // 往上滑或往左滑＝下一件；往下滑或往右滑＝上一件；最後一件再往上滑就到作品區；輕點畫作＝看作品
@@ -798,10 +873,10 @@ class Hall3D {
       this.view.classList.add('swipe')
       let t0 = null
       this.view.addEventListener('touchstart', e => {
-        if (this.free || e.touches.length !== 1 || e.target.closest('button,a,.h3d-joy')) { t0 = null; return }   // 說明卡上滑動也算（卡片裡的按鈕照常點）
+        if (this.free || this.helpOpen || e.touches.length !== 1 || e.target.closest('button,a,.h3d-joy,.h3d-helppanel,.h3d-help')) { t0 = null; return }   // 說明卡上滑動也算（卡片裡的按鈕照常點）
         const t = e.touches[0]; t0 = { x: t.clientX, y: t.clientY }
       }, { passive: true })
-      this.view.addEventListener('touchmove', e => { if (t0 && !this.free) e.preventDefault() }, { passive: false })
+      this.view.addEventListener('touchmove', e => { if (t0 && !this.free && !this.helpOpen) e.preventDefault() }, { passive: false })
       this.view.addEventListener('touchend', e => {
         if (!t0 || this.free) return
         const t = e.changedTouches[0], dx = t.clientX - t0.x, dy = t.clientY - t0.y; t0 = null
@@ -947,6 +1022,7 @@ class Hall3D {
 
   resize() {
     this.dirty = true
+    if (this.$panel) this.applyDev()
     const w = this.view.clientWidth, h = this.view.clientHeight
     const cls = w / h < 0.8 ? 0 : w / h < 1.2 ? 1 : 2
     if (this.K && cls !== this.aspCls) { this.aspCls = cls; const u = this.u; this.path(); this.u = u; this.uT = u } else this.aspCls = cls
