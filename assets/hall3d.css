@@ -111,7 +111,7 @@
 .h3d-view.flying .h3d-card,.h3d-view.flying .h3d-skip{opacity:0;pointer-events:none;transition:opacity .3s}
 
 /* 舊的平面展示廳一律不顯示：3D 載入前顯示同色載入畫面；不支援 3D 的裝置直接跳過展示廳 */
-section.hall:not([data-h3d]) > *{visibility:hidden!important}
+section.hall:not([data-h3d]) *{visibility:hidden!important}.hall:not([data-h3d]){min-height:max(100vh,620px)!important;min-height:max(100svh,620px)!important}
 section.hall:not([data-h3d]){background:radial-gradient(60% 50% at 50% 50%,#4A423B,#3B3530)!important}
 html.h3d-pending section.hall:not([data-h3d])::after{content:"展廳開燈中";position:fixed;left:50%;top:50vh;top:50svh;transform:translate(-50%,-50%);z-index:5}
 /* 同一套載入字樣：頁面佔位與 3D 開燈畫面位置、底色、動畫完全一致，接手時不跳動 */
