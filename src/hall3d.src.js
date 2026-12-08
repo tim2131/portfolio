@@ -1240,7 +1240,8 @@ class Hall3D {
     // 停下超過 0.45 秒才切高畫質；滾輪一格一格捲時不會來回切換（避免閃爍）
     if (this.moving) this.stillT = 0; else if (!this.stillT) this.stillT = now
     const still = !this.moving && now - this.stillT > 450
-    const pr = still ? this.prStill : this.prMove
+    // 走向畫作的 1 秒多：鏡頭一直在動、最後會換成清晰原圖，用較低解析度換取流暢（較弱的筆電也不會卡）
+    const pr = this.flying ? Math.min(this.prMove, 1.1) : still ? this.prStill : this.prMove
     if (Math.abs(this.renderer.getPixelRatio() - pr) > 0.01) { this.renderer.setPixelRatio(pr); this.resize(); this.dirty = true; this.prSwitches = (this.prSwitches || 0) + 1 }
     if (!this.moving && !this.dirty && (still || this.stillT && now - this.stillT > 60)) return
     this.dirty = false
@@ -1257,6 +1258,11 @@ class Hall3D {
     document.removeEventListener('touchmove', this.onTouchMove); document.removeEventListener('wheel', this.onWheelDoc)
     removeEventListener('pointermove', this.onDrag); removeEventListener('pointerup', this.onDragEnd)
     document.documentElement.classList.remove('h3d-walking')
+    // 釋放 3D 資源很花時間：轉場進行中就等畫面落定後再做，不讓換頁那一下卡住
+    const free = () => this.freeGPU()
+    if (Xfer.el) setTimeout(free, 1800); else free()
+  }
+  freeGPU() {
     this.scene.traverse(o => { if (o.geometry) o.geometry.dispose(); if (o.material) [].concat(o.material).forEach(m => { for (const k in m) if (m[k] && m[k].isTexture) m[k].dispose(); m.dispose() }) })
     if (this.composer) this.composer.dispose()
     this.renderer.dispose(); this.renderer.forceContextLoss && this.renderer.forceContextLoss()
