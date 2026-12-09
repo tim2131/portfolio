@@ -8,7 +8,7 @@
    "device": "web",
    "items": [
     "camp5-remake",
-    "ncku-scheduling"
+    "smart-scheduling"
    ]
   },
   {
@@ -37,13 +37,13 @@
    "screens/camp5-05.jpg",
    "screens/camp5-06.jpg"
   ],
-  "ncku-scheduling": [
-   "screens/ncku-01.jpg",
-   "screens/ncku-02.jpg",
-   "screens/ncku-03.jpg",
-   "screens/ncku-04.jpg",
-   "screens/ncku-05.jpg",
-   "screens/ncku-06.jpg"
+  "smart-scheduling": [
+   "screens/sched-01.jpg",
+   "screens/sched-02.jpg",
+   "screens/sched-03.jpg",
+   "screens/sched-04.jpg",
+   "screens/sched-05.jpg",
+   "screens/sched-06.jpg"
   ],
   "english-test-app": [
    "screens/english-01.jpg",
@@ -67,7 +67,7 @@
  },
  "art": {
   "camp5-remake": "art/camp5.jpg",
-  "ncku-scheduling": "art/ncku.jpg",
+  "smart-scheduling": "art/sched.jpg",
   "english-test-app": "art/english.jpg"
  }
 }

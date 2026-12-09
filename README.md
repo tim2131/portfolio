@@ -12,7 +12,7 @@
 | `index.html` | 入口 |
 | `assets/` | 打包後的 JS／CSS |
 | `covers/` | 各案例封面 |
-| `cases/` | 各案例畫面截圖（`camp5/` 森活營家、`ncku/` 排課系統、`E*` 英語 App） |
+| `cases/` | 各案例畫面截圖（`camp5/` 森活營家、`sched/` 智慧排課與分班系統、`E*` 英語 App） |
 
 ## 本機預覽
 
