@@ -95,3 +95,15 @@ article[data-v-065f5db9]{overflow-x:clip}
 @keyframes archIn{from{opacity:0;transform:translateY(6px)}}
 @media (max-width:760px){.arch-tabs label{padding:8px 13px 7px}.arch-tabs label b{font-size:14px}}
 @media (prefers-reduced-motion:reduce){.arch-panel{animation:none!important}}
+/* 品牌區整塊可點：加大點擊範圍（內距＋負外距，版面位置不變），滑過整塊都有回饋 */
+.hd .brand{position:relative;margin:-6px -12px -6px -10px;padding:6px 12px 6px 10px;border-radius:12px;min-height:52px;cursor:pointer;text-decoration:none;
+  transition:background-color .2s ease,box-shadow .2s ease}
+.hd .brand:hover{background:rgba(154,117,54,.09)}
+.hd .brand:active{background:rgba(154,117,54,.15)}
+.hd .brand:focus-visible{outline:2px solid #9A7536;outline-offset:2px}
+.hd .brand .zh,.hd .brand .en{transition:color .2s ease}
+.hd .brand:hover .zh{color:#7A5B26!important}
+.hd .brand:hover .en{color:#7A5B26!important}
+.hd .brand::before{cursor:pointer}
+@media (max-width:760px){.hd .brand{min-height:48px;margin:-4px -10px -4px -8px;padding:4px 10px 4px 8px}}
+@media (hover:none){.hd .brand:hover{background:none}}

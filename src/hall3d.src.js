@@ -318,7 +318,7 @@ class Hall3D {
       }
       g.putImageData(img, 0, 0)
     })
-    this.pools = []
+    this.pools = []; this.poolTex = pool
     const occ = this.plan.flatMap(zn => zn.items.map(it => [it.z, it.side]))
     for (let z = 3.2; z > Z1 + 2; z -= 3.2) for (const sd of [-1, 1]) {
       if (occ.some(([oz, os]) => os === sd && Math.abs(oz - z) < 2.4)) continue
@@ -377,6 +377,103 @@ class Hall3D {
     }
     // 門外的燈：照在門上
     for (const x of [-0.85, 0.85]) this.spot([x, H - 0.05, DZ + 2.4], [x * 0.6, 1.7, DZ + 0.1], 30, 0.5, x < 0)
+
+    this.foyer(DZ + T / 2, OW)
+  }
+
+  // 大門兩側：像美術館入口一樣的展覽介紹牌與展區導覽牌（上方黃銅畫燈＋牆上光暈），門前一條金邊地毯
+  foyer(FZ, OW) {
+    const s = this.scene, side = (W - OW) / 2, cx = OW / 2 + side / 2
+    const PW = 1.0, PH = 1.42, PY = 1.56, K = 1000          // 牌子寬、高（公尺）、中心高度；貼圖每公尺 1000px
+    const gold = new THREE.MeshStandardMaterial({ color: C.accent, roughness: 0.3, metalness: 0.9 })
+    const back = new THREE.MeshStandardMaterial({ color: '#15120F', roughness: 0.6 })
+    this.glows = this.glows || []
+    const base = (c, w, h) => {
+      const gr = c.createLinearGradient(0, 0, 0, h); gr.addColorStop(0, '#2A241E'); gr.addColorStop(1, '#1C1814')
+      c.fillStyle = gr; c.fillRect(0, 0, w, h)
+      c.strokeStyle = 'rgba(201,168,106,.6)'; c.lineWidth = 4; c.strokeRect(34, 34, w - 68, h - 68)
+      c.strokeStyle = 'rgba(201,168,106,.28)'; c.lineWidth = 2; c.strokeRect(50, 50, w - 100, h - 100)
+      c.textAlign = 'center'; c.textBaseline = 'alphabetic'
+    }
+    const head = (c, w, en, zh, y) => {
+      c.fillStyle = C.accentDark; c.font = `500 34px ${MONO}`; c.fillText(en, w / 2, y)
+      c.fillStyle = '#F1E7D0'; c.font = `700 92px ${SERIF}`; c.fillText(zh, w / 2, y + 120)
+      c.fillStyle = C.accent; c.fillRect(w / 2 - 60, y + 162, 120, 4)
+    }
+    // 左：展覽介紹（上方是品牌的鍬形蟲標誌）
+    const total = this.plan.reduce((a, zn) => a + zn.items.length, 0)
+    const drawAbout = (img) => (c, w, h) => {
+      base(c, w, h)
+      if (img) { const iw = 92, ih = iw * (img.height / img.width || 1.9); c.drawImage(img, w / 2 - iw / 2, 110, iw, ih) }
+      head(c, w, 'ABOUT THE EXHIBITION', '展覽介紹', 360)
+      c.fillStyle = '#E6DCC8'; c.font = `500 44px ${SANS}`
+      ;[`${'零一二三四五六七八九十'[total] || total + ' '}件作品：委託專案、改版與重製，`, '從問題、研究、設計一路做到上線，', '每一件都能實際操作。', '再加上三年參與過的專案全紀錄。'].forEach((t, i) => c.fillText(t, w / 2, 660 + i * 76))
+      c.fillStyle = 'rgba(201,168,106,.35)'; c.fillRect(140, 1010, w - 280, 2)
+      c.fillStyle = '#B9AE9C'; c.font = `500 34px ${MONO}`; c.fillText('CURATED & DESIGNED BY', w / 2, 1090)
+      c.fillStyle = '#F1E7D0'; c.font = `700 56px ${SERIF}`; c.fillText('蔡 岳 樺', w / 2, 1170)
+      c.fillStyle = '#B9AE9C'; c.font = `500 30px ${MONO}`; c.fillText('TIM TSAI — PRODUCT DESIGNER', w / 2, 1232)
+    }
+    const aboutTex = canvasTex(PW * K, PH * K, drawAbout(null))
+    const img = new Image()
+    img.onload = () => { const cv = aboutTex.image; const g = cv.getContext('2d'); g.clearRect(0, 0, cv.width, cv.height); drawAbout(img)(g, cv.width, cv.height); aboutTex.needsUpdate = true; if (this.shadowDone) this.renderer.shadowMap.needsUpdate = true }
+    img.src = 'brand/stag.svg?v=3'
+    // 右：展區導覽（依實際展區自動列出）
+    const guideTex = canvasTex(PW * K, PH * K, (c, w, h) => {
+      base(c, w, h)
+      head(c, w, 'FLOOR GUIDE', '展區導覽', 180)
+      // 展區清單在標題與頁尾之間垂直置中
+      const zs = this.plan.slice(0, 3), ZH = 116, IH = 64, GAP = 74
+      const blockH = zs.reduce((a, zn) => a + ZH + Math.min(4, zn.items.length) * IH, 0) + GAP * (zs.length - 1)
+      let y = 400 + Math.max(0, (1110 - 400 - blockH) / 2) + 66
+      for (const zn of zs) {
+        c.fillStyle = C.accent; c.fillRect(126, y - 66, 84, 84)
+        c.fillStyle = '#1C1814'; c.font = `700 62px ${SERIF}`; c.textAlign = 'center'; c.fillText(zn.letter, 168, y - 2)
+        c.textAlign = 'left'; c.fillStyle = '#F1E7D0'; c.font = `700 60px ${SERIF}`; c.fillText(zn.label, 238, y - 8)
+        c.fillStyle = '#B9AE9C'; c.font = `500 30px ${MONO}`; c.fillText(`${zn.en || ''} · ${zn.items.length}`, 240, y + 38)
+        y += ZH
+        c.fillStyle = '#E6DCC8'; c.font = `500 42px ${SANS}`
+        for (const it of zn.items.slice(0, 4)) { const t = String(it.title || '').replace(/\s+/g, ' '); c.fillText('・' + (t.length > 14 ? t.slice(0, 14) + '…' : t), 226, y); y += IH }
+        y += GAP
+      }
+      c.textAlign = 'center'
+      c.fillStyle = 'rgba(201,168,106,.35)'; c.fillRect(140, 1150, w - 280, 2)
+      c.fillStyle = '#B9AE9C'; c.font = `500 36px ${SANS}`; c.fillText('全年開放　·　免費參觀', w / 2, 1226)
+      c.fillStyle = C.accentDark; c.font = `500 30px ${MONO}`; c.fillText('OPEN DAILY · FREE ADMISSION', w / 2, 1282)
+    })
+    for (const [sd, tex] of [[-1, aboutTex], [1, guideTex]]) {
+      const x = sd * cx
+      // 牌面：微微自發光，燈亮起來時才看得清楚（跟著展廳的燈一起淡入）
+      const face = new THREE.MeshStandardMaterial({ map: tex, roughness: 0.55, metalness: 0.08, emissive: '#FFFFFF', emissiveMap: tex, emissiveIntensity: 0 })
+      face.userData.full = TH.ui === 'light' ? 0.32 : 0.22; this.glows.push(face)
+      const panel = new THREE.Mesh(new THREE.BoxGeometry(PW, PH, 0.035), [back, back, back, back, face, back])
+      panel.position.set(x, PY, FZ + 0.02); panel.castShadow = panel.receiveShadow = true; s.add(panel)
+      // 黃銅細框
+      for (const [w, h, ox, oy] of [[PW + 0.04, 0.02, 0, PH / 2 + 0.01], [PW + 0.04, 0.02, 0, -PH / 2 - 0.01], [0.02, PH, -PW / 2 - 0.01, 0], [0.02, PH, PW / 2 + 0.01, 0]]) {
+        const b = new THREE.Mesh(new THREE.BoxGeometry(w, h, 0.045), gold); b.position.set(x + ox, PY + oy, FZ + 0.022); s.add(b)
+      }
+      // 上方的黃銅畫燈：短臂＋燈罩，燈罩底下一條暖光
+      const top = PY + PH / 2 + 0.17
+      const arm = new THREE.Mesh(new THREE.CylinderGeometry(0.008, 0.008, 0.16, 8), gold); arm.rotation.x = Math.PI / 2; arm.position.set(x, top, FZ + 0.08); s.add(arm)
+      const shade = new THREE.Mesh(new THREE.CylinderGeometry(0.028, 0.028, 0.56, 20), gold); shade.rotation.z = Math.PI / 2; shade.position.set(x, top - 0.01, FZ + 0.16); s.add(shade)
+      const strip = new THREE.Mesh(new THREE.PlaneGeometry(0.5, 0.012), new THREE.MeshBasicMaterial({ color: new THREE.Color('#FFE9C4').multiplyScalar(2.2), toneMapped: false }))
+      strip.rotation.x = Math.PI / 2; strip.position.set(x, top - 0.039, FZ + 0.16); s.add(strip)
+      // 牆上光暈：從畫燈往下灑
+      if (this.poolTex) {
+        const m = new THREE.Mesh(new THREE.PlaneGeometry(1.9, 2.5), new THREE.MeshBasicMaterial({ map: this.poolTex, transparent: true, opacity: 0, blending: THREE.AdditiveBlending, depthWrite: false, fog: true }))
+        m.position.set(x, top - 1.2, FZ + 0.004); s.add(m); this.pools.push(m)
+      }
+    }
+    // 門前地毯：深咖啡底、金色雙邊（延伸到門口）
+    const rugTex = canvasTex(400, 1400, (c, w, h) => {
+      c.fillStyle = '#2B201A'; c.fillRect(0, 0, w, h)
+      for (let k = 0; k < 2600; k++) { c.fillStyle = `rgba(${Math.random() < 0.5 ? '60,45,34' : '20,14,11'},.35)`; c.fillRect(Math.random() * w, Math.random() * h, 2, 2) }
+      c.strokeStyle = 'rgba(201,168,106,.75)'; c.lineWidth = 8; c.strokeRect(26, 26, w - 52, h - 52)
+      c.strokeStyle = 'rgba(201,168,106,.45)'; c.lineWidth = 3; c.strokeRect(48, 48, w - 96, h - 96)
+    })
+    const RL = 3.2
+    const rug = new THREE.Mesh(new THREE.BoxGeometry(1.7, 0.012, RL), [0, 0, 1, 0, 0, 0].map(k => k ? new THREE.MeshStandardMaterial({ map: rugTex, roughness: 0.95 }) : new THREE.MeshStandardMaterial({ color: '#2B201A', roughness: 0.95 })))
+    rugTex.rotation = 0
+    rug.position.set(0, 0.006, FZ + 0.1 + RL / 2); rug.receiveShadow = true; s.add(rug)
   }
 
   dust() {
@@ -1156,6 +1253,7 @@ class Hall3D {
     this.lenses.forEach((m, i) => m.visible = this.lightsOn * 2.4 - i * 0.08 > 0.05)
     this.fills.forEach(f => f.intensity = TH.fill * smoother(this.lightsOn))
     this.pools.forEach(m => m.material.opacity = TH.pools * smoother(this.lightsOn))
+    if (this.glows) this.glows.forEach(m => { m.emissiveIntensity = m.userData.full * smoother(this.lightsOn) })
     if (!this.shadowDone && this.frames++ > 2) { this.renderer.shadowMap.needsUpdate = true; this.shadowDone = true }
     this.slot.material.color.setRGB(1, 0.89, 0.69).multiplyScalar(0.12 + 0.75 * smoother(this.lightsOn))
     if (this.lightsOn > 0.25) this.$veil.classList.add('off')
@@ -1325,7 +1423,7 @@ if (webglOK()) {   // 手機、平板、減少動態都用 3D；只有不支援 
   const go = () => { if (!disabled) check() }
   new MutationObserver(go).observe(document.getElementById('app') || document.body, { childList: true, subtree: true })
   const fontsReady = document.fonts && document.fonts.load
-    ? Promise.all([document.fonts.load(`700 100px ${SERIF}`, '蔡岳樺作品展森活營家英語檢定練習平台智慧排課與分班系統實績參與專案全紀錄'), document.fonts.load(`500 40px ${SANS}`, '把設計一路交付到點畫作進入這件作品三個案例'), document.fonts.load(`500 40px ${MONO}`, 'PORTFOLIO')]).catch(() => {})
+    ? Promise.all([document.fonts.load(`700 100px ${SERIF}`, '蔡岳樺作品展森活營家英語檢定練習平台智慧排課與分班系統實績參與專案全紀錄覽介紹區導'), document.fonts.load(`500 40px ${SANS}`, '把設計一路交付到點畫作進入這件作品三個案例委託改版與重製從問題研究設計上線每一件都能實際操作再加三年過的全紀錄年開放免費參觀・'), document.fonts.load(`500 40px ${MONO}`, 'PORTFOLIO')]).catch(() => {})
     : Promise.resolve()
   Promise.all([Promise.race([fontsReady, new Promise(r => setTimeout(r, 1500))]), cfgReady]).then(go)
 }
