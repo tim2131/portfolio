@@ -1149,7 +1149,8 @@ class Hall3D {
     this.uT = this.progress()
     const rdt = Math.min(0.3, (now - (this.lastU || now)) / 1000); this.lastU = now
     this.u += (this.uT - this.u) * (1 - Math.exp(-rdt / 0.22))
-    if (Math.abs(this.uT - this.u) < 0.00004) this.u = this.uT
+    // 剩不到 1～2 公分就直接到位：不用拖一段肉眼看不出的尾巴，才能早點切到清晰畫質
+    if (Math.abs(this.uT - this.u) < 0.0004) this.u = this.uT
     const S = this.free ? { active: -1 } : this.sample(this.u)
     let pos, look
     if (this.free) ({ pos, look } = this.updateFree(Math.min(0.15, rdt), now))   // 用實際經過的時間，慢的電腦走路速度也一樣
@@ -1191,7 +1192,7 @@ class Hall3D {
       if (k >= 1 && !f.done) { f.done = true; location.hash = f.to; if (f.x) Xfer.land() }
     }
     this.cam.position.copy(pos); this.lookNow = look; this.cam.lookAt(look)
-    this.moving = (this.free ? this.walking : Math.abs(this.uT - this.u) > 0.00006) || !!this.blend || !!this.flying || this.lightsOn < 1 || this.$veil && !this.$veil.classList.contains('off') || (now - (this.tl0 || this.t0 || 0)) < 1500
+    this.moving = (this.free ? this.walking : Math.abs(this.uT - this.u) > 0.0004) || !!this.blend || !!this.flying || this.lightsOn < 1 || this.$veil && !this.$veil.classList.contains('off') || (now - (this.tl0 || this.t0 || 0)) < 1500
     // 開門：越靠近門開得越大（往回捲會關上）
     const open = smoother(clamp((8.0 - pos.z) / 2.4, 0, 1))
     if (open !== this.openPrev) { this.doors.forEach(d => d.pivot.rotation.y = -d.sd * open * 1.72); this.openPrev = open; if (this.shadowDone) this.renderer.shadowMap.needsUpdate = true }
@@ -1237,9 +1238,10 @@ class Hall3D {
       }
     }
     // 畫質切換：移動中 → prMove；靜止 → prStill 畫一張後就不再重畫，直到畫面有變化
-    // 停下超過 0.45 秒才切高畫質；滾輪一格一格捲時不會來回切換（避免閃爍）
     if (this.moving) this.stillT = 0; else if (!this.stillT) this.stillT = now
-    const still = !this.moving && now - this.stillT > 450
+    // 停在作品前：0.12 秒就換成清晰畫質（原本到站後要等約 2 秒才變清楚）；停在走道中間仍等 0.45 秒，滾輪一格一格捲時不會來回切換
+    const atSt = this.stationU && this.stationU.some(su => Math.abs(su - this.u) < 0.0025)
+    const still = !this.moving && now - this.stillT > (atSt ? 120 : 450)
     // 走向畫作的 1 秒多：鏡頭一直在動、最後會換成清晰原圖，用較低解析度換取流暢（較弱的筆電也不會卡）
     const pr = this.flying ? Math.min(this.prMove, 1.1) : still ? this.prStill : this.prMove
     if (Math.abs(this.renderer.getPixelRatio() - pr) > 0.01) { this.renderer.setPixelRatio(pr); this.resize(); this.dirty = true; this.prSwitches = (this.prSwitches || 0) + 1 }
