@@ -1148,7 +1148,11 @@ class Hall3D {
     // 路線：捲動位置平滑跟上
     this.uT = this.progress()
     const rdt = Math.min(0.3, (now - (this.lastU || now)) / 1000); this.lastU = now
-    this.u += (this.uT - this.u) * (1 - Math.exp(-rdt / 0.22))
+    // 捲動停下來（目標不再變）之後，鏡頭用較快的速度收尾，早點停穩、早點切到清晰畫質
+    if (Math.abs(this.uT - (this.uTlast ?? this.uT)) > 1e-6) this.uTchg = now
+    this.uTlast = this.uT
+    const settle = now - (this.uTchg || 0) > 80
+    this.u += (this.uT - this.u) * (1 - Math.exp(-rdt / (settle ? 0.11 : 0.22)))
     // 剩不到 1～2 公分就直接到位：不用拖一段肉眼看不出的尾巴，才能早點切到清晰畫質
     if (Math.abs(this.uT - this.u) < 0.0004) this.u = this.uT
     const S = this.free ? { active: -1 } : this.sample(this.u)
