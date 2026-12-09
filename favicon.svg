@@ -1,6 +1,4 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100" width="100" height="100">
-<title>蔡岳樺 作品集</title>
-<defs>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100" width="100" height="100"><title>蔡岳樺 作品集</title><defs>
  <linearGradient id="gBand" x1="31.8" y1="0" x2="88.2" y2="0" gradientUnits="userSpaceOnUse">
   <stop offset="0" stop-color="#4A320F"/><stop offset=".06" stop-color="#9C6F2C"/><stop offset=".15" stop-color="#F6E3A8"/><stop offset=".25" stop-color="#D9B064"/><stop offset=".37" stop-color="#8C6226"/><stop offset=".5" stop-color="#C39448"/>
   <stop offset=".63" stop-color="#8C6226"/><stop offset=".75" stop-color="#D9B064"/><stop offset=".85" stop-color="#F6E3A8"/><stop offset=".94" stop-color="#9C6F2C"/><stop offset="1" stop-color="#4A320F"/></linearGradient>
@@ -16,11 +14,7 @@
  <radialGradient id="gDome" cx=".5" cy=".5" r=".5"><stop offset="0" stop-color="#FFF8E2" stop-opacity=".85"/><stop offset=".55" stop-color="#FFF1C8" stop-opacity=".25"/><stop offset="1" stop-color="#FFF1C8" stop-opacity="0"/></radialGradient>
  <radialGradient id="gAmber" cx=".4" cy=".3" r=".8"><stop offset="0" stop-color="#FFC27E"/><stop offset=".5" stop-color="#D2692A"/><stop offset="1" stop-color="#76290D"/></radialGradient>
 </defs>
-<defs><radialGradient id="tile" cx=".5" cy=".38" r=".75"><stop offset="0" stop-color="#3D3229"/><stop offset="1" stop-color="#1A1612"/></radialGradient>
-<clipPath id="tc"><rect x="0" y="0" width="100" height="100" rx="22"/></clipPath></defs>
-<rect x="0" y="0" width="100" height="100" rx="22" fill="url(#tile)"/>
-<g clip-path="url(#tc)"><g transform="translate(50 5) scale(1.02) translate(-60 -6)">
-<g id="L">
+<g transform="translate(49.00 51.38) rotate(40) scale(.68) translate(-60 -88)"><g id="L">
 <path d="M24.55 56.38 L24.52 56.32 L24.48 56.26 L24.45 56.2 L24.41 56.13 L24.38 56.07 L24.35 56.01 L24.32 55.95 L24.29 55.89 L24.25 55.83 L24.22 55.77 L24.19 55.7 L24.16 55.64 L24.13 55.58 L24.1 55.52 L24.07 55.46 L24.04 55.4 L24.01 55.33 L23.97 55.27 L23.94 55.21 L23.91 55.15 L23.88 55.09 L23.85 55.02 L23.82 54.96 L23.79 54.9 C23.5 53.83 25.45 53.29 25.75 54.36 C25.79 54.91 25.84 55.46 25.85 56.02 C26.05 56.74 24.75 57.09 24.55 56.38 Z" fill="url(#gLeg)" stroke="#4A3214" stroke-width=".38" stroke-linejoin="round"/>
 <path d="M24.19 55.05 L24.15 55 L24.12 54.94 L24.09 54.88 L24.06 54.83 L24.02 54.77 L23.99 54.71 L23.96 54.65 L23.93 54.6 L23.9 54.54 L23.87 54.48 L23.84 54.43 L23.81 54.37 L23.78 54.31 L23.75 54.25 L23.72 54.2 L23.69 54.14 L23.66 54.08 L23.63 54.02 L23.6 53.97 L23.57 53.91 L23.54 53.85 L23.52 53.79 L23.49 53.73 L23.46 53.68 C23.16 52.6 25.12 52.07 25.41 53.14 C25.45 53.66 25.48 54.17 25.49 54.7 C25.68 55.41 24.38 55.77 24.19 55.05 Z" fill="url(#gLeg)" stroke="#4A3214" stroke-width=".38" stroke-linejoin="round"/>
 <path d="M23.85 53.83 L23.82 53.78 L23.79 53.72 L23.75 53.67 L23.72 53.62 L23.69 53.57 L23.66 53.51 L23.63 53.46 L23.6 53.41 L23.57 53.35 L23.55 53.3 L23.52 53.25 L23.49 53.2 L23.46 53.14 L23.43 53.09 L23.4 53.04 L23.37 52.98 L23.34 52.93 L23.32 52.88 L23.29 52.82 L23.26 52.77 L23.23 52.72 L23.21 52.66 L23.18 52.61 L23.15 52.55 C22.85 51.48 24.81 50.94 25.1 52.02 C25.13 52.5 25.16 52.98 25.15 53.47 C25.35 54.19 24.05 54.54 23.85 53.83 Z" fill="url(#gLeg)" stroke="#4A3214" stroke-width=".38" stroke-linejoin="round"/>
@@ -85,7 +79,4 @@
 <ellipse cx="42.6" cy="104" rx="4.6" ry="10.4" fill="url(#gDome)" opacity=".8"/><ellipse cx="77.4" cy="104" rx="4.6" ry="10.4" fill="url(#gDome)" opacity=".8"/>
 <path d="M57.4 90 L62.6 90 L60 95.2 Z" fill="url(#gBand)"/><path d="M57.4 90 L62.6 90 L60 95.2 Z" fill="url(#gVE)" stroke="#4A3214" stroke-width=".4" stroke-linejoin="round"/>
 <path d="M60 95 V152.1" stroke="#4A3214" stroke-width=".65"/><path d="M60.55 95.6 V151" stroke="#FFF2CC" stroke-width=".3" opacity=".6"/>
-<path d="M36.4 96.8 C35.8 102.4 35.8 108.6 36.4 114.6 C37 121 38.6 127.2 41.2 132.8 M83.6 96.8 C84.2 102.4 84.2 108.6 83.6 114.6 C83 121 81.4 127.2 78.8 132.8" fill="none" stroke="#FFF2CC" stroke-width="1.05" stroke-linecap="round" opacity=".7"/>
-</g></g>
-<rect x=".75" y=".75" width="98.5" height="98.5" rx="21.3" fill="none" stroke="#C9A86A" stroke-opacity=".35" stroke-width="1.5"/>
-</svg>
+<path d="M36.4 96.8 C35.8 102.4 35.8 108.6 36.4 114.6 C37 121 38.6 127.2 41.2 132.8 M83.6 96.8 C84.2 102.4 84.2 108.6 83.6 114.6 C83 121 81.4 127.2 78.8 132.8" fill="none" stroke="#FFF2CC" stroke-width="1.05" stroke-linecap="round" opacity=".7"/></g></svg>
