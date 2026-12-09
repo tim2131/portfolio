@@ -49,3 +49,31 @@ article[data-v-065f5db9]{overflow-x:clip}
 @media (max-width:900px){.brand[data-v-b71d65dd]::before{width:22px;height:42px}.brand[data-v-b71d65dd]{column-gap:9px}}
 @media (max-width:420px){.brand[data-v-b71d65dd]::before{width:20px;height:38px;grid-row:1}.brand[data-v-b71d65dd]{column-gap:8px}.brand .zh[data-v-b71d65dd]{align-self:center}}
 @media (prefers-reduced-motion:reduce){.brand[data-v-b71d65dd]::before{transition:none}}
+/* ===== 案例頁「02 — 架構」：資訊架構＋使用者流程（圖的配色比照各作品網站） ===== */
+.arch-intro{max-width:62ch;margin:14px 0 0;line-height:1.9}
+.arch{display:flex;flex-direction:column;gap:64px;margin-top:40px}
+.arch-fig{margin:0;display:flex;flex-direction:column;gap:22px}
+.arch-fig figcaption{margin:0;max-width:66ch;display:grid;grid-template-columns:auto minmax(0,1fr);column-gap:14px;row-gap:8px;align-items:center}
+.arch-fig figcaption .arch-k{grid-column:1;grid-row:1;margin:0}
+.arch-fig figcaption h3{grid-column:2;grid-row:1;margin:0}
+.arch-fig figcaption p{grid-column:1/-1;grid-row:2}
+.arch-k{display:inline-block;font-family:var(--mono);font-size:10.5px;letter-spacing:.18em;color:var(--accent);border:1px solid var(--accent);padding:2px 8px;margin-bottom:12px}
+.arch-fig figcaption h3{font-size:18px;margin:0 0 8px}
+.arch-fig figcaption p{font-size:14px;line-height:1.85;color:var(--ink-2);margin:0}
+.arch-scroll{position:relative;isolation:isolate;min-width:0}
+.arch-scroll::before{content:"";position:absolute;z-index:-1;inset:-30px -24px 40%;background:radial-gradient(55% 60% at 50% 30%,rgba(255,222,160,.32),transparent 72%);pointer-events:none}
+.arch-img{display:block;padding:clamp(8px,1.4%,14px);background:#FBF8F2;border:1px solid #CDB68A;box-shadow:inset 0 0 0 1px #FBF8F2,0 22px 44px -22px rgba(40,30,15,.42),0 4px 10px -4px rgba(40,30,15,.18);cursor:zoom-in;transition:transform .3s var(--ease,ease),box-shadow .3s}
+.arch-img:hover{transform:translateY(-2px);box-shadow:inset 0 0 0 1px #FBF8F2,0 28px 52px -24px rgba(40,30,15,.48),0 6px 14px -6px rgba(40,30,15,.2)}
+.arch-img img{display:block;width:100%;height:auto}
+.arch-hint{display:none;margin:10px 0 0;font-size:12.5px;color:var(--ink-3)}
+@media (max-width:900px){
+  .arch-fig{gap:16px}
+}
+@media (max-width:760px){
+  .arch{gap:52px;margin-top:28px}
+  .arch-scroll{overflow-x:auto;-webkit-overflow-scrolling:touch;margin-inline:-24px;padding:4px 24px 14px;scrollbar-width:thin}
+  .arch-scroll::before{display:none}
+  .arch-img{width:980px;max-width:none}
+  .arch-img:hover{transform:none}
+  .arch-hint{display:block}
+}
