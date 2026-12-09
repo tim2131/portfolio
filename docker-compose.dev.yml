@@ -4,7 +4,7 @@
 #
 # 要修改 3D 展示廳（src/hall3d.src.js）時，加上 hall3d 設定檔，存檔會自動重新打包到 assets/hall3d.js：
 #   docker compose -f docker-compose.dev.yml --profile hall3d up
-name: portfolio-dev
+name: portfolio
 
 services:
   web:
