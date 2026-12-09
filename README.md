@@ -20,3 +20,10 @@
 python3 -m http.server 8000
 # 打開 http://localhost:8000
 ```
+
+或用 Docker 開發環境：
+
+```bash
+docker compose -f docker-compose.dev.yml up                    # http://localhost:8090
+docker compose -f docker-compose.dev.yml --profile hall3d up   # 同時監看 src/hall3d.src.js，存檔自動打包
+```

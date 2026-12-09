@@ -1,0 +1,34 @@
+# 作品集網站｜Docker 開發環境
+#   docker compose -f docker-compose.dev.yml up
+#   網站  http://localhost:8090   （直接讀取這個資料夾，改檔案後重新整理即可看到）
+#
+# 要修改 3D 展示廳（src/hall3d.src.js）時，加上 hall3d 設定檔，存檔會自動重新打包到 assets/hall3d.js：
+#   docker compose -f docker-compose.dev.yml --profile hall3d up
+name: portfolio-dev
+
+services:
+  web:
+    image: nginx:1.27-alpine
+    volumes:
+      - .:/usr/share/nginx/html:ro
+      - ./docker/nginx.dev.conf:/etc/nginx/conf.d/default.conf:ro
+    ports: ["${WEB_PORT:-8090}:80"]   # 主機 8090 被占用時：WEB_PORT=其他埠號
+
+  hall3d:
+    profiles: ["hall3d"]
+    image: node:22-alpine
+    working_dir: /work
+    volumes:
+      - .:/work
+      - hall3d_node_modules:/work/node_modules
+    # esbuild 的 watch 用輪詢偵測檔案變更，Windows／macOS 掛載的資料夾也能用
+    command:
+      - sh
+      - -c
+      - >-
+        npm i --no-save --no-package-lock --no-audit --no-fund three@0.170.0 esbuild@0.24.0 &&
+        npx esbuild src/hall3d.src.js --bundle --minify --format=esm --target=es2020 --legal-comments=eof
+        --outfile=assets/hall3d.js --watch=forever
+
+volumes:
+  hall3d_node_modules:
