@@ -1325,7 +1325,7 @@ if (webglOK()) {   // 手機、平板、減少動態都用 3D；只有不支援 
   const go = () => { if (!disabled) check() }
   new MutationObserver(go).observe(document.getElementById('app') || document.body, { childList: true, subtree: true })
   const fontsReady = document.fonts && document.fonts.load
-    ? Promise.all([document.fonts.load(`700 100px ${SERIF}`, '蔡岳樺作品展森活營家英語檢定練習智慧排課與分班系統實績參與專案全紀錄'), document.fonts.load(`500 40px ${SANS}`, '把設計一路交付到點畫作進入這件作品三個案例'), document.fonts.load(`500 40px ${MONO}`, 'PORTFOLIO')]).catch(() => {})
+    ? Promise.all([document.fonts.load(`700 100px ${SERIF}`, '蔡岳樺作品展森活營家英語檢定練習平台智慧排課與分班系統實績參與專案全紀錄'), document.fonts.load(`500 40px ${SANS}`, '把設計一路交付到點畫作進入這件作品三個案例'), document.fonts.load(`500 40px ${MONO}`, 'PORTFOLIO')]).catch(() => {})
     : Promise.resolve()
   Promise.all([Promise.race([fontsReady, new Promise(r => setTimeout(r, 1500))]), cfgReady]).then(go)
 }
