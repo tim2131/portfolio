@@ -1054,16 +1054,31 @@ class Hall3D {
   swipeStep(dir) {
     clearTimeout(this.hintT); this.view.classList.remove('hint')
     const now = performance.now(), n = this.stationU.length
-    const from = this.navAt && now - this.navAt < 1100 ? this.navSt : this.nearestSt()
+    const from = this.navAt && now - this.navAt < 1900 ? this.navSt : this.nearestSt()
     if (dir > 0 && from >= n - 1) { this.skip(); return }          // 看完最後一件：往作品區
     if (dir < 0 && from <= 0) { scrollTo({ top: 0, behavior: 'smooth' }); return }
     const to = clamp(from + dir, 0, n - 1)
     this.navSt = to; this.navAt = now; this.goStation(to)
   }
   nearestSt() { let b = 0, d = 9; this.stationU.forEach((u, i) => { const dd = Math.abs(u - this.uT); if (dd < d) { d = dd; b = i } }); return b }
+  // 換作品：自己控制捲動的時間和緩動，像慢慢走到下一件作品前（瀏覽器內建的平滑捲動在手機上太快，一下就到）
   goStation(i) {
     const u = this.stationU[i]; const r = this.track.getBoundingClientRect(); const top = scrollY + r.top
-    scrollTo({ top: top + u * (r.height - innerHeight), behavior: 'smooth' })
+    const y0 = scrollY, y1 = Math.round(top + u * (r.height - innerHeight)), du = Math.abs(u - this.u)
+    if (this.glide) this.glide.stop()
+    if (Math.abs(y1 - y0) < 2) return
+    if (reduce) { jumpTo(y1); return }
+    const dur = clamp(1000 + du * 2600, 1000, 1900), t0 = performance.now()
+    const ease = k => k < .5 ? 4 * k * k * k : 1 - Math.pow(-2 * k + 2, 3) / 2   // 慢起、慢停
+    const g = { raf: 0 }
+    g.stop = () => { cancelAnimationFrame(g.raf); removeEventListener('wheel', g.stop); removeEventListener('touchstart', g.stop); if (this.glide === g) this.glide = null }
+    addEventListener('wheel', g.stop, { passive: true }); addEventListener('touchstart', g.stop, { passive: true })   // 使用者自己捲就交還控制
+    const step = now => {
+      const k = clamp((now - t0) / dur, 0, 1)
+      jumpTo(y0 + (y1 - y0) * ease(k))
+      if (k < 1 && this.alive && this.glide === g) g.raf = requestAnimationFrame(step); else g.stop()
+    }
+    this.glide = g; g.raf = requestAnimationFrame(step)
   }
   pick(e) {
     const r = this.view.getBoundingClientRect()
@@ -1257,6 +1272,7 @@ class Hall3D {
 
   destroy() {
     this.alive = false
+    if (this.glide) this.glide.stop()
     cancelAnimationFrame(this.raf)
     removeEventListener('resize', this.onResize)
     document.removeEventListener('keydown', this.onKey, true)
