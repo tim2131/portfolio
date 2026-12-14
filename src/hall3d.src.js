@@ -1151,7 +1151,7 @@ class Hall3D {
   swipeStep(dir) {
     clearTimeout(this.hintT); this.view.classList.remove('hint')
     const now = performance.now(), n = this.stationU.length
-    const from = this.navAt && now - this.navAt < 1900 ? this.navSt : this.nearestSt()
+    const from = this.navAt && now - this.navAt < (coarse ? 3000 : 1900) ? this.navSt : this.nearestSt()
     if (dir > 0 && from >= n - 1) { this.skip(); return }          // 看完最後一件：往作品區
     if (dir < 0 && from <= 0) { scrollTo({ top: 0, behavior: 'smooth' }); return }
     const to = clamp(from + dir, 0, n - 1)
@@ -1165,8 +1165,9 @@ class Hall3D {
     if (this.glide) this.glide.stop()
     if (Math.abs(y1 - y0) < 2) return
     if (reduce) { jumpTo(y1); return }
-    const dur = clamp(1000 + du * 2600, 1000, 1900), t0 = performance.now()
-    const ease = k => k < .5 ? 4 * k * k * k : 1 - Math.pow(-2 * k + 2, 3) / 2   // 慢起、慢停
+    // 手機、平板用手指滑：時間拉長、改用比較平緩的曲線（中段不會一下衝太快）；桌機維持原本的節奏
+    const dur = coarse ? clamp(1800 + du * 3200, 1800, 3000) : clamp(1000 + du * 2600, 1000, 1900), t0 = performance.now()
+    const ease = coarse ? k => -(Math.cos(Math.PI * k) - 1) / 2 : k => k < .5 ? 4 * k * k * k : 1 - Math.pow(-2 * k + 2, 3) / 2   // 慢起、慢停
     const g = { raf: 0 }
     g.stop = () => { cancelAnimationFrame(g.raf); removeEventListener('wheel', g.stop); removeEventListener('touchstart', g.stop); if (this.glide === g) this.glide = null }
     addEventListener('wheel', g.stop, { passive: true }); addEventListener('touchstart', g.stop, { passive: true })   // 使用者自己捲就交還控制
