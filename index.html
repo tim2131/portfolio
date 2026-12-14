@@ -21,7 +21,7 @@
 <meta property="og:image:height" content="630">
 <meta name="twitter:card" content="summary_large_image">
 <script>/* 先暖機三個作品的 API（Vercel 函式第一次呼叫約需 1 秒，點進作品時已經是熱的） */try{["https://camp5-remake.vercel.app","https://tim-english-workbook.vercel.app","https://tim2131-smart-scheduling.vercel.app"].forEach(function(u){fetch(u+"/api/health",{mode:"no-cors",cache:"no-store"}).catch(function(){})})}catch(e){}</script>
-<script>/* 能跑 3D：顯示載入畫面等 3D 接手；不能跑 3D 或 10 秒內沒接上：跳過展示廳 */(function(){var d=document.documentElement;try{var c=document.createElement("canvas");if(c.getContext("webgl2")||c.getContext("webgl")){d.classList.add("h3d-pending");setTimeout(function(){if(!document.querySelector("section.hall[data-h3d]")){d.classList.remove("h3d-pending");d.classList.add("h3d-none")}},10000)}else d.classList.add("h3d-none")}catch(e){d.classList.add("h3d-none")}})()</script>
+<script>/* 能跑 3D：顯示載入畫面等 3D 接手；不能跑 3D、或首頁展示廳在畫面上 10 秒內沒接上：先跳過展示廳（分頁在背景時不計時；先開案例頁不算失敗） */(function(){var d=document.documentElement;try{var c=document.createElement("canvas");if(c.getContext("webgl2")||c.getContext("webgl")){d.classList.add("h3d-pending");var left=1e4,t0=0,tm=0,done=0;function chk(){tm=0;done=1;var h=document.querySelector("section.hall");d.classList.remove("h3d-pending");if(h&&!h.hasAttribute("data-h3d"))d.classList.add("h3d-none")}function go(){if(tm||done||document.hidden)return;t0=Date.now();tm=setTimeout(chk,Math.max(0,left))}document.addEventListener("visibilitychange",function(){if(document.hidden){if(tm){clearTimeout(tm);tm=0;left-=Date.now()-t0}}else go()});go()}else d.classList.add("h3d-none")}catch(e){d.classList.add("h3d-none")}})()</script>
 <script>/* 舊網址相容：案例改名後，舊的連結自動轉到新的頁面 */if(location.hash.indexOf("ncku-scheduling")>=0)location.replace(location.href.replace("ncku-scheduling","smart-scheduling"))</script>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -34,6 +34,6 @@
 <body>
 <div id="app"></div>
 <script type="module" src="assets/index-camp5a.js?v=12141800"></script>
-<script type="module" src="assets/hall3d.js?v=12091930"></script>
+<script type="module" src="assets/hall3d.js?v=12141900"></script>
 </body>
 </html>

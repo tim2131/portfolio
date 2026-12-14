@@ -1401,6 +1401,9 @@ function check() {
   if (cur && (!sec || cur.section !== sec || !document.body.contains(cur.section))) { cur.destroy(); cur = null }
   if (sec && !cur && !sec.hasAttribute('data-h3d') && cfgDone) {
     if (!document.querySelector('#work .cases a.card.live')) return   // 等作品卡片渲染出來
+    // 等太久被判定成平面版（例如先開案例頁、或背景分頁載入）：回到首頁且在頁面頂端時重新啟用 3D
+    const H = document.documentElement
+    if (H.classList.contains('h3d-none')) { if (scrollY > 100) return; H.classList.remove('h3d-none') }
     try { cur = new Hall3D(sec, CFG) } catch (e) { console.warn('3D 展示廳啟用失敗，改用平面版', e); document.documentElement.classList.remove('h3d-pending'); document.documentElement.classList.add('h3d-none'); sec.removeAttribute('data-h3d'); sec.querySelector('.h3d-track')?.remove(); cur = null; disabled = true }
   }
 }
