@@ -9,7 +9,8 @@
       "items": [
         "camp5-remake",
         "smart-scheduling",
-        "cyber-academy"
+        "cyber-academy",
+        "zhuzhan-cms"
       ]
     },
     {
@@ -61,6 +62,14 @@
       "screens/cyber-04.jpg",
       "screens/cyber-05.jpg",
       "screens/cyber-06.jpg"
+    ],
+    "zhuzhan-cms": [
+      "screens/zhuzhan-01.jpg",
+      "screens/zhuzhan-02.jpg",
+      "screens/zhuzhan-03.jpg",
+      "screens/zhuzhan-04.jpg",
+      "screens/zhuzhan-05.jpg",
+      "screens/zhuzhan-06.jpg"
     ]
   },
   "_海報範例": {
@@ -78,6 +87,7 @@
     "camp5-remake": "art/camp5.jpg",
     "smart-scheduling": "art/sched.jpg",
     "english-test-app": "art/english.jpg",
-    "cyber-academy": "art/cyber.jpg"
+    "cyber-academy": "art/cyber.jpg",
+    "zhuzhan-cms": "art/zhuzhan.jpg"
   }
 }

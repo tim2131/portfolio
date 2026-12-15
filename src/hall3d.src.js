@@ -356,7 +356,7 @@ class Hall3D {
       c.shadowBlur = 0; c.fillRect(w / 2 - 90, 1370, 180, 5); c.shadowBlur = 6
       c.fillStyle = '#E6DCC8'; c.font = `500 66px ${SANS}`; c.fillText('把設計一路交付到 production', w / 2, 1530)
       c.fillStyle = '#B9AE9C'; c.font = `500 46px ${MONO}`; c.fillText('TIM TSAI — PRODUCT DESIGNER', w / 2, 1640)
-      c.font = `500 50px ${SANS}`; c.fillText('三個案例　·　參與專案全紀錄', w / 2, 1740)
+      c.font = `500 50px ${SANS}`; c.fillText('五個案例　·　參與專案全紀錄', w / 2, 1740)
       c.fillStyle = C.accentDark; c.font = `700 54px ${SANS}`; c.fillText(coarse ? '往上滑，推開大門 ↑' : '往下捲動，推開大門 ↓', w / 2, 1930)
     })
     const wood = new THREE.MeshStandardMaterial({ color: '#211A14', roughness: 0.55, metalness: 0.05 })
@@ -1427,7 +1427,7 @@ if (webglOK()) {   // 手機、平板、減少動態都用 3D；只有不支援 
   const go = () => { if (!disabled) check() }
   new MutationObserver(go).observe(document.getElementById('app') || document.body, { childList: true, subtree: true })
   const fontsReady = document.fonts && document.fonts.load
-    ? Promise.all([document.fonts.load(`700 100px ${SERIF}`, '蔡岳樺作品展森活營家英語檢定練習平台智慧排課與分班系統實績參與專案全紀錄覽介紹區導'), document.fonts.load(`500 40px ${SANS}`, '把設計一路交付到點畫作進入這件作品三個案例委託改版與重製從問題研究設計上線每一件都能實際操作再加三年過的全紀錄年開放免費參觀・'), document.fonts.load(`500 40px ${MONO}`, 'PORTFOLIO')]).catch(() => {})
+    ? Promise.all([document.fonts.load(`700 100px ${SERIF}`, '蔡岳樺作品展森活營家英語檢定練習平台智慧排課與分班系統實績參與專案全紀錄覽介紹區導'), document.fonts.load(`500 40px ${SANS}`, '把設計一路交付到點畫作進入這件作品五個案例委託改版與重製從問題研究設計上線每一件都能實際操作再加三年過的全紀錄年開放免費參觀・'), document.fonts.load(`500 40px ${MONO}`, 'PORTFOLIO')]).catch(() => {})
     : Promise.resolve()
   Promise.all([Promise.race([fontsReady, new Promise(r => setTimeout(r, 1500))]), cfgReady]).then(go)
 }
