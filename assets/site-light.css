@@ -107,3 +107,23 @@ article[data-v-065f5db9]{overflow-x:clip}
 .hd .brand::before{cursor:pointer}
 @media (max-width:760px){.hd .brand{min-height:48px;margin:-4px auto -4px -8px;padding:4px 10px 4px 8px}}
 @media (hover:none){.hd .brand:hover{background:none}}
+/* ===== 設計檢查修正（2026-12-21） ===== */
+/* 1. 對比：11～14px 的標籤、說明與金色文字，在米色底都至少 4.5:1（原本 3.7～4.3）；金色按鈕上的白字 5.7:1 */
+:root{--ink-3:#6B6257;--accent:#82612B;--accent-dark:#6A4F22;--amber:#82612B}
+.hd .brand:focus-visible{outline-color:#82612B}
+.hd .brand:hover .zh,.hd .brand:hover .en{color:#6A4F22!important}
+/* 2. 案例頁只有一條中軸：文字一律在 732px 的閱讀欄內置中，架構圖與畫面截圖可以比文字寬（1072px）。
+      原本「架構」「畫面」兩段的文字貼著較寬的左邊線，跟上下其他段落差了 170px */
+article .wrap>:is(.eyebrow,h2,p,.arch-intro),
+article .arch-fig figcaption,
+article .arch-roles>.arch-tabs,
+article .arch-who,
+article .screens:not(.phone) figcaption{width:100%;max-width:732px;margin-left:auto;margin-right:auto}
+article .arch-who{display:block}
+/* 首頁「關於」也對齊其他段落的左邊線（原本置中、比其他段落往右縮 170px） */
+#about .narrow{max-width:1120px}
+#about .narrow>*{max-width:732px}
+/* 3. 引言：原本一行只有 13 個字，「資／訊」「位／置」被拆開；放寬到約 20 字並平均分行 */
+.pull{max-width:20em;text-wrap:balance}
+/* 4. 小標（IA／FLOW／ROLES）拿掉外框：同一個畫面已經有段落編號和金線，不再多一種框 */
+.arch-k{border:0;padding:0;font-weight:500;letter-spacing:.2em;color:var(--accent)}
