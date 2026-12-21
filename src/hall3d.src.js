@@ -747,6 +747,43 @@ class Hall3D {
     const panel = new THREE.Mesh(new THREE.BoxGeometry(3.2, 0.76, 0.05), [0, 0, 0, 0, 0, 0].map((_, k) => k === 4 ? new THREE.MeshStandardMaterial({ map: this.signTex(zone), roughness: 0.6, metalness: 0.1 }) : new THREE.MeshStandardMaterial({ color: '#15120F', roughness: 0.6 })))
     panel.position.set(0, OHG + (H - OHG) / 2 + 0.02, GZ + T / 2 + 0.03); s.add(panel)
     this.spot([0, H - 0.05, GZ + 2.4], [0, OHG + 0.65, GZ], 12, 0.4, false, false)
+    this.gateDoors(zone, GZ, OPEN, OHG, gold)
+  }
+
+  // 展廳門：跟大門同款的兩扇木門，門上寫這個展廳的名稱與展品；走近時往展廳裡打開
+  gateDoors(zone, GZ, OPEN, OHG, gold) {
+    const s = this.scene
+    const names = zone.items.map(it => (it.title || '').replace(/\s*[（(].*$/, '').replace(/\s+[A-Z0-9][A-Z0-9 .\-]*$/, '')).filter(Boolean)
+    const tex = canvasTex(2400, Math.round(2400 * OHG / OPEN), (c, w, h) => {
+      const gr = c.createLinearGradient(0, 0, 0, h); gr.addColorStop(0, '#2A211A'); gr.addColorStop(0.5, '#231C16'); gr.addColorStop(1, '#1A1511')
+      c.fillStyle = gr; c.fillRect(0, 0, w, h)
+      for (let k = 0; k < 140; k++) { c.strokeStyle = `rgba(${Math.random() < 0.5 ? '58,44,31' : '16,12,9'},${0.03 + Math.random() * 0.05})`; c.lineWidth = 5 + Math.random() * 9; const x = Math.random() * w; c.beginPath(); c.moveTo(x, 0); c.bezierCurveTo(x + (Math.random() - 0.5) * 24, h * 0.33, x + (Math.random() - 0.5) * 24, h * 0.66, x + (Math.random() - 0.5) * 16, h); c.stroke() }
+      c.strokeStyle = 'rgba(201,168,106,.6)'; c.lineWidth = 4
+      for (const ox of [0, w / 2]) { c.strokeRect(ox + 60, 60, w / 2 - 120, h - 120); c.strokeRect(ox + 80, 80, w / 2 - 160, h - 160) }
+      c.textAlign = 'center'; c.shadowColor = 'rgba(0,0,0,.55)'; c.shadowBlur = 6; c.shadowOffsetY = 3
+      c.fillStyle = C.accentDark; c.font = `500 46px ${MONO}`; c.fillText(`HALL ${zone.letter}　·　${zone.en || ''}`, w / 2, 330)
+      c.fillStyle = '#F1E7D0'; c.font = `700 200px ${SERIF}`; c.fillText(zone.label, w / 2, 590)
+      c.shadowBlur = 0; c.fillStyle = C.accentDark; c.fillRect(w / 2 - 80, 670, 160, 5); c.shadowBlur = 6
+      c.fillStyle = '#D9CDB6'; c.font = `500 72px ${SANS}`; c.fillText(names.join('　·　'), w / 2, 820)
+      c.fillStyle = C.accentDark; c.font = `700 70px ${SANS}`; c.fillText(coarse ? '繼續往上滑，推開展廳 ↑' : '繼續往下捲動，推開展廳 ↓', w / 2, 1010)
+    })
+    const wood = new THREE.MeshStandardMaterial({ color: '#211A14', roughness: 0.55, metalness: 0.05 })
+    const LW = OPEN / 2 - 0.012, LH = OHG - 0.024
+    for (const sd of [-1, 1]) {
+      const t = tex.clone(); t.needsUpdate = true; t.repeat.set(0.5, 1); t.offset.set(sd < 0 ? 0 : 0.5, 0)
+      const face = new THREE.MeshStandardMaterial({ map: t, roughness: 0.5, metalness: 0.08 })
+      const leaf = new THREE.Mesh(new THREE.BoxGeometry(LW, LH, 0.08), [wood, wood, wood, wood, face, wood])
+      leaf.castShadow = leaf.receiveShadow = true
+      const pivot = new THREE.Group(); pivot.position.set(sd * OPEN / 2, 0, GZ)
+      leaf.position.set(-sd * (0.012 + LW / 2), LH / 2 + 0.006, 0)
+      pivot.add(leaf)
+      const bar = new THREE.Mesh(new THREE.CylinderGeometry(0.018, 0.018, 0.62, 16), gold)
+      bar.position.set(-sd * (OPEN / 2 - 0.2), 1.0, 0.09); pivot.add(bar)
+      for (const y of [0.73, 1.27]) { const st = new THREE.Mesh(new THREE.CylinderGeometry(0.012, 0.012, 0.06, 10), gold); st.rotation.x = Math.PI / 2; st.position.set(-sd * (OPEN / 2 - 0.2), y, 0.06); pivot.add(st) }
+      s.add(pivot); this.doors.push({ pivot, sd, gz: GZ })
+      // 自由走動時門開著靠在兩側：門板位置當作障礙
+      for (let dz = 0.35; dz < LW; dz += 0.45) (this.colliders || (this.colliders = [])).push({ x: sd * (OPEN / 2 + 0.05), z: GZ - dz, r: 0.22 })
+    }
   }
 
   // 展區吊牌：從天花板垂下，寫著展區代號、名稱與件數
@@ -1366,8 +1403,13 @@ class Hall3D {
     this.cam.position.copy(pos); this.lookNow = look; this.cam.lookAt(look)
     this.moving = (this.free ? this.walking : Math.abs(this.uT - this.u) > 0.0004) || !!this.blend || !!this.flying || this.lightsOn < 1 || this.$veil && !this.$veil.classList.contains('off') || (now - (this.tl0 || this.t0 || 0)) < 1500
     // 開門：越靠近門開得越大（往回捲會關上）
-    const open = smoother(clamp((8.0 - pos.z) / 2.4, 0, 1))
-    if (open !== this.openPrev) { this.doors.forEach(d => d.pivot.rotation.y = -d.sd * open * 1.72); this.openPrev = open; if (this.shadowDone) this.renderer.shadowMap.needsUpdate = true }
+    // 展廳門：站在門楣名牌前（門前 2.8 公尺）時關著，再往前走 1.8 公尺就全開
+    let doorsMoved = false
+    for (const d of this.doors) {
+      const o = d.gz === undefined ? smoother(clamp((8.0 - pos.z) / 2.4, 0, 1)) : smoother(clamp((d.gz + 2.6 - pos.z) / 1.8, 0, 1))
+      if (o !== d.open) { d.pivot.rotation.y = -d.sd * o * (d.gz === undefined ? 1.72 : 1.62); d.open = o; doorsMoved = true }
+    }
+    if (doorsMoved && this.shadowDone) this.renderer.shadowMap.needsUpdate = true
 
     // 微塵
     if (false) { const pa = null
