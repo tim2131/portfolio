@@ -356,7 +356,7 @@ class Hall3D {
       c.shadowBlur = 0; c.fillRect(w / 2 - 90, 1370, 180, 5); c.shadowBlur = 6
       c.fillStyle = '#E6DCC8'; c.font = `500 66px ${SANS}`; c.fillText('把設計一路交付到 production', w / 2, 1530)
       c.fillStyle = '#B9AE9C'; c.font = `500 46px ${MONO}`; c.fillText('TIM TSAI — PRODUCT DESIGNER', w / 2, 1640)
-      c.font = `500 50px ${SANS}`; c.fillText('五個案例　·　參與專案全紀錄', w / 2, 1740)
+      c.font = `500 50px ${SANS}`; c.fillText('六個案例　·　參與專案全紀錄', w / 2, 1740)
       c.fillStyle = C.accentDark; c.font = `700 54px ${SANS}`; c.fillText(coarse ? '往上滑，推開大門 ↑' : '往下捲動，推開大門 ↓', w / 2, 1930)
     })
     const wood = new THREE.MeshStandardMaterial({ color: '#211A14', roughness: 0.55, metalness: 0.05 })
@@ -423,7 +423,7 @@ class Hall3D {
       head(c, w, 'FLOOR GUIDE', '展區導覽', 180)
       // 展區清單在標題與頁尾之間垂直置中
       const zs = this.plan.slice(0, 3), ZH = 116, IH = 64, GAP = 74
-      const blockH = zs.reduce((a, zn) => a + ZH + Math.min(4, zn.items.length) * IH, 0) + GAP * (zs.length - 1)
+      const blockH = zs.reduce((a, zn) => a + ZH + Math.min(5, zn.items.length) * IH, 0) + GAP * (zs.length - 1)
       let y = 400 + Math.max(0, (1110 - 400 - blockH) / 2) + 66
       for (const zn of zs) {
         c.fillStyle = C.accent; c.fillRect(126, y - 66, 84, 84)
@@ -432,7 +432,7 @@ class Hall3D {
         c.fillStyle = '#B9AE9C'; c.font = `500 30px ${MONO}`; c.fillText(`${zn.en || ''} · ${zn.items.length}`, 240, y + 38)
         y += ZH
         c.fillStyle = '#E6DCC8'; c.font = `500 42px ${SANS}`
-        for (const it of zn.items.slice(0, 4)) { const t = String(it.title || '').replace(/\s+/g, ' '); c.fillText('・' + (t.length > 14 ? t.slice(0, 14) + '…' : t), 226, y); y += IH }
+        for (const it of zn.items.slice(0, 5)) { const t = String(it.title || '').replace(/\s+/g, ' '); c.fillText('・' + (t.length > 14 ? t.slice(0, 14) + '…' : t), 226, y); y += IH }
         y += GAP
       }
       c.textAlign = 'center'
@@ -1427,7 +1427,7 @@ if (webglOK()) {   // 手機、平板、減少動態都用 3D；只有不支援 
   const go = () => { if (!disabled) check() }
   new MutationObserver(go).observe(document.getElementById('app') || document.body, { childList: true, subtree: true })
   const fontsReady = document.fonts && document.fonts.load
-    ? Promise.all([document.fonts.load(`700 100px ${SERIF}`, '蔡岳樺作品展森活營家英語檢定練習平台智慧排課與分班系統實績參與專案全紀錄覽介紹區導'), document.fonts.load(`500 40px ${SANS}`, '把設計一路交付到點畫作進入這件作品五個案例委託改版與重製從問題研究設計上線每一件都能實際操作再加三年過的全紀錄年開放免費參觀・'), document.fonts.load(`500 40px ${MONO}`, 'PORTFOLIO')]).catch(() => {})
+    ? Promise.all([document.fonts.load(`700 100px ${SERIF}`, '蔡岳樺作品展森活營家英語檢定練習平台智慧排課與分班系統實績參與專案全紀錄覽介紹區導資安技能學院築站玩具'), document.fonts.load(`500 40px ${SANS}`, '把設計一路交付到點畫作進入這件作品五六個案例委託改版與重製從問題研究設計上線每一件都能實際操作再加三年過的全紀錄年開放免費參觀・'), document.fonts.load(`500 40px ${MONO}`, 'PORTFOLIO')]).catch(() => {})
     : Promise.resolve()
   Promise.all([Promise.race([fontsReady, new Promise(r => setTimeout(r, 1500))]), cfgReady]).then(go)
 }
