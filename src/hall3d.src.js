@@ -28,6 +28,13 @@ const SERIF = '"Noto Serif TC","Noto Serif CJK TC",Georgia,serif'
 const SANS = '"Noto Sans TC","Noto Sans CJK TC","PingFang TC",sans-serif'
 const MONO = '"JetBrains Mono",ui-monospace,Menlo,monospace'
 
+// 展區名牌的牌面：霧面、微微自發光，燈打在上面不會反光把字洗白
+const signFace = map => new THREE.MeshLambertMaterial({ map, emissive: '#FFFFFF', emissiveMap: map, emissiveIntensity: 0.3 })
+// 兩扇門中間的門縫：深色細線加兩側微亮的倒角（畫在文字底下，不影響閱讀）
+const doorSeam = (c, w, h) => {
+  c.save(); c.fillStyle = 'rgba(0,0,0,.85)'; c.fillRect(w / 2 - 4, 0, 8, h)
+  c.fillStyle = 'rgba(214,190,150,.20)'; c.fillRect(w / 2 - 9, 0, 4, h); c.fillRect(w / 2 + 5, 0, 4, h); c.restore()
+}
 const W = 8, H = 4.3, Z0 = 9          // 展廳寬、高、入口
 let Z1 = -26                          // 底牆（依展品數量自動延伸）
 const EYE = 1.62
@@ -362,7 +369,9 @@ class Hall3D {
       c.fillStyle = gr; c.fillRect(0, 0, w, h)
       for (let k = 0; k < 160; k++) { c.strokeStyle = `rgba(${Math.random() < 0.5 ? '58,44,31' : '16,12,9'},${0.03 + Math.random() * 0.05})`; c.lineWidth = 6 + Math.random() * 10; const x = Math.random() * w; c.beginPath(); c.moveTo(x, 0); c.bezierCurveTo(x + (Math.random() - 0.5) * 24, h * 0.33, x + (Math.random() - 0.5) * 24, h * 0.66, x + (Math.random() - 0.5) * 16, h); c.stroke() }
       c.strokeStyle = 'rgba(201,168,106,.6)'; c.lineWidth = 4
-      for (const ox of [0, w / 2]) { c.strokeRect(ox + 84, 84, w / 2 - 168, h - 168); c.strokeRect(ox + 108, 108, w / 2 - 216, h - 216) }
+      // 兩扇門合起來是一個完整的框：中間不畫直線，金線才不會從文字中間穿過去
+      for (const k of [84, 108]) c.strokeRect(k, k, w - k * 2, h - k * 2)
+      doorSeam(c, w, h)
       c.textAlign = 'center'
       // 字放在門縫兩側都看得清楚的大小；淡淡的陰影讓字從木紋上浮出來
       c.shadowColor = 'rgba(0,0,0,.55)'; c.shadowBlur = 6; c.shadowOffsetY = 3
@@ -375,7 +384,7 @@ class Hall3D {
       c.fillStyle = '#C9BCA6'; c.font = `500 62px ${MONO}`; c.fillText('TIM TSAI — PRODUCT DESIGNER', w / 2, 1712)
       const nCase = this.plan.reduce((a, zn) => a + zn.items.length, 0)
       c.fillStyle = '#D9CDB6'; c.font = `500 74px ${SANS}`; c.fillText(`${'零一二三四五六七八九十'[nCase] || nCase}個案例　·　參與專案全紀錄`, w / 2, 1840)
-      c.fillStyle = C.accentDark; c.font = `700 80px ${SANS}`; c.fillText(coarse ? '往上滑，推開大門 ↑' : '往下捲動，推開大門 ↓', w / 2, 2060)
+      c.fillStyle = C.accentDark; c.font = `700 80px ${SANS}`; c.fillText(coarse ? '往上滑，推開大門 ↑' : '往下捲動，推開大門 ↓', w / 2, 2030)
     })
     const wood = new THREE.MeshStandardMaterial({ color: '#211A14', roughness: 0.55, metalness: 0.05 })
     this.doors = []
@@ -389,8 +398,8 @@ class Hall3D {
       pivot.add(leaf)
       // 把手：直立的金屬握把
       const bar = new THREE.Mesh(new THREE.CylinderGeometry(0.018, 0.018, 0.62, 16), gold)
-      bar.position.set(-sd * (OW / 2 - 0.16), 0.72, 0.09); pivot.add(bar)
-      for (const y of [0.45, 0.99]) { const st = new THREE.Mesh(new THREE.CylinderGeometry(0.012, 0.012, 0.06, 10), gold); st.rotation.x = Math.PI / 2; st.position.set(-sd * (OW / 2 - 0.16), y, 0.06); pivot.add(st) }
+      bar.position.set(-sd * (OW / 2 - 0.16), 0.66, 0.09); pivot.add(bar)
+      for (const y of [0.39, 0.93]) { const st = new THREE.Mesh(new THREE.CylinderGeometry(0.012, 0.012, 0.06, 10), gold); st.rotation.x = Math.PI / 2; st.position.set(-sd * (OW / 2 - 0.16), y, 0.06); pivot.add(st) }
       s.add(pivot); this.doors.push({ pivot, sd })
     }
     // 門外的燈：照在門上
@@ -447,9 +456,13 @@ class Hall3D {
       base(c, w, h)
       head(c, w, 'FLOOR GUIDE', '展區導覽', 170)
       // 展區清單在標題下方垂直置中（拿掉原本頁尾那兩行小字，讓清單的字可以放大）
-      const zs = this.plan.filter(zn => zn.items.length).slice(0, 3), ZH = 150, IH = 88, GAP = 84   // 行距拉開，字不擠
-      const blockH = zs.reduce((a, zn) => a + ZH + Math.min(5, zn.items.length) * IH, 0) + GAP * (zs.length - 1)
-      let y = 390 + Math.max(0, (1340 - 390 - blockH) / 2) + 70
+      const zs = this.plan.filter(zn => zn.items.length).slice(0, 3)
+      let ZH = 150, IH = 88, GAP = 84   // 行距拉開，字不擠
+      // 第一行到最後一行的高度；作品變多時等比縮小行距，最後一行一定離下緣的金框有距離
+      const span = () => zs.reduce((a, zn) => a + ZH + Math.min(5, zn.items.length) * IH, 0) + GAP * (zs.length - 1) - IH
+      const TOP = 468, BOTTOM = 1304, k = Math.min(1, (BOTTOM - TOP) / span())
+      ZH *= k; IH *= k; GAP *= k
+      let y = TOP + Math.max(0, (BOTTOM - TOP - span()) / 2)
       for (const zn of zs) {
         c.fillStyle = C.accent; c.fillRect(110, y - 72, 92, 92)
         c.fillStyle = '#1C1814'; c.font = `700 68px ${SERIF}`; c.textAlign = 'center'; c.fillText(zn.letter, 156, y - 2)
@@ -745,7 +758,7 @@ class Hall3D {
     const IN = 0.006
     for (const [w, h, x, y] of [[OPEN + 0.2 - 2 * IN, 0.1, 0, OHG + 0.05 - IN], [0.1, OHG - IN, -OPEN / 2 - 0.05 + IN, (OHG - IN) / 2], [0.1, OHG - IN, OPEN / 2 + 0.05 - IN, (OHG - IN) / 2]]) { const b = new THREE.Mesh(new THREE.BoxGeometry(w, h, T + 0.05), gold); b.position.set(x, y, GZ); s.add(b) }
     // 門楣上的展廳名牌（朝向走過來的觀眾）
-    const panel = new THREE.Mesh(new THREE.BoxGeometry(3.2, 0.76, 0.05), [0, 0, 0, 0, 0, 0].map((_, k) => k === 4 ? new THREE.MeshStandardMaterial({ map: this.signTex(zone), roughness: 0.6, metalness: 0.1 }) : new THREE.MeshStandardMaterial({ color: '#15120F', roughness: 0.6 })))
+    const panel = new THREE.Mesh(new THREE.BoxGeometry(3.2, 0.76, 0.05), [0, 0, 0, 0, 0, 0].map((_, k) => k === 4 ? signFace(this.signTex(zone)) : new THREE.MeshStandardMaterial({ color: '#15120F', roughness: 0.6 })))
     panel.position.set(0, OHG + (H - OHG) / 2 + 0.02, GZ + T / 2 + 0.03); s.add(panel)
     this.spot([0, H - 0.05, GZ + 2.4], [0, OHG + 0.65, GZ], 12, 0.4, false, false)
     this.gateDoors(zone, GZ, OPEN, OHG, gold)
@@ -760,27 +773,28 @@ class Hall3D {
       c.fillStyle = gr; c.fillRect(0, 0, w, h)
       for (let k = 0; k < 140; k++) { c.strokeStyle = `rgba(${Math.random() < 0.5 ? '58,44,31' : '16,12,9'},${0.03 + Math.random() * 0.05})`; c.lineWidth = 5 + Math.random() * 9; const x = Math.random() * w; c.beginPath(); c.moveTo(x, 0); c.bezierCurveTo(x + (Math.random() - 0.5) * 24, h * 0.33, x + (Math.random() - 0.5) * 24, h * 0.66, x + (Math.random() - 0.5) * 16, h); c.stroke() }
       c.strokeStyle = 'rgba(201,168,106,.6)'; c.lineWidth = 4
-      for (const ox of [0, w / 2]) { c.strokeRect(ox + 60, 60, w / 2 - 120, h - 120); c.strokeRect(ox + 80, 80, w / 2 - 160, h - 160) }
+      for (const k of [60, 80]) c.strokeRect(k, k, w - k * 2, h - k * 2)   // 跟大門一樣：兩扇門合成一個框
+      doorSeam(c, w, h)
       c.textAlign = 'center'; c.shadowColor = 'rgba(0,0,0,.55)'; c.shadowBlur = 6; c.shadowOffsetY = 3
-      c.fillStyle = C.accentDark; c.font = `500 46px ${MONO}`; c.fillText(`HALL ${zone.letter}　·　${zone.en || ''}`, w / 2, 300)
-      c.fillStyle = '#F1E7D0'; c.font = `700 200px ${SERIF}`; c.fillText(zone.label, w / 2, 550)
-      c.shadowBlur = 0; c.fillStyle = C.accentDark; c.fillRect(w / 2 - 80, 628, 160, 5); c.shadowBlur = 6
+      c.fillStyle = C.accentDark; c.font = `500 46px ${MONO}`; c.fillText(`HALL ${zone.letter}　·　${zone.en || ''}`, w / 2, 270)
+      c.fillStyle = '#F1E7D0'; c.font = `700 200px ${SERIF}`; c.fillText(zone.label, w / 2, 516)
+      c.shadowBlur = 0; c.fillStyle = C.accentDark; c.fillRect(w / 2 - 80, 590, 160, 5); c.shadowBlur = 6
       c.fillStyle = '#D9CDB6'
       {
         // 走到門前時鏡頭只看得到門板中間約六成：超過就拆兩行（四件作品以上）
         const maxW = w * 0.56, line = names.join('　·　')
         let fs = 72; c.font = `500 ${fs}px ${SANS}`
         while (fs > 56 && c.measureText(line).width > maxW) { fs -= 2; c.font = `500 ${fs}px ${SANS}` }
-        if (c.measureText(line).width <= maxW) c.fillText(line, w / 2, 760)
+        if (c.measureText(line).width <= maxW) c.fillText(line, w / 2, 716)
         else {
           fs = 64; c.font = `500 ${fs}px ${SANS}`
           // 兩行寬度最接近的拆法
           let best = 1, bw = Infinity
           for (let k = 1; k < names.length; k++) { const m = Math.max(c.measureText(names.slice(0, k).join('　·　')).width, c.measureText(names.slice(k).join('　·　')).width); if (m < bw) { bw = m; best = k } }
-          c.fillText(names.slice(0, best).join('　·　'), w / 2, 730); c.fillText(names.slice(best).join('　·　'), w / 2, 812)
+          c.fillText(names.slice(0, best).join('　·　'), w / 2, 690); c.fillText(names.slice(best).join('　·　'), w / 2, 772)
         }
       }
-      c.fillStyle = C.accentDark; c.font = `700 70px ${SANS}`; c.fillText(coarse ? '繼續往上滑，推開展廳 ↑' : '繼續往下捲動，推開展廳 ↓', w / 2, 960)
+      c.fillStyle = C.accentDark; c.font = `700 70px ${SANS}`; c.fillText(coarse ? '繼續往上滑，推開展廳 ↑' : '繼續往下捲動，推開展廳 ↓', w / 2, 896)
     })
     const wood = new THREE.MeshStandardMaterial({ color: '#211A14', roughness: 0.55, metalness: 0.05 })
     const LW = OPEN / 2 - 0.012, LH = OHG - 0.024
@@ -793,8 +807,8 @@ class Hall3D {
       leaf.position.set(-sd * (0.012 + LW / 2), LH / 2 + 0.006, 0)
       pivot.add(leaf)
       const bar = new THREE.Mesh(new THREE.CylinderGeometry(0.018, 0.018, 0.62, 16), gold)
-      bar.position.set(-sd * (OPEN / 2 - 0.2), 1.0, 0.09); pivot.add(bar)
-      for (const y of [0.73, 1.27]) { const st = new THREE.Mesh(new THREE.CylinderGeometry(0.012, 0.012, 0.06, 10), gold); st.rotation.x = Math.PI / 2; st.position.set(-sd * (OPEN / 2 - 0.2), y, 0.06); pivot.add(st) }
+      bar.position.set(-sd * (OPEN / 2 - 0.2), 0.76, 0.09); pivot.add(bar)
+      for (const y of [0.49, 1.03]) { const st = new THREE.Mesh(new THREE.CylinderGeometry(0.012, 0.012, 0.06, 10), gold); st.rotation.x = Math.PI / 2; st.position.set(-sd * (OPEN / 2 - 0.2), y, 0.06); pivot.add(st) }
       s.add(pivot); this.doors.push({ pivot, sd, gz: GZ })
       // 自由走動時門開著靠在兩側：門板位置當作障礙
       for (let dz = 0.35; dz < LW; dz += 0.45) (this.colliders || (this.colliders = [])).push({ x: sd * (OPEN / 2 + 0.05), z: GZ - dz, r: 0.22 })
@@ -807,17 +821,24 @@ class Hall3D {
       const gr = c.createLinearGradient(0, 0, w, 0); gr.addColorStop(0, '#1E1A16'); gr.addColorStop(1, '#2A241E')
       c.fillStyle = gr; c.fillRect(0, 0, w, h)
       c.strokeStyle = 'rgba(201,168,106,.55)'; c.lineWidth = 4; c.strokeRect(18, 18, w - 36, h - 36)
-      c.fillStyle = C.accentDark; c.font = `700 190px ${SERIF}`; c.textBaseline = 'middle'; c.fillText(zone.letter, 80, h / 2 + 8)
-      c.fillStyle = 'rgba(201,168,106,.5)'; c.fillRect(250, 80, 3, h - 160)
-      c.fillStyle = '#F1E7D0'; c.font = `700 104px ${SERIF}`; c.fillText(zone.label, 300, h / 2 - 36)
-      c.fillStyle = '#B9AE9C'; c.font = `500 44px ${MONO}`; c.fillText(`${zone.en || ''}　·　${zone.items.length} 件`, 304, h / 2 + 74)
+      // 代號、直線、名稱當成一組，整組置中（原本靠左，右半邊會空一大塊）
+      const F1 = `700 196px ${SERIF}`, F2 = `700 116px ${SERIF}`, F3 = `500 50px ${MONO}`, sub = `${zone.en || ''} · ${zone.items.length} 件`
+      c.textBaseline = 'middle'
+      c.font = F1; const w1 = c.measureText(zone.letter).width
+      c.font = F2; const w2 = c.measureText(zone.label).width
+      c.font = F3; const w3 = c.measureText(sub).width
+      const x0 = Math.max(70, (w - (w1 + 128 + Math.max(w2, w3))) / 2)
+      c.fillStyle = C.accentDark; c.font = F1; c.fillText(zone.letter, x0, h / 2 + 8)
+      c.fillStyle = 'rgba(201,168,106,.5)'; c.fillRect(x0 + w1 + 62, 80, 3, h - 160)
+      c.fillStyle = '#F1E7D0'; c.font = F2; c.fillText(zone.label, x0 + w1 + 124, h / 2 - 40)
+      c.fillStyle = '#CFC3AD'; c.font = F3; c.fillText(sub, x0 + w1 + 128, h / 2 + 78)
     })
   }
   zoneSign(zone) {
     const tex = this.signTex(zone)
     const sy = 3.32, WL = H - (sy + 0.38)
     const g = new THREE.Group(); g.position.set(0, sy, zone.signZ)
-    const panel = new THREE.Mesh(new THREE.BoxGeometry(3.2, 0.76, 0.05), [0, 0, 0, 0, 0, 0].map((_, k) => k === 4 ? new THREE.MeshStandardMaterial({ map: tex, roughness: 0.6, metalness: 0.1 }) : new THREE.MeshStandardMaterial({ color: '#15120F', roughness: 0.6 })))
+    const panel = new THREE.Mesh(new THREE.BoxGeometry(3.2, 0.76, 0.05), [0, 0, 0, 0, 0, 0].map((_, k) => k === 4 ? signFace(tex) : new THREE.MeshStandardMaterial({ color: '#15120F', roughness: 0.6 })))
     g.add(panel)
     const wireM = new THREE.MeshBasicMaterial({ color: '#2A2520' })
     for (const x of [-1.4, 1.4]) { const wr = new THREE.Mesh(new THREE.CylinderGeometry(0.004, 0.004, WL, 6), wireM); wr.position.set(x, 0.38 + WL / 2, 0); g.add(wr) }
@@ -931,7 +952,13 @@ class Hall3D {
     let prev = null
     for (const zone of this.plan) {
       // 走到區牌前抬頭看一眼，再轉向第一件作品
-      K.push({ p: V(0.1, EYE, zone.signZ + 3.4), l: V(0, 2.75, zone.signZ) })
+      if (zone === this.plan[0]) K.push({ p: V(0.1, EYE, zone.signZ + 3.4), l: V(0, 2.75, zone.signZ) })
+      else {
+        // 展廳門前停一下：鏡頭退到整扇門（門楣名牌到門上最後一行字）都看得到的距離，先讀完再往前走、門才開
+        const g = this.gateView(zone, asp)
+        K.push({ p: g.p, l: g.l, gate: zone })
+        K.push({ p: V(0, EYE, zone.signZ + 0.6 + 1.5), l: V(0, 1.75, zone.signZ - 3) })     // 走進門洞，視線放平
+      }
       zone.items.forEach((it, k) => {
         const c = st.find(x => x.kind === 'case' && x.n === it.n)
         if (k > 0) K.push({ p: V(0, EYE, (prev.art.z + c.art.z) / 2), l: V(c.side * 1.2, 1.7, c.art.z - 2) })
@@ -946,20 +973,34 @@ class Hall3D {
     // 捲動權重：移動段 1，站點停留 0.9（停在畫作前讀說明）
     const segs = []; let tot = 0
     K.forEach((k, i) => {
-      if (k.s !== undefined) { segs.push({ hold: i, w: i === 0 ? 0.55 : 0.9 }); tot += i === 0 ? 0.55 : 0.9 }
+      if (k.s !== undefined || k.gate) { segs.push({ hold: i, w: i === 0 ? 0.55 : 0.9 }); tot += i === 0 ? 0.55 : 0.9 }
       if (i < K.length - 1) { const d = K[i].p.distanceTo(K[i + 1].p); const w = clamp(d / 4.2, 0.45, 1.3); segs.push({ from: i, w }); tot += w }
     })
     let acc = 0; segs.forEach(s => { s.a = acc / tot; acc += s.w; s.b = acc / tot })
     this.segs = segs
     // 每個站點在捲動上的位置（拿來跳轉）
     this.stationU = st.map((x, si) => { const sg = segs.find(s => s.hold !== undefined && K[s.hold].s === si); return sg ? (sg.a + sg.b) / 2 : 0 })
+    // 停靠點＝站點＋展廳門前（方向鍵、滑動換站都會在門前停一次）
+    this.stops = segs.filter(s => s.hold !== undefined).map(s => ({ u: (s.a + s.b) / 2, st: K[s.hold].s, gate: K[s.hold].gate }))
     this.u = 0; this.uT = 0
+  }
+  // 展廳門要看得完整：算出鏡頭距離與高度。上緣避開網站頁首、下緣避開漸層；直式螢幕以門上文字的寬度為準
+  gateView(zone, asp) {
+    const vh = Math.max(1, this.view.clientHeight), GZ = zone.signZ + 0.6
+    const hdr = document.querySelector('header'), hh = hdr ? hdr.getBoundingClientRect().height : 70
+    const fov = asp < 0.8 ? 64 : asp < 1.2 ? 58 : 52, tan = Math.tan(fov * Math.PI / 360)
+    const yb = -0.06, yt = 4.04, top = Math.min(0.2, hh / vh + 0.025), bot = asp < 0.8 ? 0.16 : 0.09
+    const vis = Math.max((yt - yb) / (1 - top - bot), 3.5 / asp)
+    const d = clamp(vis / 2 / tan, 3.6, 7.6)
+    const real = d * 2 * tan, cy = (yb + yt) / 2 + ((top + (1 - top - bot) / 2) - 0.5) * real
+    // 鏡頭略高於平常的視線，門才不會因為仰角變成梯形
+    return { p: new THREE.Vector3(0, Math.min(2.15, (EYE + cy) / 2), GZ + 0.18 + d), l: new THREE.Vector3(0, cy, GZ) }
   }
   sample(u) {
     const n = this.K.length - 1
     const sg = this.segs.find(s => u <= s.b) || this.segs[this.segs.length - 1]
     let t, active = -1
-    if (sg.hold !== undefined) { t = sg.hold / n; active = this.K[sg.hold].s; const local = (u - sg.a) / (sg.b - sg.a); return { t, active, local } }
+    if (sg.hold !== undefined) { t = sg.hold / n; active = this.K[sg.hold].s ?? -1; const local = (u - sg.a) / (sg.b - sg.a); return { t, active, local, gate: this.K[sg.hold].gate } }
     const local = clamp((u - sg.a) / (sg.b - sg.a), 0, 1)
     t = (sg.from + smoother(local)) / n
     return { t, active: -1, local, moving: true }
@@ -1042,7 +1083,7 @@ class Hall3D {
   buildMap() {
     let html = '', lastZone = null
     this.stations.forEach((st, i) => {
-      if (st.kind === 'case' && st.zone !== lastZone) { lastZone = st.zone; html += `<p class="grp"><b>${st.zone.letter}</b><span>${st.zone.label}</span></p>` }
+      if (st.kind === 'case' && st.zone !== lastZone) { lastZone = st.zone; html += `<p class="grp" data-z="${st.zone.letter}"><b>${st.zone.letter}</b><span>${st.zone.label}</span></p>` }
       const name = i === 0 ? '大門' : st.kind === 'record' ? '實績' : st.title
       html += `<button type="button" data-i="${i}"><b></b><span>${name}</span></button>`
     })
@@ -1089,9 +1130,9 @@ class Hall3D {
       if (gn) { this.gk[gn] = true; if (e.shiftKey) this.gk.shift = true; e.preventDefault(); e.stopPropagation(); return }
       if (kn === 'shift') { this.gk.shift = true; return }
       if (e.code === 'KeyF') { this.enterFree(); e.preventDefault(); e.stopPropagation(); return }
-      if (kn === 'd') { if (!e.repeat) this.goStation(this.stepSt(1)); e.preventDefault(); e.stopPropagation() }
+      if (kn === 'd') { if (!e.repeat) this.goStop(this.stepSt(1)); e.preventDefault(); e.stopPropagation() }
       else if (e.key === 'Escape') { this.skip(); e.preventDefault(); e.stopPropagation() }
-      else if (kn === 'a') { if (!e.repeat) this.goStation(this.stepSt(-1)); e.preventDefault(); e.stopPropagation() }
+      else if (kn === 'a') { if (!e.repeat) this.goStop(this.stepSt(-1)); e.preventDefault(); e.stopPropagation() }
       else if (e.key === 'Enter' && !(e.target.closest && e.target.closest('button,a,input'))) { const h = this.hits.find(x => x.i === this.activeSt); if (h) { this.enter(h); e.preventDefault() } e.stopPropagation() }
     }
     document.addEventListener('keydown', this.onKey, true)
@@ -1249,24 +1290,27 @@ class Hall3D {
   inView() { const r = this.track.getBoundingClientRect(); return r.top < innerHeight * 0.5 && r.bottom > innerHeight * 0.5 }
   // 上一站／下一站：以目前位置為準找前後最近的一站（停在兩站中間時不會跳過一站）
   stepSt(dir) {
-    const u = this.uT, n = this.stationU.length, eps = 0.004
-    if (dir > 0) { for (let i = 0; i < n; i++) if (this.stationU[i] > u + eps) return i; return n - 1 }
-    for (let i = n - 1; i >= 0; i--) if (this.stationU[i] < u - eps) return i; return 0
+    const u = this.uT, S = this.stops, n = S.length, eps = 0.004
+    if (dir > 0) { for (let i = 0; i < n; i++) if (S[i].u > u + eps) return i; return n - 1 }
+    for (let i = n - 1; i >= 0; i--) if (S[i].u < u - eps) return i; return 0
   }
   // 滑動換站：連續快速滑動時從「正要去的那一站」往下算，不會卡在同一站
   swipeStep(dir) {
     clearTimeout(this.hintT); this.view.classList.remove('hint')
-    const now = performance.now(), n = this.stationU.length
-    const from = this.navAt && now - this.navAt < (coarse ? 3000 : 1900) ? this.navSt : this.nearestSt()
+    const now = performance.now(), n = this.stops.length
+    const from = this.navAt && now - this.navAt < (coarse ? 3000 : 1900) ? this.navSt : this.nearestStop()
     if (dir > 0 && from >= n - 1) { this.skip(); return }          // 看完最後一件：往作品區
     if (dir < 0 && from <= 0) { scrollTo({ top: 0, behavior: 'smooth' }); return }
     const to = clamp(from + dir, 0, n - 1)
-    this.navSt = to; this.navAt = now; this.goStation(to)
+    this.navSt = to; this.navAt = now; this.goStop(to)
   }
+  nearestStop() { let b = 0, d = 9; this.stops.forEach((s, i) => { const dd = Math.abs(s.u - this.uT); if (dd < d) { d = dd; b = i } }); return b }
   nearestSt() { let b = 0, d = 9; this.stationU.forEach((u, i) => { const dd = Math.abs(u - this.uT); if (dd < d) { d = dd; b = i } }); return b }
   // 換作品：自己控制捲動的時間和緩動，像慢慢走到下一件作品前（瀏覽器內建的平滑捲動在手機上太快，一下就到）
-  goStation(i) {
-    const u = this.stationU[i]; const r = this.track.getBoundingClientRect(); const top = scrollY + r.top
+  goStation(i) { this.goU(this.stationU[i]) }
+  goStop(i) { this.goU(this.stops[i].u) }
+  goU(u) {
+    const r = this.track.getBoundingClientRect(); const top = scrollY + r.top
     const y0 = scrollY, y1 = Math.round(top + u * (r.height - innerHeight)), du = Math.abs(u - this.u)
     if (this.glide) this.glide.stop()
     if (Math.abs(y1 - y0) < 2) return
@@ -1418,10 +1462,10 @@ class Hall3D {
     this.cam.position.copy(pos); this.lookNow = look; this.cam.lookAt(look)
     this.moving = (this.free ? this.walking : Math.abs(this.uT - this.u) > 0.0004) || !!this.blend || !!this.flying || this.lightsOn < 1 || this.$veil && !this.$veil.classList.contains('off') || (now - (this.tl0 || this.t0 || 0)) < 1500
     // 開門：越靠近門開得越大（往回捲會關上）
-    // 展廳門：站在門楣名牌前（門前 2.8 公尺）時關著，再往前走 1.8 公尺就全開
+    // 展廳門：門前停留點（約 4～7 公尺）時關著，走到門前 3.2 公尺才開始開，1.5 公尺前全開
     let doorsMoved = false
     for (const d of this.doors) {
-      const o = d.gz === undefined ? smoother(clamp((8.0 - pos.z) / 2.4, 0, 1)) : smoother(clamp((d.gz + 2.6 - pos.z) / 1.8, 0, 1))
+      const o = d.gz === undefined ? smoother(clamp((8.0 - pos.z) / 2.4, 0, 1)) : smoother(clamp((d.gz + 3.2 - pos.z) / 1.7, 0, 1))
       if (o !== d.open) { d.pivot.rotation.y = -d.sd * o * (d.gz === undefined ? 1.72 : 1.62); d.open = o; doorsMoved = true }
     }
     if (doorsMoved && this.shadowDone) this.renderer.shadowMap.needsUpdate = true
@@ -1448,7 +1492,10 @@ class Hall3D {
         this.$card.classList.add('on')
       } else this.$card.classList.remove('on')
     }
-    const near = this.free ? (S.active > 0 ? S.active : -1) : this.nearestSt()
+    // 站在展廳門前時，右側導覽亮的是那個展廳的代號，不是上一件作品
+    const stp = this.free ? null : this.stops[this.nearestStop()], atGate = stp && stp.gate
+    const near = this.free ? (S.active > 0 ? S.active : -1) : atGate ? -1 : this.nearestSt()
+    this.$map.querySelectorAll('.grp').forEach(el => el.classList.toggle('on', !!atGate && el.dataset.z === atGate.letter))
     this.$map.querySelectorAll('button').forEach((b, i) => b.classList.toggle('on', i === near))
     this.$hint.classList.toggle('gone', this.uT > 0.02)
     // 漸層層次：越往裡走，霧越淡一點，讓底牆浮出來
@@ -1471,7 +1518,7 @@ class Hall3D {
     // 畫質切換：移動中 → prMove；靜止 → prStill 畫一張後就不再重畫，直到畫面有變化
     if (this.moving) this.stillT = 0; else if (!this.stillT) this.stillT = now
     // 停在作品前：0.12 秒就換成清晰畫質（原本到站後要等約 2 秒才變清楚）；停在走道中間仍等 0.45 秒，滾輪一格一格捲時不會來回切換
-    const atSt = this.stationU && this.stationU.some(su => Math.abs(su - this.u) < 0.0025)
+    const atSt = this.stops && this.stops.some(s => Math.abs(s.u - this.u) < 0.0025)
     const still = !this.moving && now - this.stillT > (atSt ? 120 : 450)
     // 走向畫作的 1 秒多：鏡頭一直在動、最後會換成清晰原圖，用較低解析度換取流暢（較弱的筆電也不會卡）
     const pr = this.flying ? Math.min(this.prMove, 1.1) : still ? this.prStill : this.prMove
