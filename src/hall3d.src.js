@@ -976,7 +976,7 @@ class Hall3D {
     const segs = []; let tot = 0
     K.forEach((k, i) => {
       if (k.s !== undefined || k.gate) { segs.push({ hold: i, w: i === 0 ? 0.55 : 0.9 }); tot += i === 0 ? 0.55 : 0.9 }
-      if (i < K.length - 1) { const d = K[i].p.distanceTo(K[i + 1].p); const w = clamp(d / 4.2, 0.45, 1.3); segs.push({ from: i, w }); tot += w }
+      if (i < K.length - 1) { const d = K[i].p.distanceTo(K[i + 1].p); const w = clamp(d / 4.2, 0.45, 1.3) * (k.gate ? 1.7 : 1); segs.push({ from: i, w }); tot += w }     // 推門那一段走慢一點，看得到門慢慢打開
     })
     let acc = 0; segs.forEach(s => { s.a = acc / tot; acc += s.w; s.b = acc / tot })
     this.segs = segs
@@ -1464,10 +1464,10 @@ class Hall3D {
     this.cam.position.copy(pos); this.lookNow = look; this.cam.lookAt(look)
     this.moving = (this.free ? this.walking : Math.abs(this.uT - this.u) > 0.0004) || !!this.blend || !!this.flying || this.lightsOn < 1 || this.$veil && !this.$veil.classList.contains('off') || (now - (this.tl0 || this.t0 || 0)) < 1500
     // 開門：越靠近門開得越大（往回捲會關上）
-    // 展廳門：門前停留點（約 4～7 公尺）時關著，走到門前 3.2 公尺才開始開，1.5 公尺前全開
+    // 展廳門：門前停留點（約 4～7 公尺）時關著，再往前走（4.4 公尺內）就慢慢推開，1.3 公尺前全開
     let doorsMoved = false
     for (const d of this.doors) {
-      const o = d.gz === undefined ? smoother(clamp((8.0 - pos.z) / 2.4, 0, 1)) : smoother(clamp((d.gz + 3.2 - pos.z) / 1.7, 0, 1))
+      const o = d.gz === undefined ? smoother(clamp((8.0 - pos.z) / 2.4, 0, 1)) : smoother(clamp((d.gz + 4.4 - pos.z) / 3.1, 0, 1))
       if (o !== d.open) { d.pivot.rotation.y = -d.sd * o * (d.gz === undefined ? 1.72 : 1.62); d.open = o; doorsMoved = true }
     }
     if (doorsMoved && this.shadowDone) this.renderer.shadowMap.needsUpdate = true
