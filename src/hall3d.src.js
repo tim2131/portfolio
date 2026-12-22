@@ -373,7 +373,8 @@ class Hall3D {
       // 副標放大：站在門外一眼就讀得到（原本 46～66px，在畫面上只剩幾個像素高）
       c.fillStyle = '#F1E7D0'; c.font = `500 96px ${SANS}`; c.fillText('把設計一路交付到 production', w / 2, 1570)
       c.fillStyle = '#C9BCA6'; c.font = `500 62px ${MONO}`; c.fillText('TIM TSAI — PRODUCT DESIGNER', w / 2, 1712)
-      c.fillStyle = '#D9CDB6'; c.font = `500 74px ${SANS}`; c.fillText('六個案例　·　參與專案全紀錄', w / 2, 1840)
+      const nCase = this.plan.reduce((a, zn) => a + zn.items.length, 0)
+      c.fillStyle = '#D9CDB6'; c.font = `500 74px ${SANS}`; c.fillText(`${'零一二三四五六七八九十'[nCase] || nCase}個案例　·　參與專案全紀錄`, w / 2, 1840)
       c.fillStyle = C.accentDark; c.font = `700 80px ${SANS}`; c.fillText(coarse ? '往上滑，推開大門 ↑' : '往下捲動，推開大門 ↓', w / 2, 2060)
     })
     const wood = new THREE.MeshStandardMaterial({ color: '#211A14', roughness: 0.55, metalness: 0.05 })
@@ -761,11 +762,25 @@ class Hall3D {
       c.strokeStyle = 'rgba(201,168,106,.6)'; c.lineWidth = 4
       for (const ox of [0, w / 2]) { c.strokeRect(ox + 60, 60, w / 2 - 120, h - 120); c.strokeRect(ox + 80, 80, w / 2 - 160, h - 160) }
       c.textAlign = 'center'; c.shadowColor = 'rgba(0,0,0,.55)'; c.shadowBlur = 6; c.shadowOffsetY = 3
-      c.fillStyle = C.accentDark; c.font = `500 46px ${MONO}`; c.fillText(`HALL ${zone.letter}　·　${zone.en || ''}`, w / 2, 330)
-      c.fillStyle = '#F1E7D0'; c.font = `700 200px ${SERIF}`; c.fillText(zone.label, w / 2, 590)
-      c.shadowBlur = 0; c.fillStyle = C.accentDark; c.fillRect(w / 2 - 80, 670, 160, 5); c.shadowBlur = 6
-      c.fillStyle = '#D9CDB6'; c.font = `500 72px ${SANS}`; c.fillText(names.join('　·　'), w / 2, 820)
-      c.fillStyle = C.accentDark; c.font = `700 70px ${SANS}`; c.fillText(coarse ? '繼續往上滑，推開展廳 ↑' : '繼續往下捲動，推開展廳 ↓', w / 2, 1010)
+      c.fillStyle = C.accentDark; c.font = `500 46px ${MONO}`; c.fillText(`HALL ${zone.letter}　·　${zone.en || ''}`, w / 2, 300)
+      c.fillStyle = '#F1E7D0'; c.font = `700 200px ${SERIF}`; c.fillText(zone.label, w / 2, 550)
+      c.shadowBlur = 0; c.fillStyle = C.accentDark; c.fillRect(w / 2 - 80, 628, 160, 5); c.shadowBlur = 6
+      c.fillStyle = '#D9CDB6'
+      {
+        // 走到門前時鏡頭只看得到門板中間約六成：超過就拆兩行（四件作品以上）
+        const maxW = w * 0.56, line = names.join('　·　')
+        let fs = 72; c.font = `500 ${fs}px ${SANS}`
+        while (fs > 56 && c.measureText(line).width > maxW) { fs -= 2; c.font = `500 ${fs}px ${SANS}` }
+        if (c.measureText(line).width <= maxW) c.fillText(line, w / 2, 760)
+        else {
+          fs = 64; c.font = `500 ${fs}px ${SANS}`
+          // 兩行寬度最接近的拆法
+          let best = 1, bw = Infinity
+          for (let k = 1; k < names.length; k++) { const m = Math.max(c.measureText(names.slice(0, k).join('　·　')).width, c.measureText(names.slice(k).join('　·　')).width); if (m < bw) { bw = m; best = k } }
+          c.fillText(names.slice(0, best).join('　·　'), w / 2, 730); c.fillText(names.slice(best).join('　·　'), w / 2, 812)
+        }
+      }
+      c.fillStyle = C.accentDark; c.font = `700 70px ${SANS}`; c.fillText(coarse ? '繼續往上滑，推開展廳 ↑' : '繼續往下捲動，推開展廳 ↓', w / 2, 960)
     })
     const wood = new THREE.MeshStandardMaterial({ color: '#211A14', roughness: 0.55, metalness: 0.05 })
     const LW = OPEN / 2 - 0.012, LH = OHG - 0.024
@@ -1425,7 +1440,9 @@ class Hall3D {
       if (act > 0) {
         const st = this.stations[act]
         this.$card.querySelector('.k').textContent = st.kicker
-        this.$card.querySelector('h2').textContent = st.title
+        // 中英並列的作品名（8 Bit 玩具 8 BIT TOYS、築站 ZHUZHAN CMS）：英文另起一行小字，標題不會斷在奇怪的地方
+        const h2 = this.$card.querySelector('h2'), tm = /^(.*[\u3400-\u9fff])\s+([A-Z0-9][A-Z0-9 .&-]+)$/.exec(st.title || '')
+        if (tm) { h2.textContent = tm[1]; const en = document.createElement('small'); en.className = 'en'; en.textContent = tm[2]; h2.appendChild(en) } else h2.textContent = st.title
         this.$card.querySelector('.s').textContent = st.blurb
         const go = this.$card.querySelector('.go'); go.hidden = st.kind === 'title'; go.textContent = st.kind === 'record' ? '看完整清單 ↓' : '進入這件作品 →'
         this.$card.classList.add('on')
@@ -1523,7 +1540,7 @@ if (webglOK()) {   // 手機、平板、減少動態都用 3D；只有不支援 
   const go = () => { if (!disabled) check() }
   new MutationObserver(go).observe(document.getElementById('app') || document.body, { childList: true, subtree: true })
   const fontsReady = document.fonts && document.fonts.load
-    ? Promise.all([document.fonts.load(`700 100px ${SERIF}`, '蔡岳樺作品展森活營家英語檢定練習平台智慧排課與分班系統實績參與專案全紀錄覽介紹區導資安技能學院築站玩具'), document.fonts.load(`500 40px ${SANS}`, '把設計一路交付到點畫作進入這件作品五六個案例委託改版與重製從問題研究設計上線每一件都能實際操作再加三年過的全紀錄年開放免費參觀・'), document.fonts.load(`500 40px ${MONO}`, 'PORTFOLIO')]).catch(() => {})
+    ? Promise.all([document.fonts.load(`700 100px ${SERIF}`, '蔡岳樺作品展森活營家英語檢定練習平台智慧排課與分班系統實績參與專案全紀錄覽介紹區導資安技能學院築站玩具教育機構設計規範'), document.fonts.load(`500 40px ${SANS}`, '把設計一路交付到點畫作進入這件作品五六七個案例委託改版與重製從問題研究設計上線每一件都能實際操作再加三年過的全紀錄年開放免費參觀・教育機構系統規範'), document.fonts.load(`500 40px ${MONO}`, 'PORTFOLIO')]).catch(() => {})
     : Promise.resolve()
   Promise.all([Promise.race([fontsReady, new Promise(r => setTimeout(r, 1500))]), cfgReady]).then(go)
 }
