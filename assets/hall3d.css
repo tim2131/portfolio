@@ -237,3 +237,5 @@ html.h3d-walking{overscroll-behavior:none}
 }
 
 @keyframes h3dUp{from{opacity:0;transform:translateY(24px)}}
+
+.h3d-card h2 .en{display:block;margin-top:4px;font:500 11px/1.4 var(--mono);letter-spacing:.18em;color:var(--ink-3)}
