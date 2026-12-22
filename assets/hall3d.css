@@ -91,6 +91,7 @@
 
 /* 展區導覽：細進度軸（不用整塊底板） */
 .h3d-map{position:absolute;z-index:4;right:max(3vw,22px);top:50%;transform:translateY(-50%);width:22px;display:flex;flex-direction:column;align-items:center;gap:6px;padding:6px 0}
+.h3d-map{transition:opacity .35s}.h3d-map.tuck{opacity:0;pointer-events:none}
 .h3d-map::before{content:"";position:absolute;left:50%;top:10px;bottom:10px;width:2px;margin-left:-1px;border-radius:1px;background:rgba(246,242,234,.55);box-shadow:0 0 0 1px rgba(40,30,20,.12)}
 .h3d-map button{all:unset;cursor:pointer;position:relative;width:22px;height:22px;display:flex;align-items:center;justify-content:center}
 .h3d-map button b{width:12px;height:12px;border-radius:50%;box-sizing:border-box;background:#FFFDF8;border:2px solid #8A6A33;box-shadow:0 1px 3px rgba(30,20,10,.35);transition:transform .25s,background .25s}
