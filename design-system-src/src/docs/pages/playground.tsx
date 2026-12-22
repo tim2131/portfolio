@@ -164,7 +164,7 @@ export function Playground() {
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [role])
   useEffect(() => { document.title = '線上試用：請假審核｜教育機構系統設計規範 EDS' }, [])
-  const openOne = (id: string) => { setOpen(id); setForm(null); requestAnimationFrame(() => { if (window.innerWidth < 1080) detailRef.current?.scrollIntoView({ behavior: 'smooth', block: 'start' }) }) }
+  const openOne = (id: string) => { setOpen(id); setForm(null); requestAnimationFrame(() => { if (window.innerWidth < 1366) detailRef.current?.scrollIntoView({ behavior: 'smooth', block: 'start' }) }) }
   const update = (id: string, f: (l: Leave) => Leave) => setData((d) => d.map((l) => (l.id === id ? f(l) : l)))
   const approve = (ids: string[], silent = false) => {
     const before = data
