@@ -167,7 +167,8 @@ html.h3d-walking{overscroll-behavior:none}
   .h3d-view.free .h3d-help{top:auto;bottom:160px;font-size:11px}
   .h3d-view.free .h3d-free{bottom:26px}
 }
-@media (max-height:560px){.h3d-free{bottom:60px;padding:8px 10px}.h3d-help{top:66px}.h3d-joy{width:100px;height:100px;bottom:16px}}
+@media (max-height:560px){.h3d-free{bottom:60px;padding:8px 10px}.h3d-help{top:85px}.h3d-joy{width:100px;height:100px;bottom:16px}}
+@media (max-height:560px) and (max-width:900px){.h3d-help{top:75px}}
 @media (max-height:560px) and (max-width:767px){.h3d-free{bottom:14px;right:16px}.h3d-skip{bottom:14px!important}}
 /* 手機導覽模式：手指滑動交給展廳（滑一下換一件作品），不捲動頁面；提示放在左上，避開右側展區導覽 */
 .h3d-view.swipe:not(.free){touch-action:none}
