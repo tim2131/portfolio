@@ -1,7 +1,7 @@
 /* 3D 展示廳：覆蓋 Vue 平面展示廳的版面 */
 .hall[data-h3d]{height:auto!important;min-height:0!important;padding:0!important;background:#141210!important;overflow:visible!important}
 .hall[data-h3d]>.stage,.hall[data-h3d]>.turn,.hall[data-h3d]>.label,.hall[data-h3d]>.hint,.hall[data-h3d]>.masthead,.hall[data-h3d]>.skip{display:none!important}
-.h3d-track{position:relative;height:720vh;height:720svh}
+.h3d-track{position:relative;height:780vh;height:780svh}
 /* 展廳結束 → 淺色內容區：用漸層過渡，不要一刀切 */
 .h3d-track::after{content:"";position:absolute;left:0;right:0;bottom:-140px;height:140px;background:linear-gradient(180deg,var(--h3d-bg2,#3B3530),var(--paper));pointer-events:none}
 .h3d-view{position:sticky;top:0;height:100vh;height:100svh;overflow:hidden;background:var(--h3d-bg,#141210);--fade:1}
@@ -35,7 +35,7 @@
 .h3d-skip{all:unset;cursor:pointer;position:absolute;z-index:4;right:22px;bottom:22px;padding:12px 16px;font:500 13px/1 var(--sans);color:var(--ink-2);border:1px solid var(--line-strong);background:rgba(20,18,16,.55);backdrop-filter:blur(6px);border-radius:2px;transition:all .25s}
 .h3d-skip:hover,.h3d-skip:focus-visible{color:var(--ink);border-color:var(--accent)}
 @media (max-width:767px){
-  .h3d-track{height:640vh;height:640svh}
+  .h3d-track{height:700vh;height:700svh}
   .h3d-card{left:16px;right:16px;width:auto;bottom:76px;padding:16px 18px}
   .h3d-card h2{font-size:21px}
   .h3d-card .s{font-size:13px;line-height:1.65;margin-bottom:10px}
