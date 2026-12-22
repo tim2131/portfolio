@@ -4,6 +4,9 @@
 .h3d-track{position:relative;height:780vh;height:780svh}
 /* 展廳結束 → 淺色內容區：用漸層過渡，不要一刀切 */
 .h3d-track::after{content:"";position:absolute;left:0;right:0;bottom:-140px;height:140px;background:linear-gradient(180deg,var(--h3d-bg2,#3B3530),var(--paper));pointer-events:none}
+/* 展廳從畫面最上緣開始（藏在頁首後面）：否則第一屏會往下掉一個頁首高，手機底部的「略過展示廳」整排被切掉 */
+section.hall{margin-top:calc(-75px - env(safe-area-inset-top,0px))!important}
+@media (max-width:900px){section.hall{margin-top:calc(-65px - env(safe-area-inset-top,0px))!important}}
 .h3d-view{position:sticky;top:0;height:100vh;height:100svh;overflow:hidden;background:var(--h3d-bg,#141210);--fade:1}
 .h3d-view canvas{display:block;width:100%!important;height:100%!important}
 .h3d-view::after{content:"";position:absolute;inset:0;background:var(--h3d-bg,#141210);opacity:var(--fade);pointer-events:none;transition:opacity .2s}
