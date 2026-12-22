@@ -941,6 +941,8 @@ class Hall3D {
     // 直式螢幕：站遠一點，讓畫作、展台、說明卡都進得了畫面
     const asp = this.view.clientWidth / Math.max(1, this.view.clientHeight)
     this.portrait = asp < 0.8
+    // 入口：螢幕比較方的時候往後站一點，兩塊牌子完整入鏡，也不會跟右側導覽的小點疊在一起
+    if (asp >= 1.2) st[0].pos.z = clamp(4.15 + 3.66 / (asp * Math.tan(26 * Math.PI / 180)), 8.3, 8.92)
     const D = asp < 0.8 ? 6.3 : asp < 1.2 ? 4.9 : 4.1
     st.forEach(c => { if (c.kind === 'case') { c.pos = V(c.art.x - c.side * D, EYE, c.art.z + (c.side < 0 ? -1 : 1) * 0.1); c.look = V(c.art.x, asp < 0.8 ? 1.4 : 1.5, c.art.z + (c.side < 0 ? -1 : 1) * 0.12) } })
     const rec = st.find(x => x.kind === 'record'); if (rec) { rec.pos = V(0, EYE, Z1 + (asp < 0.8 ? 6.4 : 4.6)) }
@@ -1498,6 +1500,8 @@ class Hall3D {
     this.$map.querySelectorAll('.grp').forEach(el => el.classList.toggle('on', !!atGate && el.dataset.z === atGate.letter))
     this.$map.querySelectorAll('button').forEach((b, i) => b.classList.toggle('on', i === near))
     this.$hint.classList.toggle('gone', this.uT > 0.02)
+    // 平板橫式站在入口時，右側導覽會壓到「展區導覽」牌：那塊牌子本身就是導覽，先收起小點，往前走再出現
+    this.$map.classList.toggle('tuck', !this.free && this.uT < 0.03 && this.cam.aspect >= 1.2 && this.cam.aspect < 1.52)
     // 漸層層次：越往裡走，霧越淡一點，讓底牆浮出來
     this.scene.fog.density = lerp(TH.fog[0], TH.fog[1], this.u)
 
