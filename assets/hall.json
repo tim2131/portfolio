@@ -12,7 +12,8 @@
     {
      "slug": "english-test-app",
      "device": "app"
-    }
+    },
+    "design-system"
    ]
   },
   {
@@ -23,8 +24,7 @@
    "items": [
     "zhuzhan-cms",
     "camp5-remake",
-    "8bit-toys",
-    "design-system"
+    "8bit-toys"
    ]
   },
   {

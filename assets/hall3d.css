@@ -104,7 +104,8 @@
 .h3d-map .grp{position:relative;width:22px;height:22px;margin:6px 0 0;display:flex;align-items:center;justify-content:center}
 .h3d-map .grp b{width:20px;height:20px;border-radius:3px;display:flex;align-items:center;justify-content:center;background:#2A241E;color:#E2C790;font:700 11px/1 var(--serif);box-shadow:0 1px 4px rgba(20,14,8,.4);position:relative;z-index:1}
 .h3d-map .grp span{position:absolute;right:30px;top:50%;transform:translateY(-50%);white-space:nowrap;padding:4px 8px;border-radius:2px;font:600 11px/1 var(--sans);letter-spacing:.12em;color:#E2C790;background:rgba(42,36,30,.92);opacity:0;pointer-events:none;transition:opacity .25s}
-.h3d-map:hover .grp span{opacity:1}
+.h3d-map:hover .grp span,.h3d-map .grp.on span{opacity:1}
+.h3d-map .grp.on b{background:#E2C790;color:#2A241E}
 @media (max-width:767px){.h3d-map{right:10px;top:84px;transform:none}.h3d-map button span,.h3d-map .grp span{display:none}}
 @media (max-height:560px){.h3d-map{top:86px;transform:none;gap:1px}.h3d-map .grp{margin-top:2px}.h3d-map button,.h3d-map .grp{height:20px}}
 .h3d-view.flying .h3d-map{opacity:0;pointer-events:none;transition:opacity .3s}
@@ -120,6 +121,13 @@ html.h3d-pending section.hall:not([data-h3d])::after,.h3d-loading{font:500 12px/
 @keyframes h3dPulseTxt{0%,100%{opacity:.55}50%{opacity:1}}
 html.h3d-none section.hall{display:none!important}
 /* 首頁作品卡片：改用實際畫面（16:10），圖片填滿不留白邊，卡片高度跟著文字收斂 */
+/* 作品列表的分組標題：跟 3D 展廳的 A、B 展廳一致 */
+.case-group{display:flex;align-items:center;flex-wrap:wrap;gap:6px 14px;padding:0 0 14px;margin-top:44px;border-bottom:1px solid #CDB68A}
+.case-group:first-child{margin-top:8px}
+.case-group .cg-l{flex:none;width:36px;height:36px;display:grid;place-items:center;background:#201B16;color:#E5C88F;font:700 20px/1 "Noto Serif TC","Songti TC",serif;border-radius:2px}
+.case-group h3{margin:0;font-size:22px;line-height:1.4}
+.case-group p{margin:0;color:var(--ink-3);font-size:13px;letter-spacing:.06em}
+@media (max-width:560px){.case-group{margin-top:32px}.case-group h3{font-size:20px}}
 #work .card.live{grid-template-columns:minmax(0,440px) minmax(0,1fr)!important;align-items:stretch}
 #work .card.live .shot{background:#E9E3D8!important;padding:0!important;min-height:250px;aspect-ratio:auto!important;display:block}
 #work .card.live .shot img{width:100%!important;height:100%!important;object-fit:cover!important;object-position:center center!important;display:block;border:0!important}
