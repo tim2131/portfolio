@@ -1,4 +1,4 @@
-// 案例頁：把案例資料排成「成果 → 30 秒看懂 → 三個決定 → 流程與架構 → 其他畫面」。
+// 案例頁：把案例資料排成「這是什麼、我負責什麼、成果 → 問題／做法／結果 → 三個設計決定 → 流程與架構 → 主要畫面」。
 // 內容在 assets/cases.js，外觀在 assets/case-page.css；這裡只管結構、頁籤和看大圖
 ;(() => {
   const E = (s) => String(s ?? '').replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[c])
@@ -20,21 +20,22 @@
 <section class="cp-top"><div class="w"><div>
   <p class="k">${E(d.kicker)}</p><h1>${c.head.map((x) => `<span>${E(x)}</span>`).join('')}</h1>
   <p class="m"><b style="color:var(--ink)">${E(d.title)}</b>　${E(c.lead)}</p>
-  <div class="cp-facts">${c.facts.map(([n, l]) => `<div><b>${E(n)}</b><span class="s">${E(l)}</span></div>`).join('')}</div>
+  <p class="s cp-role"><b>我負責</b>${E(d.role)}</p>
+  <div class="cp-facts">${c.facts.map(([n, l]) => `<div><b>${E(n)}</b><span class="s">${E(l).split('，').map((q, i, a) => `<i>${q}${i < a.length - 1 ? '，' : ''}</i>`).join('')}</span></div>`).join('')}</div>
   <div class="cp-acts">${links.map(([u, l], i) => `<a href="${E(u)}" target="_blank" rel="noopener"${i ? '' : ' class="on"'}>${l}</a>`).join('')}</div>
 </div><figure class="case-art"><div class="art-frame"><span class="g"><span class="i"><img src="${E(d.art)}" alt="${E(d.title)} 主畫面" width="1760" height="1100" decoding="async" fetchpriority="high"></span></span></div></figure></div></section>
 <section class="cp-brief" aria-label="30 秒看懂"><div class="w">${['問題', '做法', '結果'].map((k, i) => `<div><p class="k">${k}</p><h3>${E(c.brief[i][0])}</h3><p class="m">${E(c.brief[i][1])}</p></div>`).join('')}</div></section>
-<section class="cp-sec"><div class="w"><p class="k">關鍵決定</p><h2>三個決定，和它們的理由</h2>${c.decisions
-      .map((x, i) => `<div class="cp-dec">${shot(c.dir, x.img, x.h, x.b + x.b2 + x.c, '(max-width:1080px) 94vw, 720px', !i)}<div><h3><span class="k no">0${i + 1}</span>${E(x.h)}</h3><dl><dt>原本</dt><dd>${E(x.a)}</dd><dt>改成</dt><dd><b>${E(x.b)}</b>${E(x.b2)}</dd><dt>結果</dt><dd>${E(x.c)}</dd></dl></div></div>`)
+<section class="cp-sec"><div class="w"><p class="k">設計決定</p><h2>我做的三個關鍵決定</h2>${c.decisions
+      .map((x, i) => `<div class="cp-dec">${shot(c.dir, x.img, x.h, x.b + x.b2 + x.c, '(max-width:1080px) 94vw, 720px', !i)}<div><h3><span class="k no">0${i + 1}</span>${E(x.h)}</h3><dl><dt>問題</dt><dd>${E(x.a)}</dd><dt>做法</dt><dd><b>${E(x.b)}</b>${E(x.b2)}</dd><dt>結果</dt><dd>${E(x.c)}</dd></dl></div></div>`)
       .join('')}</div></section>
-<section class="cp-sec cp-arch"><div class="w"><p class="k">流程與架構</p><h2>${E(d.archTitle)}</h2>${tabs('流程與架構', arch.map((a) => a[0]))}${arch
+<section class="cp-sec cp-arch"><div class="w"><p class="k">流程與架構</p><h2>${E(c.archTitle)}</h2>${tabs('流程與架構', arch.map((a) => a[0]))}${arch
       .map(([t, a], i) => `<div role="tabpanel" data-p="${E(t)}"${i ? ' hidden' : ''}><p class="m">${E(a.note)}</p><button type="button" class="cp-im" style="--r:${a.w}/${a.h}" data-big="${E(a.src)}" data-t="${E(t)}" data-n="${E(a.note)}" aria-label="放大：${E(t)}"><img src="${E(a.src)}" width="${a.w}" height="${a.h}" alt="${E(d.title + ' ' + t)}" loading="lazy" decoding="async"></button></div>`)
       .join('')}</div></section>
-<section class="cp-sec"><div class="w"><p class="k">其他畫面</p><h2>${E(d.screensTitle)}</h2>${roles.length > 1 ? tabs('依身分篩選', ['全部', ...roles]) : '<div style="height:24px"></div>'}<div class="cp-gal">${c.shots
+<section class="cp-sec"><div class="w"><p class="k">主要畫面</p><h2>不同身分會看到的畫面</h2>${roles.length > 1 ? tabs('依身分篩選', ['全部', ...roles]) : '<div style="height:24px"></div>'}<div class="cp-gal">${c.shots
       .map(([f, t, s, r]) => `<figure data-r="${E(r)}">${shot(c.dir, f, t, old(t) || s, '(max-width:560px) 94vw, (max-width:820px) 46vw, 384px')}<figcaption><h3>${E(t)}</h3><p class="s">${E(s)}</p></figcaption></figure>`)
       .join('')}</div>
-<details class="cp-more"><summary>更完整的背景與設計規則</summary><div class="g">${(d.problems || []).map((p) => `<div><h3>${E(p.title)}</h3><p class="m">${E(p.body)}</p><p class="s">${E(p.cause)}</p></div>`).join('')}<div class="full"><h3>${E(d.systemTitle)}</h3><p class="m">${E(d.systemNote)}</p></div></div></details>
-<div class="cp-end"><div><p class="k">我負責</p><p>${E(d.role)}</p></div><div><p class="k">工具</p><p>${E(d.tools)}</p></div><div><p class="k">期間</p><p>${E(d.period)}</p></div>${next ? `<a href="#/case/${E(next.slug)}"><p class="k">下一件作品</p><h3>${E(next.title)} →</h3></a>` : ''}</div>
+<details class="cp-more"><summary>更多說明：問題怎麼發生、顏色和元件的規則</summary><div class="g">${(d.problems || []).map((p) => `<div><h3>${E(p.title)}</h3><p class="m">${E(p.body)}</p><p class="s">${E(p.cause)}</p></div>`).join('')}<div class="full"><h3>${E(d.systemTitle)}</h3><p class="m">${E(d.systemNote)}</p></div></div></details>
+<div class="cp-end"><div><p class="k">工具</p><p>${E(d.tools)}</p></div><div><p class="k">期間</p><p>${E(d.period)}</p></div>${next ? `<a href="#/case/${E(next.slug)}"><p class="k">下一件作品</p><h3>${E(next.title)} →</h3></a>` : ''}</div>
 ${d.disclaimer ? `<p class="s note">${E(d.disclaimer)}</p>` : '<div class="note"></div>'}</div></section>
 <dialog class="cp-box" aria-label="看大圖"><div class="pic"><img alt=""></div><div class="cap"><div><h3></h3><p></p></div><button type="button" data-go="-1" aria-label="上一張">←</button><button type="button" data-go="1" aria-label="下一張">→</button><button type="button" data-x aria-label="關閉">✕</button></div></dialog>`
   }
