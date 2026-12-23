@@ -2,7 +2,7 @@
 // 內容在 assets/cases.js，外觀在 assets/case-page.css；這裡只管結構、頁籤和看大圖
 ;(() => {
   const E = (s) => String(s ?? '').replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[c])
-  const V = '1'
+  const V = '2'
   const pic = (dir, f, alt, eager) =>
     `<img src="cases/v2/${dir}/${f}.webp?v=${V}" srcset="cases/v2/${dir}/${f}.webp?v=${V} 1200w, cases/v2/${dir}/${f}@2x.webp?v=${V} 2400w" sizes="SIZES" width="1200" height="750" alt="${E(alt)}" ${eager ? '' : 'loading="lazy" '}decoding="async">`
   const shot = (dir, f, title, note, sizes, eager) =>
