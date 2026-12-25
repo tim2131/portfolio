@@ -154,6 +154,7 @@ function StatusDoc() {
 }
 
 export function useSampleTable() {
+  const toast = useToast()
   const [sort, setSort] = useState<Sort>({ key: 'date', dir: 'desc' })
   const [sel, setSel] = useState<string[]>([])
   const cols: Column<Req>[] = [
@@ -162,9 +163,10 @@ export function useSampleTable() {
     { key: 'date', header: '日期', sortValue: (r) => r.date, render: (r) => r.date },
     { key: 'days', header: '天數', align: 'right', sortValue: (r) => r.days, render: (r) => r.days },
     { key: 'status', header: '狀態', render: (r) => <StatusTag status={r.status} size="sm" /> },
-    { key: 'act', header: '操作', actions: true, render: () => <Button size="sm" variant="secondary">查看</Button> },
+    { key: 'act', header: '操作', actions: true, render: (r) => <Button size="sm" variant="secondary" aria-label={`查看 ${r.name} 的申請`} onClick={() => toast({ tone: 'info', text: `（示範）打開${r.name}的${r.type}申請` })}>查看</Button> },
   ]
-  return { sort, setSort, sel, setSel, cols }
+  const bulk = (act: string) => { toast({ tone: act === '核准' ? 'success' : 'info', text: `（示範）${act} ${sel.length} 筆` }); setSel([]) }
+  return { sort, setSort, sel, setSel, cols, bulk }
 }
 function TableDoc() {
   const t = useSampleTable()
@@ -175,7 +177,7 @@ function TableDoc() {
   sort={sort} onSort={setSort} selectable selected={sel} onSelect={setSel}
   empty={<EmptyState title="目前沒有待審核的申請" />} />`}>
         <div className="d-row" style={{ marginBottom: 12 }}><Checkbox label="顯示空狀態" checked={empty} onChange={(e) => setEmpty(e.target.checked)} /></div>
-        <BulkBar count={t.sel.length} onClear={() => t.setSel([])}><Button size="sm">核准 {t.sel.length} 筆</Button><Button size="sm" variant="secondary">退回</Button></BulkBar>
+        <BulkBar count={t.sel.length} onClear={() => t.setSel([])}><Button size="sm" onClick={() => t.bulk('核准')}>核准 {t.sel.length} 筆</Button><Button size="sm" variant="secondary" onClick={() => t.bulk('退回')}>退回</Button></BulkBar>
         <DataTable caption="待審核申請" columns={t.cols} rows={empty ? [] : SAMPLE} rowKey={(r) => r.id} sort={t.sort} onSort={t.setSort} selectable selected={t.sel} onSelect={t.setSel}
           empty={<EmptyState icon={<IconInbox size={28} />} title="目前沒有待審核的申請" desc="新的申請送出後會出現在這裡。" />} />
       </Demo>

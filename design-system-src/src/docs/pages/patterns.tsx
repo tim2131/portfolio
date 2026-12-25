@@ -34,7 +34,7 @@ export function ListPattern() {
   return (
     <Page kicker="模式 · REVIEW LIST" title="審核清單" wide lead="審核者一次面對很多筆。頁籤分開「待我審核」和「已處理」、篩選列在表格上方、勾選後才出現批次操作。手機上表格變成卡片。">
       <div className="eds" style={{ marginTop: 24 }}>
-        <ReviewList rows={SAMPLE} role="tutor" onOpen={(id) => toast({ tone: 'info', text: `（示範）打開 ${id} 的詳情` })} onBulk={(ids) => toast({ tone: 'success', text: `（示範）核准 ${ids.length} 筆` })} />
+        <ReviewList rows={SAMPLE} role="tutor" onOpen={(id) => { const l = SAMPLE.find((x) => x.id === id)!; toast({ tone: 'info', text: `（示範）打開${l.name}的${l.type}申請` }) }} onBulk={(ids) => toast({ tone: 'success', text: `（示範）核准 ${ids.length} 筆` })} />
       </div>
       <P>完整的互動（核准後資料真的會移到下一關）在「線上試用」。</P>
     </Page>

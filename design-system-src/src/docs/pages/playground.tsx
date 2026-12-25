@@ -15,24 +15,24 @@ export type Leave = {
   status: Status; stage: 0 | 1 | 2 | 3; note?: string; log: LogItem[]; updated: string
 }
 const L = (o: Partial<Leave> & Pick<Leave, 'id' | 'name' | 'type' | 'from' | 'to' | 'days' | 'status' | 'stage'>): Leave =>
-  ({ sid: 'B112030' + o.id.slice(-2), cls: '資管二甲', reason: '', files: [], log: [], updated: o.from, ...o })
+  ({ sid: ME.sid, cls: '資管二甲', reason: '', files: [], log: [], updated: o.from, ...o })
 const SEED = (): Leave[] => [
   L({ id: 'A1203', name: ME.name, sid: ME.sid, type: '事假', from: '2026/12/18', to: '2026/12/19', days: 2, status: 'pending', stage: 1, reason: '家中有事需返鄉處理。', files: [{ name: '家長同意書.jpg', size: 286000 }],
     log: [{ kind: 'submit', who: ME.name, role: '學生', action: '送出事假申請（2 天）', time: '12/16 09:12' }, { kind: 'waiting', who: TUTOR, role: '導師', action: '等待審核' }], updated: '12/16 09:12' }),
   L({ id: 'A1185', name: ME.name, sid: ME.sid, type: '病假', from: '2026/12/02', to: '2026/12/02', days: 1, status: 'approved', stage: 3, reason: '感冒發燒就醫。', files: [{ name: '就醫收據.pdf', size: 154000 }],
     log: [{ kind: 'submit', who: ME.name, role: '學生', action: '送出病假申請（1 天）', time: '12/02 07:40' }, { kind: 'approve', who: TUTOR, role: '導師', action: '核准', time: '12/02 10:05' }, { kind: 'approve', who: OFFICE, role: '系辦', action: '核准', time: '12/03 14:20' }], updated: '12/03 14:20' }),
-  L({ id: 'A1205', name: '張家瑋', type: '喪假', from: '2026/12/21', to: '2026/12/25', days: 5, status: 'pending', stage: 1, reason: '祖父過世，返鄉參加告別式。', files: [{ name: '訃聞.pdf', size: 320000 }],
+  L({ id: 'A1205', name: '張家瑋', sid: 'B11203063', type: '喪假', from: '2026/12/21', to: '2026/12/25', days: 5, status: 'pending', stage: 1, reason: '祖父過世，返鄉參加告別式。', files: [{ name: '訃聞.pdf', size: 320000 }],
     log: [{ kind: 'submit', who: '張家瑋', role: '學生', action: '送出喪假申請（5 天）', time: '12/17 11:02' }], updated: '12/17 11:02' }),
-  L({ id: 'A1206', name: '吳佩珊', type: '病假', from: '2026/12/17', to: '2026/12/17', days: 1, status: 'pending', stage: 1, reason: '腸胃炎就醫。', files: [],
+  L({ id: 'A1206', name: '吳佩珊', sid: 'B11203038', type: '病假', from: '2026/12/17', to: '2026/12/17', days: 1, status: 'pending', stage: 1, reason: '腸胃炎就醫。', files: [],
     log: [{ kind: 'submit', who: '吳佩珊', role: '學生', action: '送出病假申請（1 天）', time: '12/17 08:15' }], updated: '12/17 08:15' }),
-  L({ id: 'A1198', name: '陳怡君', type: '病假', from: '2026/12/16', to: '2026/12/16', days: 1, status: 'reviewing', stage: 2, reason: '看診。', files: [{ name: '診斷證明.pdf', size: 210000 }],
+  L({ id: 'A1198', name: '陳怡君', sid: 'B11203012', type: '病假', from: '2026/12/16', to: '2026/12/16', days: 1, status: 'reviewing', stage: 2, reason: '看診。', files: [{ name: '診斷證明.pdf', size: 210000 }],
     log: [{ kind: 'submit', who: '陳怡君', role: '學生', action: '送出病假申請（1 天）', time: '12/15 21:30' }, { kind: 'approve', who: TUTOR, role: '導師', action: '核准', time: '12/16 08:40' }], updated: '12/16 08:40' }),
-  L({ id: 'A1191', name: '林志豪', type: '公假', from: '2026/12/12', to: '2026/12/14', days: 3, status: 'returned', stage: 1, reason: '代表學校參加全國大專程式競賽。', files: [], note: '請附上比賽主辦單位的參賽證明。',
+  L({ id: 'A1191', name: '林志豪', sid: 'B11203077', type: '公假', from: '2026/12/12', to: '2026/12/14', days: 3, status: 'returned', stage: 1, reason: '代表學校參加全國大專程式競賽。', files: [], note: '請附上比賽主辦單位的參賽證明。',
     log: [{ kind: 'submit', who: '林志豪', role: '學生', action: '送出公假申請（3 天）', time: '12/10 16:20' }, { kind: 'return', who: TUTOR, role: '導師', action: '退回補件', time: '12/11 09:05', note: '請附上比賽主辦單位的參賽證明。' }], updated: '12/11 09:05' }),
-  L({ id: 'A1187', name: '黃雅婷', type: '事假', from: '2026/12/10', to: '2026/12/10', days: 1, status: 'approved', stage: 3, reason: '辦理證件。',
+  L({ id: 'A1187', name: '黃雅婷', sid: 'B11203021', type: '事假', from: '2026/12/10', to: '2026/12/10', days: 1, status: 'approved', stage: 3, reason: '辦理證件。',
     log: [{ kind: 'submit', who: '黃雅婷', role: '學生', action: '送出事假申請（1 天）', time: '12/08 12:00' }, { kind: 'approve', who: TUTOR, role: '導師', action: '核准', time: '12/08 15:10' }, { kind: 'approve', who: OFFICE, role: '系辦', action: '核准', time: '12/09 10:30' }], updated: '12/09 10:30' }),
 ]
-const KEY = 'eds-demo-leave-v1'
+const KEY = 'eds-demo-leave-v2'
 function load(): Leave[] { try { const s = localStorage.getItem(KEY); if (s) return JSON.parse(s) } catch { /* 無法讀取就用示範資料 */ } return SEED() }
 function save(d: Leave[]) { try { localStorage.setItem(KEY, JSON.stringify(d)) } catch { /* 忽略 */ } }
 const now = () => { const d = new Date(); const p = (n: number) => String(n).padStart(2, '0'); return `${p(d.getMonth() + 1)}/${p(d.getDate())} ${p(d.getHours())}:${p(d.getMinutes())}` }
