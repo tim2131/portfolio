@@ -16,7 +16,7 @@
 }
 * { box-sizing: border-box; }
 html { scroll-padding-top: calc(var(--d-head) + 16px); }
-body { margin: 0; background: var(--d-paper); color: var(--d-ink); font-family: var(--d-sans); font-size: 16px; line-height: 1.75; -webkit-font-smoothing: antialiased; }
+body { text-wrap: pretty; /* 段落最後一行不要只剩一個字 */ margin: 0; background: var(--d-paper); color: var(--d-ink); font-family: var(--d-sans); font-size: 16px; line-height: 1.75; -webkit-font-smoothing: antialiased; }
 a { color: var(--d-accent); text-underline-offset: 3px; }
 a:hover { color: var(--eds-c-amber-725); }
 :focus-visible { outline: 2px solid var(--d-accent); outline-offset: 2px; }
