@@ -150,9 +150,9 @@ export function Type() {
   return (
     <Page kicker="基礎 · TYPOGRAPHY" title="字級" lead="一律用 Noto Sans TC（Windows 退回微軟正黑體）。中文內文 16px、行高 1.6；表格和後台密度高，用 14px。數字用等寬數字，欄位才對得齊。">
       <div className="d-table-wrap eds" style={{ marginTop: 24 }}>
-        <table className="d-table">
+        <table className="d-table d-table--type">
           <thead><tr><th>名稱</th><th>大小</th><th>粗細 / 行高</th><th>用在</th><th>範例</th></tr></thead>
-          <tbody>{TYPE.map(([n, s, w, u]) => <tr key={n}><td><code>--eds-{n}</code></td><td>{s}</td><td>{w}</td><td>{u}</td><td style={{ fontSize: s, fontWeight: w.startsWith('700') ? 700 : 400, lineHeight: 1.3, whiteSpace: 'nowrap' }}>申請審核 2026</td></tr>)}</tbody>
+          <tbody>{TYPE.map(([n, s, w, u]) => <tr key={n}><td className="t-name"><code>--eds-{n}</code></td><td className="t-size">{s}</td><td className="t-weight">{w}</td><td className="t-use">{u}</td><td className="t-demo" style={{ fontSize: s, fontWeight: w.startsWith('700') ? 700 : 400, lineHeight: 1.3, whiteSpace: 'nowrap' }}>申請審核 2026</td></tr>)}</tbody>
         </table>
       </div>
       <H3>規則</H3>
