@@ -15,7 +15,7 @@ export function Home() {
             <a className="eds-btn eds-btn--primary eds-btn--lg" href="#/playground">線上試用審核流程</a>
             <a className="eds-btn eds-btn--secondary eds-btn--lg" href="#/components/button">看元件</a>
           </div>
-          <p className="d-note" style={{ marginTop: 14 }}>右上角的色塊可以切換學校主色，整個網站的元件會一起換色。</p>
+          <p className="d-note" style={{ marginTop: 14 }}><span className="d-wide">右上角</span><span className="d-narrow">選單裡</span>的色塊可以切換學校主色，整個網站的元件會一起換色。</p>
         </div>
         <div className="d-hero__art eds">
           <div style={{ padding: 20, display: 'grid', gap: 16 }}>
@@ -117,7 +117,7 @@ export function Color() {
   return (
     <Page kicker="基礎 · COLOR" title="色彩與學校主題" lead="顏色分成三組：主色（可以依學校換）、中性色、狀態色（不隨主題改變）。Figma 的樣式名稱和程式的 CSS 變數一一對應。">
       <H2>主色（可換）</H2>
-      <P>用右上角的色塊切換深青藍、墨綠、酒紅三套主題，下面的色票和整個網站會一起換。主色 600 是按鈕與連結，700 是滑過，50／100 是選取的底色。</P>
+      <P>用<span className="d-wide">右上角</span><span className="d-narrow">選單裡</span>的色塊切換深青藍、墨綠、酒紅三套主題，下面的色票和整個網站會一起換。主色 600 是按鈕與連結，700 是滑過，50／100 是選取的底色。</P>
       <Swatches items={ramp('primary', ['50', '100', '200', '500', '600', '700', '800']).map(([n, v]) => [n, v, `--eds-${n}`, n.endsWith('600') ? '白字 7:1' : undefined])} />
       <H2>中性色</H2>
       <P>偏暖的灰，長時間看表格比冷灰舒服。n-400 是表單框線（對白底 3.4:1），n-500 是最淺的文字色（5.2:1）。</P>
