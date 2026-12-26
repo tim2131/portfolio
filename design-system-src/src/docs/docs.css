@@ -80,6 +80,15 @@ a:hover { color: var(--eds-c-amber-725); }
 .d-stage--white { background: var(--eds-c-white); }
 .d-stage--grid { background-image: radial-gradient(circle, var(--eds-c-gray-137) 1px, transparent 1px); background-size: 16px 16px; }
 .d-row { display: flex; flex-wrap: wrap; gap: 12px; align-items: center; }
+/* 範例格線：寬螢幕一排排完，手機改成兩格或一格，不會剩一個掉到下一排 */
+.d-tiles { display: grid; gap: 24px; }
+.d-tiles--3 { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+.d-tiles--4 { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+.d-p--after { margin-top: 16px; }
+@media (max-width: 600px) {
+  .d-tiles--3 { grid-template-columns: minmax(0, 1fr); }
+  .d-tiles--4 { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
 .d-col { display: grid; gap: 16px; }
 .d-code { margin: 0; padding: 16px 20px; background: var(--eds-c-gray-896); color: var(--eds-c-amber-120); font: 13px/1.65 var(--d-mono); overflow-x: auto; white-space: pre; tab-size: 2; }
 .d-code .k { color: var(--eds-c-amber-275); } .d-code .s { color: var(--eds-c-green-259); } .d-code .c { color: var(--eds-c-amber-478); } .d-code .t { color: var(--eds-c-blue-227); }
@@ -268,7 +277,7 @@ a:hover { color: var(--eds-c-amber-725); }
   .d-app__body { padding: 16px; }
   .d-stats-row { grid-template-columns: 1fr; }
   .d-app__top .eds-seg { margin-left: 0; width: 100%; }
-  .d-app__top .eds-seg button { flex: 1; }
+  .d-app__top .eds-seg button { flex: 1; justify-content: center; text-align: center; }
 }
 @media (max-width: 760px) {
   .d-demo__title { display: none; }
