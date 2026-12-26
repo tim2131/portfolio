@@ -85,6 +85,8 @@ a:hover { color: var(--eds-c-amber-725); }
 .d-tiles--3 { grid-template-columns: repeat(3, minmax(0, 1fr)); }
 .d-tiles--4 { grid-template-columns: repeat(4, minmax(0, 1fr)); }
 .d-p--after { margin-top: 16px; }
+/* 整句放在同一行，不要從詞的中間斷開 */
+.d-keep { display: inline-block; }
 @media (max-width: 600px) {
   .d-tiles--3 { grid-template-columns: minmax(0, 1fr); }
   .d-tiles--4 { grid-template-columns: repeat(2, minmax(0, 1fr)); }
@@ -222,7 +224,7 @@ a:hover { color: var(--eds-c-amber-725); }
 .d-foot :focus-visible { outline-color: var(--eds-c-amber-275); }
 .d-foot__in { max-width: 1400px; margin: 0 auto; padding: 56px max(24px, 4vw) 40px; display: grid; grid-template-columns: minmax(0, 1.1fr) minmax(0, 3fr); gap: 48px; }
 .d-foot__brand b { display: block; font-family: var(--d-serif); font-size: 19px; color: var(--eds-c-amber-067); letter-spacing: 0.04em; }
-.d-foot__brand span { display: block; margin-top: 2px; font-family: var(--d-mono); font-size: 10.5px; letter-spacing: 0.18em; color: var(--eds-c-amber-398); }
+.d-foot__brand span:not(.d-keep) { display: block; margin-top: 2px; font-family: var(--d-mono); font-size: 10.5px; letter-spacing: 0.18em; color: var(--eds-c-amber-398); }
 .d-foot__brand p { margin: 14px 0 0; max-width: 34ch; color: var(--eds-c-amber-304); line-height: 1.8; font-size: 13.5px; }
 .d-foot__cols { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 24px; }
 .d-foot__cols h2 { margin: 0 0 10px; font-family: var(--d-mono); font-size: 10.5px; font-weight: 500; letter-spacing: 0.18em; color: var(--eds-c-amber-398); }

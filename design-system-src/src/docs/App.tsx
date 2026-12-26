@@ -120,7 +120,7 @@ export function App() {
           <div className="d-foot__brand">
             <b>教育機構系統設計規範</b>
             <span>EDS · Education Design System</span>
-            <p>給學校與公部門系統用的設計規範與 React 元件庫：申請、審核、表格與狀態。畫面中的人名與資料皆為虛構，以 AI 協作開發。</p>
+            <p>給學校與公部門系統用的設計規範與 React 元件庫：申請、審核、表格與狀態。<span className="d-keep">畫面中的人名與資料皆為虛構，</span><span className="d-keep">以 AI 協作開發。</span></p>
           </div>
           <nav className="d-foot__cols" aria-label="頁尾連結">
             <div><h2>規範</h2><a href="#/principles">設計原則</a><a href="#/a11y">無障礙（AA）</a><a href="#/color">色彩與學校主題</a><a href="#/type">字級</a><a href="#/space">間距、圓角與陰影</a></div>
