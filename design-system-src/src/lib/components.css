@@ -185,9 +185,11 @@
   .eds-table--stack, .eds-table--stack tbody, .eds-table--stack tr, .eds-table--stack td { display: block; width: 100%; }
   .eds-table--stack tr { padding: var(--eds-space-3) var(--eds-space-4); border-bottom: 1px solid var(--eds-n-100); position: relative; }
   .eds-table--stack tbody tr:last-child { border-bottom: 0; }
-  .eds-table--stack td { border: 0; padding: 4px 0; display: grid; grid-template-columns: 6.5em 1fr; gap: var(--eds-space-3); align-items: center; text-align: left !important; }
+  .eds-table--stack td { border: 0; padding: 4px 0; display: grid; grid-template-columns: 6.5em 1fr; gap: 0 var(--eds-space-3); align-items: center; text-align: left !important; }
   .eds-table--stack td::before { content: attr(data-label); color: var(--eds-n-500); font-size: var(--eds-text-xs); font-weight: 500; }
   .eds-table--stack td > * { justify-self: start; }
+  /* 一格有兩行（例如 病假／1 天）時，第二行也放在內容那一欄，不要跑到標籤下面 */
+  .eds-table--stack td:not(.is-primary, .is-actions, .is-check) > * { grid-column: 2; }
   .eds-table--stack td.is-actions > * { justify-self: stretch; }
   .eds-table--stack td.is-check { position: absolute; top: 12px; right: 12px; width: auto; display: block; padding: 0; }
   .eds-table--stack td.is-check::before, .eds-table--stack td.is-primary::before, .eds-table--stack td.is-actions::before { content: none; }
