@@ -105,3 +105,55 @@
   --eds-control-md: 40px;
   --eds-control-lg: 48px;
 }
+
+/* 色票：全站用到的顏色都在這裡，樣式檔只寫 var(--…)。命名：色系-深淺（000 最淺、999 最深），-aNN 是透明度百分比 */
+:root {
+  /* 白 */
+  --eds-c-white: #FFFFFF;
+  --eds-c-white-a12: rgba(255, 255, 255, 0.12);
+  --eds-c-white-a14: rgba(255, 255, 255, 0.14);
+  --eds-c-white-a85: rgba(255, 255, 255, 0.85);
+  --eds-c-white-a86: rgba(255, 255, 255, 0.86);
+  /* 黑 */
+  --eds-c-black-a06: rgba(0, 0, 0, 0.06);
+  --eds-c-black-a20: rgba(0, 0, 0, 0.2);
+  /* 灰階 */
+  --eds-c-gray-033: #FBF8F2;
+  --eds-c-gray-137: #E1DED7;
+  --eds-c-gray-896: #1D1B18;
+  --eds-c-gray-898: #1E1A16;
+  --eds-c-gray-898-a06: rgba(30, 26, 22, 0.06);
+  --eds-c-gray-900: #1C1A17;
+  --eds-c-gray-900-a40: rgba(28, 26, 23, 0.4);
+  --eds-c-gray-900-a42: rgba(28, 26, 23, 0.42);
+  --eds-c-gray-900-a48: rgba(28, 26, 23, 0.48);
+  /* 紅 */
+  --eds-c-red-155: #F0C4BF;
+  --eds-c-red-218: #F2A59D;
+  --eds-c-red-635: #962C24;
+  /* 琥珀 */
+  --eds-c-amber-067: #F4F0E8;
+  --eds-c-amber-067-a94: rgba(244, 240, 232, 0.94);
+  --eds-c-amber-120: #E9E4D8;
+  --eds-c-amber-129: #E9E1D3;
+  --eds-c-amber-176: #D9D4CB;
+  --eds-c-amber-196: #EFD8AB;
+  --eds-c-amber-198: #D8CFC1;
+  --eds-c-amber-275: #E2C790;
+  --eds-c-amber-304: #BFB4A4;
+  --eds-c-amber-398: #A79C8C;
+  --eds-c-amber-478: #8F877B;
+  --eds-c-amber-661-a08: rgba(130, 97, 43, 0.08);
+  --eds-c-amber-725: #6A4F22;
+  --eds-c-amber-759: #5E461D;
+  --eds-c-amber-892-a35: rgba(40, 30, 15, 0.35);
+  --eds-c-amber-949-a45: rgba(20, 14, 6, 0.45);
+  /* 綠 */
+  --eds-c-green-176: #C3E1CD;
+  --eds-c-green-259: #A7D3B0;
+  --eds-c-green-306: #8FD3A8;
+  /* 藍 */
+  --eds-c-blue-145: #C6D7EE;
+  --eds-c-blue-227: #9CC3EE;
+  --eds-c-blue-645: #1F5A96;
+}
