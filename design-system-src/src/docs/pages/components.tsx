@@ -338,7 +338,7 @@ function EmptyDoc() {
   return (
     <Page kicker="元件 · EMPTY STATE" title="空狀態" lead="沒有資料不是錯誤。說明為什麼是空的、下一步可以做什麼；篩選後沒結果，給一顆清除篩選的按鈕。">
       <Demo bg="white" title="三種情境">
-        <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit,minmax(240px,1fr))', gap: 16 }}>
+        <div className="d-tiles d-tiles--3" style={{ gap: 16 }}>
           <Card><EmptyState icon={<IconInbox size={28} />} title="還沒有申請" desc="請假、公假都從這裡申請。" actions={<Button icon={<IconPlus size={16} />}>新增申請</Button>} /></Card>
           <Card><EmptyState icon={<IconInbox size={28} />} title="都處理完了" desc="目前沒有待你審核的申請。" /></Card>
           <Card><EmptyState title="沒有符合條件的申請" desc="試試別的關鍵字，或清除篩選。" actions={<Button variant="secondary">清除篩選</Button>} /></Card>

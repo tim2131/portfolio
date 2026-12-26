@@ -187,7 +187,7 @@ export function Playground() {
     <article className="d-page d-page--wide">
       <p className="d-kicker">示範 · PLAYGROUND</p>
       <h1 className="d-h1">線上試用：請假審核</h1>
-      <p className="d-lead">右上角切換身分，走一次完整流程：學生送出申請 → 導師核准或退回 → 系辦核准。整個畫面都是用這套元件組成的；資料只存在你的瀏覽器，人名與內容皆為虛構。</p>
+      <p className="d-lead">在系統上方切換身分，走一次完整流程：學生送出申請 → 導師核准或退回 → 系辦核准。整個畫面都是用這套元件組成的；資料只存在你的瀏覽器，人名與內容皆為虛構。</p>
       <div className="d-app eds" style={{ marginTop: 28 }}>
         <div className="d-app__top">
           <b>學生請假系統</b>

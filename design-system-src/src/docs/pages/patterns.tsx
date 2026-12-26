@@ -36,7 +36,7 @@ export function ListPattern() {
       <div className="eds" style={{ marginTop: 24 }}>
         <ReviewList rows={SAMPLE} role="tutor" onOpen={(id) => { const l = SAMPLE.find((x) => x.id === id)!; toast({ tone: 'info', text: `（示範）打開${l.name}的${l.type}申請` }) }} onBulk={(ids) => toast({ tone: 'success', text: `（示範）核准 ${ids.length} 筆` })} />
       </div>
-      <P>完整的互動（核准後資料真的會移到下一關）在「線上試用」。</P>
+      <p className="d-p d-p--after">完整的互動（核准後資料真的會移到下一關）在「<a href="#/playground">線上試用</a>」。</p>
     </Page>
   )
 }
@@ -60,8 +60,8 @@ export function Resources() {
   return (
     <Page kicker="資源 · RESOURCES" title="Figma 與程式碼" lead="Figma 元件檔和這個網站用的是同一套數值：色彩、字級、間距是 Figma 變數，也是同名的 CSS 變數；元件做成 Figma 變體。">
       <H2>Figma 元件檔</H2>
-      <P>內容：設計變數（色彩 54 個，含三套學校主題色盤；間距、圓角、控制高度、字級 23 個）、文字與陰影樣式、元件庫（9 組元件、76 個變體，全部綁定變數），以及這個網站的桌機與手機畫面各 30 張，已接好原型連線。</P>
-      <p className="d-p" id="figma-link"><a href="https://www.figma.com/design/s5AxDi1WRVVJbPdfWGSEA5/" target="_blank" rel="noopener noreferrer">打開 Figma 設計檔 ↗</a>　·　<a href="https://www.figma.com/proto/s5AxDi1WRVVJbPdfWGSEA5/?node-id=4-1955&starting-point-node-id=4%3A1955&scaling=scale-down-width&content-scaling=fixed&hide-ui=1" target="_blank" rel="noopener noreferrer">播放原型 ↗</a></p>
+      <P>內容：設計變數（色彩 54 個，含三套學校主題色盤；間距、圓角、控制高度、字級 23 個）、文字與陰影樣式、元件庫（9 組元件、76 個變體，全部綁定變數），以及這個網站的桌機、平板、手機畫面，都接好了原型連線。</P>
+      <p className="d-p" id="figma-link"><a href="https://www.figma.com/design/s5AxDi1WRVVJbPdfWGSEA5/" target="_blank" rel="noopener noreferrer">打開 Figma 設計檔 ↗</a>　·　<a href="https://www.figma.com/proto/s5AxDi1WRVVJbPdfWGSEA5/?node-id=36-299&starting-point-node-id=36%3A299&scaling=scale-down-width&content-scaling=fixed&hide-ui=1" target="_blank" rel="noopener noreferrer">播放原型 ↗</a></p>
       <H2>在專案裡使用</H2>
       <pre className="d-code"><code>{`import { Button, Field, TextInput, StatusTag, DataTable } from './eds'
 import './eds/tokens.css'

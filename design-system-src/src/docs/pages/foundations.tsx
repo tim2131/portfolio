@@ -176,17 +176,17 @@ export function Space() {
       </Demo>
       <H2>圓角</H2>
       <Demo>
-        <div className="d-row" style={{ gap: 24 }}>
+        <div className="d-tiles d-tiles--4">
           {[['sm', '4px', '核取方塊'], ['md', '6px', '按鈕、輸入框'], ['lg', '10px', '卡片、表格、對話框'], ['full', '999px', '狀態標籤']].map(([k, v, u]) => (
-            <div key={k} style={{ textAlign: 'center', fontSize: 13 }}><div style={{ width: 96, height: 64, background: '#fff', border: '1px solid var(--eds-n-300)', borderRadius: `var(--eds-radius-${k})`, marginBottom: 8 }} /><b>{k}</b> · {v}<br /><span style={{ color: 'var(--eds-n-500)' }}>{u}</span></div>
+            <div key={k} style={{ textAlign: 'center', fontSize: 13 }}><div style={{ width: 96, height: 64, margin: '0 auto 8px', background: 'var(--eds-n-0)', border: '1px solid var(--eds-n-300)', borderRadius: `var(--eds-radius-${k})` }} /><b>{k}</b> · {v}<br /><span style={{ color: 'var(--eds-n-500)' }}>{u}</span></div>
           ))}
         </div>
       </Demo>
       <H2>陰影</H2>
       <Demo bg="grid">
-        <div className="d-row" style={{ gap: 28 }}>
+        <div className="d-tiles d-tiles--3">
           {[['sm', '卡片'], ['md', '浮動選單'], ['lg', '對話框、提示']].map(([k, u]) => (
-            <div key={k} style={{ width: 150, height: 90, background: '#fff', borderRadius: 10, boxShadow: `var(--eds-shadow-${k})`, display: 'grid', placeContent: 'center', textAlign: 'center', fontSize: 13 }}><b>shadow-{k}</b><span style={{ color: 'var(--eds-n-500)' }}>{u}</span></div>
+            <div key={k} style={{ height: 90, background: 'var(--eds-n-0)', borderRadius: 'var(--eds-radius-lg)', boxShadow: `var(--eds-shadow-${k})`, display: 'grid', placeContent: 'center', textAlign: 'center', fontSize: 13 }}><b>shadow-{k}</b><span style={{ color: 'var(--eds-n-500)' }}>{u}</span></div>
           ))}
         </div>
       </Demo>
