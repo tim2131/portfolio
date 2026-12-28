@@ -1,5 +1,5 @@
 // 案例頁：把案例資料排成「這是什麼、我負責什麼、成果 → 問題／做法／結果 → 三個設計決定 → 流程與架構 → 主要畫面」。
-// 內容在 assets/cases.js，外觀在 assets/case-page.css；這裡只管結構、頁籤和看大圖
+// 內容在 assets/cases.js，外觀在 assets/case-page.css；這裡只管結構、頁籤和看大圖。首頁的證書看大圖也在這裡（最下面）
 ;(() => {
   const E = (s) => String(s ?? '').replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[c])
   const V = '2'
@@ -12,7 +12,7 @@
 
   function html(d, next) {
     const c = window.CASES[d.slug]
-    const links = [[d.prototypeUrl, '試用上線網站 ↗'], [d.figmaProtoUrl, 'Figma 原型 ↗'], [d.figmaUrl, '設計稿 ↗'], [d.proposalUrl, '企劃書 PDF ↓']].filter((x) => x[0])
+    const links = [[d.prototypeUrl, '試用上線網站 ↗'], [d.adminUrl, '一鍵進後台 ↗'], [d.figmaProtoUrl, 'Figma 原型 ↗'], [d.figmaUrl, '設計稿 ↗'], [d.proposalUrl, '企劃書 PDF ↓']].filter((x) => x[0])
     const old = (t) => (d.screens || []).find((x) => x.title.replace(/\s/g, '').includes(t.replace(/\s/g, '')))?.note
     const arch = [...(d.arch || []).map((a) => [a.title, a]), ...(d.archRoles || []).map((r) => [r.role.replace(/（.*）/, ''), { ...r, note: r.who }])].sort((a, b) => (b[0] === '使用者流程') - (a[0] === '使用者流程'))
     const roles = [...new Set(c.shots.map((s) => s[3]))]
@@ -73,4 +73,15 @@ ${d.disclaimer ? `<p class="s note">${E(d.disclaimer)}</p>` : '<div class="note"
     })
   }
   window.CasePage = { html, bind }
+
+  // 首頁「學習與證書」：點證書看大圖
+  document.addEventListener('click', (e) => {
+    const b = e.target.closest('[data-cert]'); if (!b) return
+    const d = document.createElement('dialog')
+    d.className = 'cp-box cert-box'; d.setAttribute('aria-label', '看大圖')
+    d.innerHTML = `<div class="pic"><img src="${E(b.dataset.cert)}" alt="${E(b.querySelector('img').alt)}"></div><div class="cap"><div><h3>${E(b.getAttribute('aria-label').replace('放大：', ''))}</h3></div><button type="button" aria-label="關閉">✕</button></div>`
+    d.addEventListener('click', (x) => { if (x.target === d || x.target.closest('button')) d.close() })
+    d.addEventListener('close', () => { d.remove(); b.focus() })
+    document.body.append(d); d.showModal()
+  })
 })()

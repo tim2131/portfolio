@@ -12,7 +12,12 @@
 | `index.html` | 入口 |
 | `assets/` | 打包後的 JS／CSS |
 | `covers/` | 各案例封面 |
-| `cases/` | 各案例畫面截圖（`camp5/` 森活營家、`sched/` 智慧排課與分班系統、`E*` 英語 App） |
+| `cases/` | 各案例畫面：`v2/<代號>/` 主要畫面與三個設計決定，`arch/` 流程與架構圖 |
+| `art/`、`screens/` | 首頁卡片與 3D 展示廳用的畫面 |
+| `certs/` | 首頁「學習與證書」的證書圖 |
+| `src/` | 3D 展示廳原始碼 |
+
+新增一件作品：文案寫在 `assets/cases.js`，基本資料與連結寫在 `assets/index-camp5a.js` 的作品清單，展示廳位置寫在 `assets/hall.json`，圖放進上面的資料夾。
 
 ## 本機預覽
 

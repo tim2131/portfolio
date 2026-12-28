@@ -13,6 +13,8 @@
      "slug": "english-test-app",
      "device": "app"
     },
+    "highschool-website",
+    "accounting-website",
     "design-system"
    ]
   },
@@ -91,6 +93,22 @@
    "screens/eds-04.jpg",
    "screens/eds-05.jpg",
    "screens/eds-06.jpg"
+  ],
+  "highschool-website": [
+   "screens/hc-01.jpg",
+   "screens/hc-02.jpg",
+   "screens/hc-03.jpg",
+   "screens/hc-04.jpg",
+   "screens/hc-05.jpg",
+   "screens/hc-06.jpg"
+  ],
+  "accounting-website": [
+   "screens/cy-01.jpg",
+   "screens/cy-02.jpg",
+   "screens/cy-03.jpg",
+   "screens/cy-04.jpg",
+   "screens/cy-05.jpg",
+   "screens/cy-06.jpg"
   ]
  },
  "_海報範例": {
@@ -111,6 +129,8 @@
   "cyber-academy": "art/cyber.jpg",
   "zhuzhan-cms": "art/zhuzhan.jpg",
   "8bit-toys": "art/8bit.jpg?v=3",
-  "design-system": "art/eds.jpg?v=1"
+  "design-system": "art/eds.jpg?v=1",
+  "highschool-website": "art/hc.jpg",
+  "accounting-website": "art/cy.jpg"
  }
 }

@@ -450,7 +450,7 @@ class Hall3D {
     img.onload = () => { const cv = aboutTex.image; const g = cv.getContext('2d'); g.clearRect(0, 0, cv.width, cv.height); drawAbout(img)(g, cv.width, cv.height); aboutTex.needsUpdate = true; if (this.shadowDone) this.renderer.shadowMap.needsUpdate = true }
     img.src = 'brand/stag.svg?v=3'
     // 展區導覽只放作品的中文名（「築站 ZHUZHAN CMS」→「築站」），字放大後一行放得下
-    const shortName = t => { t = String(t || '').replace(/\s+/g, ' ').trim(); const m = t.match(/^(.*[\u3400-\u9FFF])/); return m && m[1].length >= 2 ? m[1].trim() : t }
+    const shortName = t => { t = String(t || '').replace(/\s+/g, ' ').replace(/ WordPress /, '').trim(); const m = t.match(/^(.*[\u3400-\u9FFF])/); return m && m[1].length >= 2 ? m[1].trim() : t }
     // 右：展區導覽（依實際展區自動列出）
     const guideTex = canvasTex(Math.round(PW * K), Math.round(PH * K), fit((c, w, h) => {
       base(c, w, h)
@@ -459,7 +459,7 @@ class Hall3D {
       const zs = this.plan.filter(zn => zn.items.length).slice(0, 3)
       let ZH = 150, IH = 88, GAP = 84   // 行距拉開，字不擠
       // 第一行到最後一行的高度；作品變多時等比縮小行距，最後一行一定離下緣的金框有距離
-      const span = () => zs.reduce((a, zn) => a + ZH + Math.min(5, zn.items.length) * IH, 0) + GAP * (zs.length - 1) - IH
+      const span = () => zs.reduce((a, zn) => a + ZH + Math.min(6, zn.items.length) * IH, 0) + GAP * (zs.length - 1) - IH
       const TOP = 468, BOTTOM = 1304, k = Math.min(1, (BOTTOM - TOP) / span())
       ZH *= k; IH *= k; GAP *= k
       let y = TOP + Math.max(0, (BOTTOM - TOP - span()) / 2)
@@ -470,7 +470,7 @@ class Hall3D {
         c.fillStyle = '#C9BCA6'; c.font = `500 34px ${MONO}`; c.fillText(`${zn.en || ''} · ${zn.items.length}`, 232, y + 52)
         y += ZH
         c.fillStyle = '#F1E7D0'; c.font = `500 52px ${SANS}`
-        for (const it of zn.items.slice(0, 5)) { const t = shortName(it.title); c.fillText('・' + (t.length > 11 ? t.slice(0, 11) + '…' : t), 200, y); y += IH }
+        for (const it of zn.items.slice(0, 6)) { const t = shortName(it.title); c.fillText('・' + (t.length > 11 ? t.slice(0, 11) + '…' : t), 200, y); y += IH }
         y += GAP
       }
       c.textAlign = 'center'
