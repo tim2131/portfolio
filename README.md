@@ -13,11 +13,11 @@
 | `assets/` | 打包後的 JS／CSS |
 | `covers/` | 各案例封面 |
 | `cases/` | 各案例畫面：`v2/<代號>/` 主要畫面與三個設計決定，`arch/` 流程與架構圖 |
-| `art/`、`screens/` | 首頁卡片與 3D 展示廳用的畫面 |
+| `art/`、`screens/` | 首頁卡片與 3D 展示廳用的畫面；網站讀 `.webp`，同名的 `.jpg` 是原圖 |
 | `certs/` | 首頁「學習與證書」的證書圖 |
 | `src/` | 3D 展示廳原始碼 |
 
-新增一件作品：文案寫在 `assets/cases.js`，基本資料與連結寫在 `assets/index-camp5a.js` 的作品清單，展示廳位置寫在 `assets/hall.json`，圖放進上面的資料夾。
+新增一件作品：文案寫在 `assets/cases.js`，基本資料與連結寫在 `assets/index-camp5a.js` 的作品清單，展示廳位置寫在 `assets/hall.json`，圖放進上面的資料夾。Figma 播放模式的起點編號（桌機、平板、手機）在 `assets/cases.js` 最下面的 `FIGMA_START`。
 
 ## 本機預覽
 

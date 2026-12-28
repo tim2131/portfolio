@@ -39,76 +39,76 @@
  ],
  "screens": {
   "camp5-remake": [
-   "screens/camp5-01.jpg",
-   "screens/camp5-02.jpg",
-   "screens/camp5-03.jpg",
-   "screens/camp5-04.jpg",
-   "screens/camp5-05.jpg",
-   "screens/camp5-06.jpg"
+   "screens/camp5-01.webp",
+   "screens/camp5-02.webp",
+   "screens/camp5-03.webp",
+   "screens/camp5-04.webp",
+   "screens/camp5-05.webp",
+   "screens/camp5-06.webp"
   ],
   "smart-scheduling": [
-   "screens/sched-01.jpg",
-   "screens/sched-02.jpg",
-   "screens/sched-03.jpg",
-   "screens/sched-04.jpg",
-   "screens/sched-05.jpg",
-   "screens/sched-06.jpg"
+   "screens/sched-01.webp",
+   "screens/sched-02.webp",
+   "screens/sched-03.webp",
+   "screens/sched-04.webp",
+   "screens/sched-05.webp",
+   "screens/sched-06.webp"
   ],
   "english-test-app": [
-   "screens/english-01.jpg",
-   "screens/english-02.jpg",
-   "screens/english-03.jpg",
-   "screens/english-04.jpg",
-   "screens/english-05.jpg",
-   "screens/english-06.jpg"
+   "screens/english-01.webp",
+   "screens/english-02.webp",
+   "screens/english-03.webp",
+   "screens/english-04.webp",
+   "screens/english-05.webp",
+   "screens/english-06.webp"
   ],
   "cyber-academy": [
-   "screens/cyber-01.jpg",
-   "screens/cyber-02.jpg",
-   "screens/cyber-03.jpg",
-   "screens/cyber-04.jpg",
-   "screens/cyber-05.jpg",
-   "screens/cyber-06.jpg"
+   "screens/cyber-01.webp",
+   "screens/cyber-02.webp",
+   "screens/cyber-03.webp",
+   "screens/cyber-04.webp",
+   "screens/cyber-05.webp",
+   "screens/cyber-06.webp"
   ],
   "zhuzhan-cms": [
-   "screens/zhuzhan-01.jpg",
-   "screens/zhuzhan-02.jpg",
-   "screens/zhuzhan-03.jpg",
-   "screens/zhuzhan-04.jpg",
-   "screens/zhuzhan-05.jpg",
-   "screens/zhuzhan-06.jpg"
+   "screens/zhuzhan-01.webp",
+   "screens/zhuzhan-02.webp",
+   "screens/zhuzhan-03.webp",
+   "screens/zhuzhan-04.webp",
+   "screens/zhuzhan-05.webp",
+   "screens/zhuzhan-06.webp"
   ],
   "8bit-toys": [
-   "screens/8bit-01.jpg",
-   "screens/8bit-02.jpg",
-   "screens/8bit-03.jpg",
-   "screens/8bit-04.jpg",
-   "screens/8bit-05.jpg",
-   "screens/8bit-06.jpg"
+   "screens/8bit-01.webp",
+   "screens/8bit-02.webp",
+   "screens/8bit-03.webp",
+   "screens/8bit-04.webp",
+   "screens/8bit-05.webp",
+   "screens/8bit-06.webp"
   ],
   "design-system": [
-   "screens/eds-01.jpg",
-   "screens/eds-02.jpg",
-   "screens/eds-03.jpg",
-   "screens/eds-04.jpg",
-   "screens/eds-05.jpg",
-   "screens/eds-06.jpg"
+   "screens/eds-01.webp",
+   "screens/eds-02.webp",
+   "screens/eds-03.webp",
+   "screens/eds-04.webp",
+   "screens/eds-05.webp",
+   "screens/eds-06.webp"
   ],
   "highschool-website": [
-   "screens/hc-01.jpg",
-   "screens/hc-02.jpg",
-   "screens/hc-03.jpg",
-   "screens/hc-04.jpg",
-   "screens/hc-05.jpg",
-   "screens/hc-06.jpg"
+   "screens/hc-01.webp",
+   "screens/hc-02.webp",
+   "screens/hc-03.webp",
+   "screens/hc-04.webp",
+   "screens/hc-05.webp",
+   "screens/hc-06.webp"
   ],
   "accounting-website": [
-   "screens/cy-01.jpg",
-   "screens/cy-02.jpg",
-   "screens/cy-03.jpg",
-   "screens/cy-04.jpg",
-   "screens/cy-05.jpg",
-   "screens/cy-06.jpg"
+   "screens/cy-01.webp",
+   "screens/cy-02.webp",
+   "screens/cy-03.webp",
+   "screens/cy-04.webp",
+   "screens/cy-05.webp",
+   "screens/cy-06.webp"
   ]
  },
  "_海報範例": {
@@ -123,14 +123,14 @@
   "to": "#/case/xxx（可省略）"
  },
  "art": {
-  "camp5-remake": "art/camp5.jpg",
-  "smart-scheduling": "art/sched.jpg",
-  "english-test-app": "art/english.jpg",
-  "cyber-academy": "art/cyber.jpg",
-  "zhuzhan-cms": "art/zhuzhan.jpg",
-  "8bit-toys": "art/8bit.jpg?v=3",
-  "design-system": "art/eds.jpg?v=1",
-  "highschool-website": "art/hc.jpg",
-  "accounting-website": "art/cy.jpg"
+  "camp5-remake": "art/camp5.webp",
+  "smart-scheduling": "art/sched.webp",
+  "english-test-app": "art/english.webp",
+  "cyber-academy": "art/cyber.webp",
+  "zhuzhan-cms": "art/zhuzhan.webp",
+  "8bit-toys": "art/8bit.webp",
+  "design-system": "art/eds.webp",
+  "highschool-website": "art/hc.webp",
+  "accounting-website": "art/cy.webp"
  }
 }

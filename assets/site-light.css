@@ -140,6 +140,9 @@ article .arch-who{display:block}
 .cert p{margin:0 0 8px;font-size:16px;line-height:1.75}
 .cert p b{color:var(--accent);margin-right:.8em}
 .cert a{display:inline-block;padding:8px 0;color:var(--accent);font-weight:700;text-underline-offset:4px;text-decoration:underline}
-.cert-box{max-width:min(1100px,94vw)}
-.cert-box .cap{min-height:0}
+/* 證書大圖：整張一次看完，不用在彈窗裡捲動 */
+.cp-box.cert-box{width:fit-content;max-width:96vw}
+.cp-box.cert-box .pic{max-height:none;overflow:visible}
+.cp-box.cert-box .pic img{width:auto;max-width:96vw;max-height:calc(94dvh - 70px)}
+.cp-box.cert-box .cap{min-height:0}
 @media (max-width:720px){.certs{grid-template-columns:minmax(0,1fr)}.cert-im{padding:8px}}

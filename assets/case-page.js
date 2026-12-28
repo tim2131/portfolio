@@ -10,9 +10,18 @@
   const tabs = (label, list) =>
     `<div class="cp-tabs" role="tablist" aria-label="${label}">${list.map((t, i) => `<button type="button" role="tab" aria-selected="${!i}" tabindex="${i ? -1 : 0}" data-k="${E(t)}">${E(t)}</button>`).join('')}</div>`
 
+  // 依螢幕寬度換成桌機、平板或手機版的 Figma 起點（編號在 assets/cases.js 最下面）
+  const proto = (d) => {
+    const w = innerWidth, s = (window.FIGMA_START || {})[d.slug]?.[w <= 600 ? 2 : w <= 1100 ? 1 : 0]
+    if (!d.figmaProtoUrl || !s) return d.figmaProtoUrl
+    const u = new URL(d.figmaProtoUrl)
+    u.searchParams.set('page-id', s[0]); u.searchParams.set('node-id', s[1].replace(':', '-')); u.searchParams.set('starting-point-node-id', s[1])
+    return u.href
+  }
+
   function html(d, next) {
     const c = window.CASES[d.slug]
-    const links = [[d.prototypeUrl, '試用上線網站 ↗'], [d.adminUrl, '一鍵進後台 ↗'], [d.figmaProtoUrl, 'Figma 原型 ↗'], [d.figmaUrl, '設計稿 ↗'], [d.proposalUrl, '企劃書 PDF ↓']].filter((x) => x[0])
+    const links = [[d.prototypeUrl, '試用上線網站 ↗'], [d.adminUrl, '一鍵進後台 ↗'], [proto(d), 'Figma 原型 ↗'], [d.figmaUrl, '設計稿 ↗'], [d.proposalUrl, '企劃書 PDF ↓']].filter((x) => x[0])
     const old = (t) => (d.screens || []).find((x) => x.title.replace(/\s/g, '').includes(t.replace(/\s/g, '')))?.note
     const arch = [...(d.arch || []).map((a) => [a.title, a]), ...(d.archRoles || []).map((r) => [r.role.replace(/（.*）/, ''), { ...r, note: r.who }])].sort((a, b) => (b[0] === '使用者流程') - (a[0] === '使用者流程'))
     const roles = [...new Set(c.shots.map((s) => s[3]))]
