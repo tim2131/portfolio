@@ -1,0 +1,24 @@
+# 用網頁上傳壓縮檔時，自動解開並提交（bundle-*.zip → 專案檔案）
+name: 解開上傳的壓縮檔
+on:
+  push:
+    branches: [main]
+    paths: ['bundle-*.zip']
+permissions:
+  contents: write
+jobs:
+  unpack:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v5
+      - name: 解開並提交
+        run: |
+          set -e
+          [ -f bundle-del.txt ] && xargs -r git rm -rq --ignore-unmatch < bundle-del.txt || true
+          for z in bundle-*.zip; do unzip -oq "$z"; git rm -q --cached "$z"; rm "$z"; done
+          msg=$(git log -1 --format=%B)
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add -A
+          git commit -qm "$msg" || exit 0
+          git push
