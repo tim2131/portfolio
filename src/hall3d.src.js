@@ -439,7 +439,7 @@ class Hall3D {
       head(c, w, 'ABOUT THE EXHIBITION', '展覽介紹', 350)
       // 內文改成短句、加大字級：每行不超過 10 個字
       c.fillStyle = '#F1E7D0'; c.font = `500 60px ${SANS}`
-      ;[`${'零一二三四五六七八九十'[total] || total + ' '}件可操作的作品`, '從問題、研究、設計', '一路做到上線', '＋三年專案全紀錄'].forEach((t, i) => c.fillText(t, w / 2, 668 + i * 92))
+      ;[`${'零一二三四五六七八九十'[total] || total + ' '}件可操作的作品`, '從問題、研究、設計', '一路做到上線', '加上三年專案全紀錄'].forEach((t, i) => c.fillText(t, w / 2, 668 + i * 92))
       c.fillStyle = 'rgba(201,168,106,.35)'; c.fillRect(140, 1046, w - 280, 2)
       c.fillStyle = '#C9BCA6'; c.font = `500 38px ${MONO}`; c.fillText('CURATED & DESIGNED BY', w / 2, 1124)
       c.fillStyle = '#F1E7D0'; c.font = `700 70px ${SERIF}`; c.fillText('蔡 岳 樺', w / 2, 1214)
