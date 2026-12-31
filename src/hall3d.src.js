@@ -50,7 +50,7 @@ const GUIDE = {
     hint: `${KB('滾輪')} 或 ${KB('↓')} 往前走<i></i>${KB('←')}${KB('→')} 換作品<i></i>點畫作看作品<i></i>${KB('?')} 操作說明`,
     free: `${KB('W')}${KB('A')}${KB('S')}${KB('D')} 移動<i></i>拖曳滑鼠轉頭<i></i>${KB('Shift')} 走快<i></i>${KB('F')} 或 ${KB('Esc')} 回到導覽`,
     tour: [[`滾輪往下、${KB('↓')} 或 ${KB('W')}`, '往前走，會停在每件作品前'], [`滾輪往上、${KB('↑')} 或 ${KB('S')}`, '往回走'], [`${KB('←')} ${KB('→')} 或 ${KB('A')} ${KB('D')}`, '上一件／下一件作品'],
-      [`點畫作、${KB('Enter')}`, '進入這件作品'], ['點右側展區導覽', '直接跳到那件作品'], [`${KB('F')} 或「自由走動」`, '自己走動逛展'], [`${KB('Esc')} 或「略過展示廳」`, '直接看作品列表']],
+      [`點畫作、${KB('Enter')}`, '進入這件作品'], ['點右側展區導覽', '直接跳到那件作品'], [`${KB('M')}、「選單」或滑鼠移到最上面`, '叫出網站選單'], [`${KB('F')} 或「自由走動」`, '自己走動逛展'], [`${KB('Esc')} 或「略過展示廳」`, '直接看作品列表']],
     walk: [[`${KB('W')}${KB('A')}${KB('S')}${KB('D')} 或方向鍵`, '前後左右走'], ['按住滑鼠拖曳', '轉頭看四周'], [`按住 ${KB('Shift')}`, '走快一點'], ['滾輪', '往前／往後走'],
       [`點畫作、${KB('Enter')}`, '進入面前的作品'], ['點右側展區導覽', '走到那件作品前'], [`${KB('F')} 或 ${KB('Esc')}`, '回到導覽']],
   },
@@ -59,7 +59,7 @@ const GUIDE = {
     hint: '上下滑動換作品<i></i>點畫作看作品<i></i>點右側導覽跳到作品',
     free: '拖曳左下搖桿移動<i></i>在畫面上拖曳轉頭<i></i>點畫作看作品',
     tour: [['往上滑（或往左滑）', '下一件作品'], ['往下滑（或往右滑）', '上一件作品'], ['點畫作或「進入這件作品」', '進入這件作品'], ['點右側展區導覽', '直接跳到那件作品'],
-      ['看完最後一件再往上滑', '到作品列表'], ['「自由走動」', '自己走動逛展'], [`接上鍵盤：${KB('←')} ${KB('→')}、${KB('Enter')}`, '換作品、進入作品']],
+      ['點左上角「選單」', '叫出網站選單'], ['看完最後一件再往上滑', '到作品列表'], ['「自由走動」', '自己走動逛展'], [`接上鍵盤：${KB('←')} ${KB('→')}、${KB('Enter')}`, '換作品、進入作品']],
     walk: [['拖曳左下搖桿', '往搖桿的方向走'], ['在畫面上拖曳', '轉頭看四周'], ['點畫作', '進入面前的作品'], ['點右側展區導覽', '走到那件作品前'], ['「回到導覽」', '回到導覽'],
       [`接上鍵盤：${KB('W')}${KB('A')}${KB('S')}${KB('D')}`, '移動（F 或 Esc 回到導覽）']],
   },
@@ -68,7 +68,7 @@ const GUIDE = {
     hint: '上滑下一件<i></i>下滑上一件<i></i>點畫作看作品',
     free: '拖曳搖桿移動<i></i>拖曳畫面轉頭',
     tour: [['往上滑（或往左滑）', '下一件作品'], ['往下滑（或往右滑）', '上一件作品'], ['點畫作或「進入這件作品」', '進入這件作品'], ['點右側圓點', '直接跳到那件作品'],
-      ['看完最後一件再往上滑', '到作品列表'], ['「自由走動」', '自己走動逛展'], ['「略過展示廳」', '直接看作品列表']],
+      ['點左上角「選單」', '叫出網站選單'], ['看完最後一件再往上滑', '到作品列表'], ['「自由走動」', '自己走動逛展'], ['「略過展示廳」', '直接看作品列表']],
     walk: [['拖曳左下搖桿', '往搖桿的方向走'], ['在畫面上拖曳', '轉頭看四周'], ['點畫作', '進入面前的作品'], ['點右側圓點', '走到那件作品前'], ['「回到導覽」', '回到導覽']],
   },
 }
@@ -439,7 +439,7 @@ class Hall3D {
       head(c, w, 'ABOUT THE EXHIBITION', '展覽介紹', 350)
       // 內文改成短句、加大字級：每行不超過 10 個字
       c.fillStyle = '#F1E7D0'; c.font = `500 60px ${SANS}`
-      ;[`${'零一二三四五六七八九十'[total] || total + ' '}件可操作的作品`, '從問題、研究、設計', '一路做到上線', '加上三年專案全紀錄'].forEach((t, i) => c.fillText(t, w / 2, 668 + i * 92))
+      ;[`${'零一二三四五六七八九十'[total] || total + ' '}件可操作的作品`, '從問題、研究、設計', '一路做到上線', '加上參與專案全紀錄'].forEach((t, i) => c.fillText(t, w / 2, 668 + i * 92))
       c.fillStyle = 'rgba(201,168,106,.35)'; c.fillRect(140, 1046, w - 280, 2)
       c.fillStyle = '#C9BCA6'; c.font = `500 38px ${MONO}`; c.fillText('CURATED & DESIGNED BY', w / 2, 1124)
       c.fillStyle = '#F1E7D0'; c.font = `700 70px ${SERIF}`; c.fillText('蔡 岳 樺', w / 2, 1214)
@@ -589,7 +589,7 @@ class Hall3D {
     const s = this.scene
     this.hits = []; this.screens = []
     const total = this.plan.reduce((a, zn) => a + zn.items.length, 0)
-    this.stations = [{ kind: 'title', kicker: '大門', title: '蔡岳樺 作品展', blurb: `${total} 件作品，加上三年參與過的專案全紀錄。` }]
+    this.stations = [{ kind: 'title', kicker: '大門', title: '蔡岳樺 作品展', blurb: `${total} 件作品，加上參與過的專案全紀錄。` }]
     for (const zone of this.plan) {
       // 第一個展區用天花板吊牌；之後的展區是另一個展廳：隔間門楣上直接掛展廳名牌
       if (zone !== this.plan[0]) this.hallGate(zone); else this.zoneSign(zone)
@@ -912,10 +912,10 @@ class Hall3D {
       c.fillStyle = gr; c.fillRect(0, 0, w, h)
       c.strokeStyle = 'rgba(201,168,106,.35)'; c.lineWidth = 3; c.strokeRect(60, 60, w - 120, h - 120)
       c.fillStyle = C.accent; c.font = `500 44px ${MONO}`; c.fillText('RECORD · 參與專案全紀錄', 150, 210)
-      const big = get(1, { v: '55+', k: '套系統與網站' })
+      const big = get(1, { v: '', k: '套系統與網站' })
       c.fillStyle = '#E2C790'; c.font = `700 520px ${SERIF}`; c.fillText(big.v, 140, 760)
       c.fillStyle = '#E9DEC5'; c.font = `700 92px ${SERIF}`; c.fillText(big.k, 160, 900)
-      const rest = [get(0, { v: '21', k: '所大專院校' }), get(2, { v: '8', k: '個政府與法人單位' }), get(3, { v: '3', k: '年實務經驗' })]
+      const rest = [0, 2, 3].map(i => get(i, { v: '', k: '' }))
       rest.forEach((r, k) => {
         const x = 150 + k * 700
         c.fillStyle = 'rgba(201,168,106,.5)'; c.fillRect(x, 1040, 560, 2)
@@ -929,8 +929,8 @@ class Hall3D {
     panel.position.z = 0.03; panel.castShadow = true; panel.receiveShadow = true; g.add(panel)
     s.add(g)
     for (const x of [-1.1, 1.1]) this.spot([x, H - 0.05, Z1 + 2.2], [x * 0.7, 1.9, Z1], 40, 0.42, x < 0)
-    this.hits.push({ mesh: panel, group: g, to: '#record', i: 4 })
-    this.stations.push({ kind: 'record', kicker: '實績', title: '參與專案全紀錄', blurb: `合作過 ${get(0, { v: '21' }).v} 所大專院校，也做過政府和法人單位的案子，三年下來共 ${get(1, { v: '55+' }).v} 套系統與網站。`, to: '#record', pos: new THREE.Vector3(0, EYE, Z1 + 4.6), look: new THREE.Vector3(0, 1.8, Z1), art: new THREE.Vector3(0, 1.9, Z1) })
+    this.hits.push({ mesh: panel, group: g, to: '#record', i: this.stations.length })
+    this.stations.push({ kind: 'record', kicker: '實績', title: '參與專案全紀錄', blurb: window.RECORD ? window.RECORD.line : '', to: '#record', pos: new THREE.Vector3(0, EYE, Z1 + 4.6), look: new THREE.Vector3(0, 1.8, Z1), art: new THREE.Vector3(0, 1.9, Z1) })
   }
 
   // ── 導覽路線 ───────────────────────────────────────
@@ -944,8 +944,9 @@ class Hall3D {
     // 入口：螢幕比較方的時候往後站一點，兩塊牌子完整入鏡，也不會跟右側導覽的小點疊在一起
     if (asp >= 1.2) st[0].pos.z = clamp(4.15 + 3.66 / (asp * Math.tan(26 * Math.PI / 180)), 8.3, 8.92)
     const D = asp < 0.8 ? 6.3 : asp < 1.2 ? 4.9 : 4.1
-    st.forEach(c => { if (c.kind === 'case') { c.pos = V(c.art.x - c.side * D, EYE, c.art.z + (c.side < 0 ? -1 : 1) * 0.1); c.look = V(c.art.x, asp < 0.8 ? 1.4 : 1.5, c.art.z + (c.side < 0 ? -1 : 1) * 0.12) } })
-    const rec = st.find(x => x.kind === 'record'); if (rec) { rec.pos = V(0, EYE, Z1 + (asp < 0.8 ? 6.4 : 4.6)) }
+    st.forEach(c => { if (c.kind === 'case') { const v = this.caseView(c, D, asp), dz = c.side < 0 ? -1 : 1, y0 = asp < 0.8 ? 1.4 : 1.5; c.pos = V(c.art.x - c.side * v.d, EYE - (y0 - v.y), c.art.z + dz * 0.1); c.look = V(c.art.x, v.y, c.art.z + dz * 0.12) } })
+    const rec = st.find(x => x.kind === 'record')
+    if (rec) { const v = this.recordView(asp); rec.pos = V(v.x, v.y, Z1 + v.d); rec.look = V(v.x, v.y, Z1) }
     // 關鍵影格：站點（停留）與過場點
     const K = [
       { p: st[0].pos, l: st[0].look, s: 0 },
@@ -968,7 +969,7 @@ class Hall3D {
         prev = c
       })
     }
-    if (rec) { K.push({ p: V(0, EYE, rec.pos.z + 3.2), l: V(0, 1.8, Z1) }); K.push({ p: rec.pos, l: rec.look, s: st.indexOf(rec) }) }
+    if (rec) { K.push({ p: V(0, EYE, Math.max(rec.pos.z, Z1 + 4.6) + 3.2), l: V(0, 1.8, Z1) }); K.push({ p: rec.pos, l: rec.look, s: st.indexOf(rec) }) }
     this.K = K
     this.curveP = new THREE.CatmullRomCurve3(K.map(k => k.p), false, 'catmullrom', 0.35)
     this.curveL = new THREE.CatmullRomCurve3(K.map(k => k.l), false, 'catmullrom', 0.35)
@@ -986,10 +987,52 @@ class Hall3D {
     this.stops = segs.filter(s => s.hold !== undefined).map(s => ({ u: (s.a + s.b) / 2, st: K[s.hold].s, gate: K[s.hold].gate }))
     this.u = 0; this.uT = 0
   }
+  // 說明卡的文字
+  fillCard(el, st) {
+    el.querySelector('.k').textContent = st.kicker
+    // 中英並列的作品名（8 Bit 玩具 8 BIT TOYS、築站 ZHUZHAN CMS）：英文另起一行小字，標題不會斷在奇怪的地方
+    const h2 = el.querySelector('h2'), tm = /^(.*[\u3400-\u9fff])\s+([A-Z0-9][A-Z0-9 .&-]+)$/.exec(st.title || '')
+    if (tm) { h2.textContent = tm[1]; const en = document.createElement('small'); en.className = 'en'; en.textContent = tm[2]; h2.appendChild(en) } else h2.textContent = st.title
+    el.querySelector('.s').textContent = st.blurb || st.summary || ''
+    const go = el.querySelector('.go'); go.hidden = st.kind === 'title'; go.textContent = st.kind === 'record' ? '看完整清單 ↓' : '進入這件作品 →'
+  }
+  // 說明卡停在畫面上的位置（還沒走到就先量好，鏡頭才知道要避開哪裡）
+  cardBox(st) {
+    const el = this.$card.cloneNode(true); el.style.cssText = 'visibility:hidden;transition:none;transform:none'; el.removeAttribute('aria-live')
+    this.fillCard(el, st); this.view.appendChild(el)
+    const c = el.getBoundingClientRect(), v = this.view.getBoundingClientRect(); el.remove()
+    return { top: c.top - v.top, right: c.right - v.left }
+  }
+  // 站在作品前：畫框和旁邊的小名牌要在說明卡上面，不能被蓋到。高度不夠就把鏡頭放低一點，再不夠才往後站
+  caseView(st, D, asp) {
+    const h = Math.max(1, this.view.clientHeight), f = h / 2 / Math.tan((asp < 0.8 ? 64 : asp < 1.2 ? 58 : 52) * Math.PI / 360)
+    const y0 = asp < 0.8 ? 1.4 : 1.5, room = this.cardBox(st).top - 18
+    for (let d = D; ; d += 0.15) {
+      const m = d / f, low = 1.04 + (room - h / 2) * m          // 畫框底部（1.04 公尺）剛好在說明卡上緣
+      const min = 2.45 - (h / 2 - 26) * m                        // 畫框頂端（2.45 公尺）不能超出畫面
+      if (y0 <= low) return { d, y: y0 }
+      if (low >= min || d > 5.9) return { d, y: Math.max(low, min) }
+    }
+  }
+  // 實績牌（3.6 × 2.16 公尺）要整塊看得到，不能被左下角的說明卡蓋到：
+  // 說明卡右邊、上面兩塊空位，挑放得比較大的那一塊，鏡頭平移過去（正對牆面，牌子不會歪）
+  recordView(asp) {
+    const w = Math.max(1, this.view.clientWidth), h = Math.max(1, this.view.clientHeight)
+    const PW = 3.6, PH = 2.16, CY = 1.9, tan = Math.tan((asp < 0.8 ? 64 : asp < 1.2 ? 58 : 52) * Math.PI / 360)
+    const small = h <= 560, phone = w <= 767, card = this.cardBox(this.stations.find(x => x.kind === 'record'))
+    const top = small ? 24 : 70, map = phone ? 44 : 124
+    const spots = [
+      { x0: card.right + 32, x1: w - map, y0: top, y1: h - (phone ? 60 : 126) },          // 說明卡右邊
+      { x0: phone ? 16 : 84, x1: w - map, y0: top, y1: card.top - 24 },    // 說明卡上面
+    ].map(b => ({ ...b, px: Math.min(b.x1 - b.x0, (b.y1 - b.y0) * PW / PH, w * 0.62 + (phone ? w : 0)) }))
+    const b = spots[0].px >= spots[1].px * 0.85 ? spots[0] : spots[1]
+    const px = Math.max(160, b.px), m = PW / px     // 一個像素等於幾公尺
+    return { d: clamp(h * m / 2 / tan, 2.4, 9), x: -((b.x0 + b.x1) / 2 - w / 2) * m, y: CY + ((b.y0 + b.y1) / 2 - h / 2) * m }
+  }
   // 展廳門要看得完整：算出鏡頭距離與高度。上緣避開網站頁首、下緣避開漸層；直式螢幕以門上文字的寬度為準
   gateView(zone, asp) {
     const vh = Math.max(1, this.view.clientHeight), GZ = zone.signZ + 0.6
-    const hdr = document.querySelector('header'), hh = hdr ? hdr.getBoundingClientRect().height : 70
+    const hh = 40   // 走進展廳後頁首已經收起來，上面只要留一點空間
     const fov = asp < 0.8 ? 64 : asp < 1.2 ? 58 : 52, tan = Math.tan(fov * Math.PI / 360)
     const yb = -0.06, yt = 4.04, top = Math.min(0.2, hh / vh + 0.025), bot = asp < 0.8 ? 0.16 : 0.09
     const vis = Math.max((yt - yb) / (1 - top - bot), 3.5 / asp)
@@ -1040,6 +1083,7 @@ class Hall3D {
       <div class="h3d-veil"><p class="h3d-loading">展廳開燈中</p></div>
       <div class="h3d-card" aria-live="polite"><p class="k"></p><h2></h2><p class="s"></p><button class="go" type="button">進入這件作品 →</button></div>
       <nav class="h3d-map" aria-label="展區導覽"></nav>
+      <button class="h3d-menu" type="button" aria-expanded="false" aria-label="打開選單"><i aria-hidden="true"></i><span>選單</span></button>
       <div class="h3d-hint"><span class="mouse"><i></i></span><span class="tx">${coarse ? '往上滑，走進展廳' : '往下捲動，走進展廳'}</span></div>
       <div class="h3d-ctrl">
         <div class="row"><button class="h3d-helpbtn" type="button" aria-haspopup="dialog" aria-expanded="false" aria-label="操作說明"><b aria-hidden="true">?</b><span class="t">操作說明</span></button><button class="h3d-free" type="button"><span class="on-off">自由走動</span><kbd>F</kbd></button></div>
@@ -1071,6 +1115,48 @@ class Hall3D {
     this.$panel.querySelector('.tour').innerHTML = rows(G.tour)
     this.$panel.querySelector('.walk').innerHTML = rows(G.walk)
   }
+  // 頁首：在大門口照常顯示；走進展廳就收起來，不擋畫面。
+  // 叫出來的方法：左上角「選單」、滑鼠移到畫面最上緣、鍵盤 M。離開展廳（捲到作品區）自動恢復
+  setupHeader() {
+    const root = document.documentElement, hd = document.querySelector('header.hd')
+    this.$menu = this.view.querySelector('.h3d-menu')
+    this.header = hd
+    if (!hd) { this.$menu.hidden = true; return }
+    this.showHeader = on => {
+      clearTimeout(this.headT); this.headLeave = false
+      if (on === this.headOn) return
+      this.headOn = on; this.headU = this.uT
+      root.classList.toggle('h3d-nav', on); this.$menu.setAttribute('aria-expanded', String(on))
+    }
+    const menuOpen = () => hd.classList.contains('open')          // 手機的下拉選單開著
+    const later = () => { clearTimeout(this.headT); this.headT = setTimeout(() => { if (!menuOpen() && !hd.matches(':hover') && !hd.contains(document.activeElement)) this.showHeader(false) }, 700) }
+    this.$menu.addEventListener('click', e => {
+      this.showHeader(true)
+      const burger = hd.querySelector('.burger')
+      if (burger && burger.offsetParent && !menuOpen()) burger.click()                  // 手機、平板：直接打開選單，不用再點一次
+      else if (e.detail === 0) hd.querySelector('a.brand')?.focus({ preventScroll: true })   // 用鍵盤按的，焦點跟著過去
+    })
+    // 手機選單關掉，頁首也一起收回去
+    let was = menuOpen()
+    const mo = new MutationObserver(() => { const now = menuOpen(); if (was && !now && this.inside) this.showHeader(false); was = now })
+    mo.observe(hd, { attributes: true, attributeFilter: ['class'] })
+    ;(this.offs || (this.offs = [])).push(() => mo.disconnect())
+    const on = (el, type, fn, opt) => { el.addEventListener(type, fn, opt); (this.offs || (this.offs = [])).push(() => el.removeEventListener(type, fn, opt)) }
+    on(document, 'pointermove', e => {
+      if (e.pointerType !== 'mouse' || !this.inside || this.drag) return
+      if (e.clientY <= 6) this.showHeader(true)
+      else if (this.headOn && !hd.contains(e.target)) { if (!this.headLeave) { this.headLeave = true; later() } }
+      else { this.headLeave = false; clearTimeout(this.headT) }
+    }, { passive: true })
+    on(document, 'pointerdown', e => { if (this.headOn && !hd.contains(e.target) && !this.$menu.contains(e.target)) this.showHeader(false) }, true)
+    on(hd, 'click', e => { if (e.target.closest('a')) this.showHeader(false) })
+    on(hd, 'focusout', later)
+    this.headerTick = r => {
+      const inside = r.bottom > innerHeight * 0.55 && (this.uT > 0.02 || !!this.free || !!this.flying)
+      if (inside !== this.inside) { this.inside = inside; this.showHeader(false); root.classList.toggle('h3d-in', inside) }
+      else if (this.headOn && !menuOpen() && Math.abs(this.uT - this.headU) > 0.012) this.showHeader(false)   // 繼續往前走就收回去
+    }
+  }
   openHelp() {
     if (this.helpOpen) return; this.helpOpen = true; this.keys = {}; this.gk = {}; this.joyV = null
     this.$panel.hidden = false; this.$back.hidden = false; this.$helpBtn.setAttribute('aria-expanded', 'true')
@@ -1095,6 +1181,7 @@ class Hall3D {
 
   events() {
     this.buildMap()
+    this.setupHeader()
     this.onResize = () => this.resize()
     addEventListener('resize', this.onResize)
     this.mouse = { x: 0, y: 0, sx: 0, sy: 0 }
@@ -1117,6 +1204,8 @@ class Hall3D {
       // 操作說明：? 或 H 開關；打開時只接受 Esc（其他按鍵不會讓鏡頭亂跑）
       if (this.helpOpen) { if (e.key === 'Escape' || e.key === '?' || e.code === 'KeyH') { this.closeHelp(); e.preventDefault() } else if (e.key !== 'Tab') e.preventDefault(); e.stopPropagation(); return }
       if ((e.key === '?' || e.code === 'KeyH') && !e.ctrlKey && !e.metaKey && !e.altKey) { this.openHelp(); e.preventDefault(); e.stopPropagation(); return }
+      if (e.code === 'KeyM' && this.inside && this.showHeader && !e.ctrlKey && !e.metaKey && !e.altKey) { this.showHeader(!this.headOn); e.preventDefault(); e.stopPropagation(); return }
+      if (e.key === 'Escape' && this.headOn && this.inside) { this.showHeader(false); this.$menu.focus({ preventScroll: true }); e.preventDefault(); e.stopPropagation(); return }
       if (this.free) {
         if (e.key === 'Escape' || e.code === 'KeyF') { this.exitFree(); e.preventDefault(); e.stopPropagation(); return }
         if ([' ', 'PageDown', 'PageUp', 'Home', 'End'].includes(e.key)) { e.preventDefault(); e.stopPropagation(); return }
@@ -1359,7 +1448,7 @@ class Hall3D {
   enter(h) {
     if (this.flying) return
     const st = this.stations[h.i]
-    if (h.to === '#record') { document.getElementById('record')?.scrollIntoView({ behavior: 'smooth' }); return }
+    if (h.to === '#record') { window.RECORD?.openAll(); document.getElementById('record')?.scrollIntoView({ behavior: 'smooth' }); return }
     if (this.free) { this.free = false; this.view.classList.remove('free'); document.documentElement.classList.remove('h3d-walking') }
     const x = !reduce && st.artSrc && /^#\/case\//.test(h.to) ? Xfer.begin(st.artSrc) : null
     this.flying = { t0: performance.now(), p0: this.cam.position.clone(), l0: this.lookNow.clone(), st, to: h.to, x, d: x ? this.fitDist() : 1.25 }
@@ -1371,7 +1460,10 @@ class Hall3D {
     if (this.$panel) this.applyDev()
     const w = this.view.clientWidth, h = this.view.clientHeight
     const cls = w / h < 0.8 ? 0 : w / h < 1.2 ? 1 : 2
-    if (this.K && cls !== this.aspCls) { this.aspCls = cls; const u = this.u; this.path(); this.u = u; this.uT = u } else this.aspCls = cls
+    // 視窗大小變了就重排路線（實績牌要重新避開說明卡）；手機網址列伸縮只差一點高度，不重排
+    const re = !this.pathSize || cls !== this.aspCls || w !== this.pathSize[0] || Math.abs(h - this.pathSize[1]) > 120
+    if (this.K && re) { const u = this.u; this.path(); this.u = u; this.uT = u }
+    this.aspCls = cls; if (re) this.pathSize = [w, h]
     this.renderer.setSize(w, h, false)
     this.cam.aspect = w / h
     this.cam.fov = w / h < 0.8 ? 64 : w / h < 1.2 ? 58 : 52   // 直式螢幕視角放寬，畫作才放得進來
@@ -1398,6 +1490,7 @@ class Hall3D {
       this.gkLast = now
     } else this.gkLast = 0
     const r = this.track.getBoundingClientRect()
+    if (this.headerTick) this.headerTick(r)
     if (r.bottom < -50 || r.top > innerHeight + 50) { this.dirty = true; return }   // 不在畫面上就不畫
     const time = (now - this.t0) / 1000
     // 開燈：燈一盞一盞亮起
@@ -1484,13 +1577,7 @@ class Hall3D {
     if (act !== this.activeSt) {
       this.activeSt = act
       if (act > 0) {
-        const st = this.stations[act]
-        this.$card.querySelector('.k').textContent = st.kicker
-        // 中英並列的作品名（8 Bit 玩具 8 BIT TOYS、築站 ZHUZHAN CMS）：英文另起一行小字，標題不會斷在奇怪的地方
-        const h2 = this.$card.querySelector('h2'), tm = /^(.*[\u3400-\u9fff])\s+([A-Z0-9][A-Z0-9 .&-]+)$/.exec(st.title || '')
-        if (tm) { h2.textContent = tm[1]; const en = document.createElement('small'); en.className = 'en'; en.textContent = tm[2]; h2.appendChild(en) } else h2.textContent = st.title
-        this.$card.querySelector('.s').textContent = st.blurb
-        const go = this.$card.querySelector('.go'); go.hidden = st.kind === 'title'; go.textContent = st.kind === 'record' ? '看完整清單 ↓' : '進入這件作品 →'
+        this.fillCard(this.$card, this.stations[act])
         this.$card.classList.add('on')
       } else this.$card.classList.remove('on')
     }
@@ -1542,7 +1629,8 @@ class Hall3D {
     document.removeEventListener('keyup', this.onKeyUp, true)
     document.removeEventListener('touchmove', this.onTouchMove); document.removeEventListener('wheel', this.onWheelDoc)
     removeEventListener('pointermove', this.onDrag); removeEventListener('pointerup', this.onDragEnd)
-    document.documentElement.classList.remove('h3d-walking')
+    document.documentElement.classList.remove('h3d-walking', 'h3d-in', 'h3d-nav')
+    clearTimeout(this.headT); (this.offs || []).forEach(f => f())
     // 釋放 3D 資源很花時間：轉場進行中就等畫面落定後再做，不讓換頁那一下卡住
     const free = () => this.freeGPU()
     if (Xfer.el) setTimeout(free, 1800); else free()

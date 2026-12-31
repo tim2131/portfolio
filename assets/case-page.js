@@ -19,6 +19,17 @@
     return u.href
   }
 
+  // LOGO 與標準字（有做品牌識別的作品才有）：完整組合 → 每個部分在說什麼 → 向量線稿
+  const brand = (b) => {
+    if (!b) return ''
+    const src = (f) => `cases/brand/${f}.svg?v=${V}`
+    const img = (f, alt, w, h) => `<img src="${src(f)}" alt="${E(alt)}" width="${w}" height="${h}" loading="lazy" decoding="async">`
+    return `<section class="cp-sec cp-brand"><div class="w"><p class="k">LOGO 與標準字</p><h2>${b.title.split(/(?<=，)/).map((x) => `<span>${E(x)}</span>`).join('')}</h2><p class="m">${E(b.lead)}</p>
+<div class="cp-lock" style="--bg:${b.bg}">${img(b.mark.src, b.mark.alt, 286, 285)}${img(b.word.src, b.word.alt, 398, 105)}<span class="s">${E(b.sign)}</span></div>
+<div class="cp-glyphs">${b.parts.map((x) => `<figure><div style="--bg:${b.bg}">${img(x.src, x.t, 100, 105)}</div><figcaption><h3>${E(x.t)}</h3><p class="m">${E(x.p)}</p></figcaption></figure>`).join('')}</div>
+<figure class="cp-wire"><div>${img(b.mark.src + '-wire', '標誌的向量線稿', 286, 285)}${img(b.word.src + '-wire', '標準字的向量線稿', 398, 105)}</div><figcaption class="s">${E(b.wire)}</figcaption></figure></div></section>`
+  }
+
   function html(d, next) {
     const c = window.CASES[d.slug]
     const links = [[d.prototypeUrl, '試用上線網站 ↗'], [d.adminUrl, '一鍵進後台 ↗'], [proto(d), 'Figma 原型 ↗'], [d.figmaUrl, '設計稿 ↗'], [d.proposalUrl, '企劃書 PDF ↓']].filter((x) => x[0])
@@ -34,7 +45,7 @@
   <div class="cp-acts">${links.map(([u, l], i) => `<a href="${E(u)}" target="_blank" rel="noopener"${i ? '' : ' class="on"'}>${l}</a>`).join('')}</div>
 </div><figure class="case-art"><div class="art-frame"><span class="g"><span class="i"><img src="${E(d.art)}" alt="${E(d.title)} 主畫面" width="1760" height="1100" decoding="async" fetchpriority="high"></span></span></div></figure></div></section>
 <section class="cp-brief" aria-label="30 秒看懂"><div class="w">${['問題', '做法', '結果'].map((k, i) => `<div><p class="k">${k}</p><h3>${E(c.brief[i][0])}</h3><p class="m">${E(c.brief[i][1])}</p></div>`).join('')}</div></section>
-<section class="cp-sec"><div class="w"><p class="k">設計決定</p><h2>我做的三個關鍵決定</h2>${c.decisions
+${brand(c.brand)}<section class="cp-sec"><div class="w"><p class="k">設計決定</p><h2>我做的三個關鍵決定</h2>${c.decisions
       .map((x, i) => `<div class="cp-dec">${shot(c.dir, x.img, x.h, x.b + x.b2 + x.c, '(max-width:1080px) 94vw, 720px', !i)}<div><h3><span class="k no">0${i + 1}</span>${E(x.h)}</h3><dl><dt>問題</dt><dd>${E(x.a)}</dd><dt>做法</dt><dd><b>${E(x.b)}</b>${E(x.b2)}</dd><dt>結果</dt><dd>${E(x.c)}</dd></dl></div></div>`)
       .join('')}</div></section>
 <section class="cp-sec cp-arch"><div class="w"><p class="k">流程與架構</p><h2>${E(c.archTitle)}</h2>${tabs('流程與架構', arch.map((a) => a[0]))}${arch

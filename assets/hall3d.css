@@ -87,10 +87,6 @@ section.hall{margin-top:calc(-75px - env(safe-area-inset-top,0px))!important}
 /* 導覽點在中灰牆面上要清楚：加一點底色 */
 
 /* 展區導覽：米白霧面底板＋深色字（灰牆上也清楚） */
-/* 實績分類：件數框與標題、左側編號垂直置中對齊 */
-#record .cats h3{align-items:center!important;gap:10px}
-#record .cats h3 em{display:inline-flex!important;align-items:center;justify-content:center;line-height:1!important;height:22px;min-width:24px;padding:0 7px!important;margin:0!important;box-sizing:border-box;transform:none!important;vertical-align:middle}
-#record .cats .cat > .no{line-height:27.2px!important;display:flex;align-items:center;height:27.2px}
 
 /* 展區導覽：細進度軸（不用整塊底板） */
 .h3d-map{position:absolute;z-index:4;right:max(3vw,22px);top:50%;transform:translateY(-50%);width:22px;display:flex;flex-direction:column;align-items:center;gap:6px;padding:6px 0}
@@ -255,3 +251,22 @@ html.h3d-walking{overscroll-behavior:none}
 /* 案例頁截圖是捲到才載入的：先照常見比例留好高度，載入時版面不會往下跳 */
 .screens:not(.phone) figure>img{aspect-ratio:auto 1440/1100}
 .screens.phone figure>img{aspect-ratio:auto 390/844}
+
+/* ================= 頁首收合：走進展廳就收起來，左上角留一顆「選單」================= */
+.h3d-menu{all:unset;box-sizing:border-box;cursor:pointer;position:absolute;z-index:5;left:max(5vw,24px);top:calc(18px + env(safe-area-inset-top,0px));display:flex;align-items:center;gap:9px;height:46px;padding:0 16px 0 12px;font:600 14px/1 var(--sans);letter-spacing:.06em;color:var(--c-gray-898);background:var(--c-gray-037-a92);border:1px solid var(--c-amber-592-a35);border-radius:2px;box-shadow:0 6px 18px -8px var(--c-orange-922-a45);opacity:0;visibility:hidden;transform:translateY(-10px);transition:opacity .3s ease,transform .3s ease,visibility 0s .3s,border-color .2s}
+.h3d-menu[hidden]{display:none}
+.h3d-menu i{width:17px;height:32px;background:url(../brand/stag.svg?v=3) center/contain no-repeat;transition:transform .45s cubic-bezier(.3,1.4,.5,1)}
+.h3d-menu:hover,.h3d-menu:focus-visible{border-color:var(--c-amber-592)}
+.h3d-menu:hover i,.h3d-menu:focus-visible i{transform:rotate(-6deg) scale(1.06)}
+.h3d-menu:focus-visible{outline:2px solid var(--c-amber-592);outline-offset:2px}
+html.h3d-in:not(.h3d-nav) .h3d-menu{opacity:1;visibility:visible;transform:none;transition:opacity .35s ease .15s,transform .35s ease .15s,visibility 0s,border-color .2s}
+html.h3d-in header.hd{transition:transform .42s cubic-bezier(.25,.85,.3,1),visibility 0s!important}
+html.h3d-in:not(.h3d-nav) header.hd:not(.open){transform:translateY(calc(-100% - 12px - env(safe-area-inset-top,0px)));visibility:hidden;transition:transform .42s cubic-bezier(.4,0,.6,1),visibility 0s .42s!important}
+html.h3d-in .h3d-fade-t{opacity:.25}
+.h3d-fade-t{transition:opacity .4s}
+.h3d-view.flying .h3d-menu,.h3d-view.helping .h3d-menu{opacity:0!important;pointer-events:none}
+@media (max-width:767px){.h3d-menu{left:16px;top:calc(12px + env(safe-area-inset-top,0px));height:44px;padding:0 14px 0 10px}.h3d-menu i{width:15px;height:29px}}
+@media (max-height:560px){.h3d-menu{top:12px}}
+@media (prefers-reduced-motion:reduce){.h3d-menu,html.h3d-in header.hd,html.h3d-in:not(.h3d-nav) header.hd:not(.open){transition:none!important}}
+/* 手機選單打開時鎖住捲動：只鎖 html。body 也鎖的話，在展廳中段打開選單，固定在上面的頁首和展廳會跑掉（整片黑） */
+html.menu-open body{overflow:visible!important}

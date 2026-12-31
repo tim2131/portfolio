@@ -15,11 +15,16 @@
 | `cases/` | 各案例畫面：`v2/<代號>/` 主要畫面與三個設計決定，`arch/` 流程與架構圖 |
 | `art/`、`screens/` | 首頁卡片與 3D 展示廳用的畫面；網站讀 `.webp`，同名的 `.jpg` 是原圖 |
 | `certs/` | 首頁「學習與證書」的證書圖 |
-| `src/` | 3D 展示廳原始碼 |
+| `proposals/` | 各作品的企劃書 PDF |
+| `src/` | 3D 展示廳原始碼、架構圖、企劃書和 LOGO 的產生程式 |
 
 新增一件作品：文案寫在 `assets/cases.js`，基本資料與連結寫在 `assets/index-camp5a.js` 的作品清單，展示廳位置寫在 `assets/hall.json`，圖放進上面的資料夾。Figma 播放模式的起點編號（桌機、平板、手機）在 `assets/cases.js` 最下面的 `FIGMA_START`。
 
 還沒要公開的作品：把代號放進 `assets/cases.js` 最上面的 `DRAFT`，首頁、展示廳和案例網址都不會出現；自己要看時網址加上 `?preview`（例如 `/portfolio/?preview#/`）。要公開時從 `DRAFT` 拿掉，並更新 `index.html` 的 `?v=`。
+
+「做過的專案」清單在 `assets/record.js`：加一行就會自動算進 21 所、63 套這些數字，首頁、展示廳和案例頁都讀同一份，不要在別的地方手寫。
+
+企劃書：內容在 `src/proposal/<代號>.cjs`，執行 `cd src/proposal && node build.cjs <代號> <畫面資料夾>`，會順便檢查每一頁有沒有字超出去。森活營家的 LOGO 和標準字原稿在 `src/brand/`，`python3 camp5.py` 產生案例頁用的檔案。
 
 流程與架構圖用程式產生：內容寫在 `src/arch/<代號>.cjs`，執行 `cd src/arch && node arch.cjs <代號>`（需要 Playwright）。
 
