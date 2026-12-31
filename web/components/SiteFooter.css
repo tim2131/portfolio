@@ -1,0 +1,33 @@
+footer {
+  padding-block: 0 64px;
+}
+.body {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: 40px;
+  padding-block: 56px 40px;
+}
+.lead {
+  margin-top: 14px;
+}
+.btn {
+  margin-top: 10px;
+}
+.links {
+  display: flex;
+  flex-direction: column;
+  gap: 9px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.links a {
+  font-size: 14.5px;
+}
+.bottom {
+  max-width: none;
+  margin: 0;
+  padding-top: 24px;
+  border-top: 1px solid var(--line);
+}

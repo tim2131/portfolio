@@ -1,0 +1,88 @@
+/* 首頁的作品卡：左邊實際畫面，右邊說明。RecordCard 也用這份 */
+.card {
+  display: grid;
+  grid-template-columns: 1fr;
+  overflow: hidden;
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-radius: var(--r);
+  color: inherit;
+  text-decoration: none;
+  transition:
+    border-color 0.18s,
+    transform 0.18s,
+    box-shadow 0.18s;
+}
+.card:hover {
+  border-color: var(--accent);
+}
+.live {
+  grid-template-columns: minmax(0, 42%) minmax(0, 1fr);
+}
+.live:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 18px 44px #00000073;
+}
+.shot {
+  min-height: 250px;
+  overflow: hidden;
+  background: var(--c-amber-120);
+  border-right: 1px solid var(--line);
+}
+.shot img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  outline: 1px solid var(--c-amber-327);
+  outline-offset: -1px;
+}
+.body {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 10px;
+  padding: 34px 36px;
+}
+.eyebrow {
+  margin-bottom: 10px;
+}
+h3 {
+  font-family: var(--serif);
+  font-size: 25px;
+  line-height: 1.35;
+}
+.sum {
+  margin: 0;
+  font-size: 15px;
+  line-height: 1.85;
+  color: var(--ink-2);
+}
+.go {
+  margin-top: 10px;
+  font-size: 14.5px;
+  font-weight: 500;
+  color: var(--accent);
+}
+@media (min-width: 1200px) {
+  .live {
+    grid-template-columns: minmax(0, 440px) minmax(0, 1fr);
+  }
+}
+@media (max-width: 760px) {
+  .shot {
+    border-right: 0;
+    border-bottom: 1px solid var(--line);
+  }
+  .body {
+    padding: 24px 22px;
+  }
+}
+@media (max-width: 680px) {
+  .live {
+    grid-template-columns: 1fr;
+  }
+  .shot {
+    min-height: 0;
+    aspect-ratio: 16/10;
+  }
+}

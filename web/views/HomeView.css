@@ -1,0 +1,150 @@
+.hero {
+  padding-block: 110px 90px;
+}
+/* 前面有展廳時，漸層已經留了空間 */
+.hall + .hero {
+  padding-top: 48px;
+}
+.intro {
+  max-width: 54ch;
+  margin-top: 30px;
+}
+.focus {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 28px;
+  margin: 60px 0 0;
+  padding-top: 30px;
+  border-top: 1px solid var(--line);
+}
+.focus dt {
+  margin-bottom: 6px;
+  font-family: var(--mono);
+  font-size: 10.5px;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: var(--ink-3);
+}
+.focus dd {
+  margin: 0;
+  font-size: 14.5px;
+  line-height: 1.7;
+}
+
+/* 作品：分組標題跟 3D 展廳的 A、B 展區一致 */
+.cases {
+  display: flex;
+  flex-direction: column;
+  gap: 22px;
+  margin-top: 44px;
+}
+.case-group {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px 14px;
+  margin-top: 44px;
+  padding: 0 0 14px;
+  border-bottom: 1px solid var(--c-amber-327);
+}
+.case-group:first-child {
+  margin-top: 8px;
+}
+.cg-l {
+  flex: none;
+  display: grid;
+  place-items: center;
+  width: 36px;
+  height: 36px;
+  border-radius: 2px;
+  background: var(--c-gray-894);
+  color: var(--c-amber-271);
+  font: 700 20px/1 var(--serif);
+}
+.case-group h3 {
+  font-size: 22px;
+  line-height: 1.4;
+}
+.case-group p {
+  margin: 0;
+  font-size: 13px;
+  letter-spacing: 0.06em;
+  color: var(--ink-3);
+}
+
+/* 實績 */
+.quiet {
+  margin-top: 12px;
+}
+.stats {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 1px;
+  overflow: hidden;
+  margin: 40px 0 48px;
+  padding: 0;
+  background: var(--line);
+  border: 1px solid var(--line);
+  border-radius: var(--r);
+  list-style: none;
+}
+.stats li {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  padding: 24px 22px;
+  background: var(--surface);
+}
+.stats .v {
+  font-family: var(--serif);
+  font-size: 40px;
+  font-weight: 700;
+  line-height: 1;
+  color: var(--accent);
+}
+.stats .k {
+  font-size: 12.5px;
+  color: var(--ink-2);
+}
+.note {
+  max-width: var(--measure);
+  margin-top: 28px;
+}
+
+/* 關於：文字欄比較窄，但左邊線要跟其他段落對齊 */
+#about .narrow {
+  max-width: 1120px;
+}
+#about .narrow > * {
+  max-width: 732px;
+}
+.first {
+  margin-top: 20px;
+}
+
+@media (max-width: 760px) {
+  section:not(.hall) {
+    padding-block: 56px;
+  }
+  .hero {
+    padding-block: 56px 48px;
+  }
+  .hall + .hero {
+    padding-top: 24px;
+  }
+  .focus {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 22px;
+  }
+  .stats {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+@media (max-width: 560px) {
+  .case-group {
+    margin-top: 32px;
+  }
+  .case-group h3 {
+    font-size: 20px;
+  }
+}

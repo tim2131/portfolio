@@ -1,45 +1,61 @@
 # 蔡岳樺 作品集
 
-產品設計師作品集網站：作品展示廳、案例（問題 → 解法 → 畫面 → 設計系統）、參與專案全紀錄。
+產品設計師作品集網站：3D 作品展示廳、十個案例（問題 → 做法 → 結果 → 設計決定 → 流程與架構 → 主要畫面）、參與專案全紀錄。
 
-- 純靜態網站（Vue 打包後的檔案），直接用 GitHub Pages 發布，不需要建置步驟
-- 網址路由使用 `#`（例如 `#/case/...`），放在任何子路徑都能正常開啟
+線上網站：https://tim2131.github.io/portfolio/
+
+用 Vue 3、Three.js、Vite 寫成，編譯成靜態檔案，由 GitHub Pages 直接發布。
+
+## 開始
+
+```bash
+npm ci
+npm run dev      # http://localhost:5173，存檔後畫面自動更新
+npm run build    # 編譯到 index.html 和 assets/，這兩個要一起提交
+npm run check    # 排版、每一頁在五種螢幕上的檢查、3D 展示廳的檢查
+```
+
+沒有裝 Node 可以用 Docker：`docker compose -f docker-compose.dev.yml up`，打開 http://localhost:8090 。
 
 ## 結構
 
-| 路徑 | 內容 |
-| --- | --- |
-| `index.html` | 入口 |
-| `assets/` | 打包後的 JS／CSS |
-| `covers/` | 各案例封面 |
-| `cases/` | 各案例畫面：`v2/<代號>/` 主要畫面與三個設計決定，`arch/` 流程與架構圖 |
-| `art/`、`screens/` | 首頁卡片與 3D 展示廳用的畫面；網站讀 `.webp`，同名的 `.jpg` 是原圖 |
-| `certs/` | 首頁「學習與證書」的證書圖 |
-| `proposals/` | 各作品的企劃書 PDF |
-| `src/` | 3D 展示廳原始碼、架構圖、企劃書和 LOGO 的產生程式 |
+```
+web/                 網站原始碼（要改東西都在這裡）
+  content/           所有文字和資料，改文案只需要動這個資料夾
+    works/           一件作品一個檔案；index.js 決定順序和分組
+    record.js        做過的專案清單，21 所、63 套這些數字都從這裡算
+    profile.js       自我介紹；certificates.js 證書；navigation.js 選單
+    hall.js          把作品整理成展示廳要的格式
+  views/             首頁、案例頁
+  components/        頁首、作品卡、專案清單、看大圖…；case/ 是案例頁的各個區塊
+  hall3d/            3D 展示廳。Hall3D.js 組合，parts/ 每個檔案負責一塊
+    parts/           room 房間、gates 展區的門、exhibits 展品、route 路線、
+                     hud 說明卡和導覽、controls 操作、render 畫面更新
+    transfer.js      從展廳的畫走進案例頁的轉場
+  lib/               共用的小功能：跳到某一區、目前看到哪一區…
+  styles/            顏色（palette）、字級和共用樣式（base）、案例頁（case）
+tests/               自動檢查
+tools/               產生流程圖、企劃書 PDF、LOGO 檔案的程式
 
-新增一件作品：文案寫在 `assets/cases.js`，基本資料與連結寫在 `assets/index-camp5a.js` 的作品清單，展示廳位置寫在 `assets/hall.json`，圖放進上面的資料夾。Figma 播放模式的起點編號（桌機、平板、手機）在 `assets/cases.js` 最下面的 `FIGMA_START`。
-
-還沒要公開的作品：把代號放進 `assets/cases.js` 最上面的 `DRAFT`，首頁、展示廳和案例網址都不會出現；自己要看時網址加上 `?preview`（例如 `/portfolio/?preview#/`）。要公開時從 `DRAFT` 拿掉，並更新 `index.html` 的 `?v=`。
-
-「做過的專案」清單在 `assets/record.js`：加一行就會自動算進 21 所、63 套這些數字，首頁、展示廳和案例頁都讀同一份，不要在別的地方手寫。
-
-頁首：選單項目在 `assets/index-camp5a.js`，樣式和「目前看到哪一區」的標示在 `assets/header.css`、`assets/header.js`；展示廳裡收起、叫出頁首由 `src/hall3d.src.js` 處理。
-
-企劃書：內容在 `src/proposal/<代號>.cjs`，執行 `cd src/proposal && node build.cjs <代號> <畫面資料夾>`，會順便檢查每一頁有沒有字超出去。森活營家的 LOGO 和標準字原稿在 `src/brand/`，`python3 camp5.py` 產生案例頁用的檔案。
-
-流程與架構圖用程式產生：內容寫在 `src/arch/<代號>.cjs`，執行 `cd src/arch && node arch.cjs <代號>`（需要 Playwright）。
-
-## 本機預覽
-
-```bash
-python3 -m http.server 8000
-# 打開 http://localhost:8000
+art/ screens/        首頁卡片和展示廳的畫面
+cases/               案例截圖：v2/<代號>/ 主要畫面和三個設計決定，arch/ 流程與架構圖，brand/ LOGO
+certs/ proposals/    證書、企劃書 PDF
+index.html assets/   編譯結果，不要直接改
+design-system/       「教育機構系統設計規範」的網站，原始碼在 design-system-src/
 ```
 
-或用 Docker 開發環境：
+## 常做的事
 
-```bash
-docker compose -f docker-compose.dev.yml up                    # http://localhost:8090
-docker compose -f docker-compose.dev.yml --profile hall3d up   # 同時監看 src/hall3d.src.js，存檔自動打包
-```
+**新增一件作品**：在 `web/content/works/` 複製一個檔案改內容，圖放進 `art/`、`screens/`、`cases/`，再加進 `works/index.js` 的分組。首頁、展示廳、案例頁和「下一件作品」都會自動出現。
+
+**還沒要公開的作品**：把代號放進 `works/index.js` 的 `DRAFT`，平常看不到；自己要看時網址加 `?preview`（例如 `/portfolio/?preview#/`）。
+
+**新增一個參與過的專案**：在 `web/content/record.js` 加一行，所有數字會自動更新。
+
+**換掉 `cases/` 裡的圖**：把 `web/lib/case-image.js` 的 `VERSION` 加一，瀏覽器才會抓新的。
+
+**企劃書 PDF**：文字在 `tools/proposal/<代號>.cjs`，執行 `node tools/proposal/build.cjs <代號> <畫面資料夾>`，會順便檢查有沒有字超出頁面。
+
+**流程與架構圖**：內容在 `tools/arch/<代號>.cjs`，執行 `node tools/arch/arch.cjs <代號>`。
+
+**森活營家的 LOGO 和標準字**：向量原稿在 `tools/brand/`，執行 `python3 tools/brand/camp5.py` 產生案例頁用的檔案。

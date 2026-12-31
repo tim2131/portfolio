@@ -1,0 +1,58 @@
+.art-frame {
+  display: block;
+  padding: 2.439%;
+  background: linear-gradient(160deg, var(--c-amber-675), var(--c-amber-733) 45%, var(--c-amber-792));
+  box-shadow:
+    inset 0 1px 0 var(--c-white-a10),
+    0 26px 50px -18px var(--c-amber-892-a50),
+    0 6px 14px -6px var(--c-amber-892-a35);
+}
+.art-frame .g {
+  display: block;
+  padding: 3.333%;
+  background: linear-gradient(
+    135deg,
+    var(--c-amber-251),
+    var(--c-amber-398) 36%,
+    var(--c-amber-537) 60%,
+    var(--c-amber-316) 84%,
+    var(--c-amber-463)
+  );
+}
+.art-frame .i {
+  display: block;
+  padding: 1.649%;
+  background: linear-gradient(135deg, var(--c-amber-563), var(--c-amber-616) 50%, var(--c-amber-696));
+}
+.art-frame img {
+  display: block;
+  width: 100%;
+  height: auto;
+  aspect-ratio: 1760/1100;
+  margin: 0;
+  padding: 0;
+  border: 0 !important;
+  border-radius: 0 !important;
+  background: var(--c-amber-204);
+}
+/* 轉場時先藏住目標，等飛過來的畫落定才顯示（避免出現兩張） */
+html.h3d-xfer .case-art .art-frame {
+  visibility: hidden;
+}
+/* 轉場用的浮層：跟案例頁同一套畫框 */
+.h3d-xveil {
+  position: fixed;
+  inset: 0;
+  z-index: 29;
+  background: var(--paper, var(--c-amber-067));
+  opacity: 0;
+  pointer-events: none;
+}
+.h3d-xart {
+  position: fixed;
+  z-index: 29;
+  margin: 0;
+  pointer-events: none;
+  will-change: left, top, width;
+  contain: layout;
+}

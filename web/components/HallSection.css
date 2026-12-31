@@ -1,0 +1,51 @@
+/* 展廳從畫面最上緣開始（藏在頁首後面）：否則第一屏會往下掉一個頁首高，手機底部的按鈕整排被切掉 */
+.hall {
+  position: relative;
+  margin-top: calc(-75px - env(safe-area-inset-top, 0px));
+  padding: 0;
+  background: var(--c-gray-929);
+}
+@media (max-width: 900px) {
+  .hall {
+    margin-top: calc(-65px - env(safe-area-inset-top, 0px));
+  }
+}
+/* 展廳結束的漸層（.h3d-track::after）放在這段留白裡，才不會蓋到下面的標題 */
+.hall[data-h3d] {
+  padding-bottom: 140px;
+}
+.hall:not([data-h3d]) {
+  min-height: max(100svh, 620px);
+  background: radial-gradient(60% 50% at 50% 50%, var(--c-orange-739), var(--c-orange-790));
+}
+
+/* 載入字樣：3D 接手前後（.h3d-loading）的位置和樣子完全一樣，才不會跳一下。
+   跟著展廳那一段走，人在別的區塊時就看不到 */
+.hall-loading,
+.h3d-loading {
+  position: absolute;
+  left: 50%;
+  top: 50svh;
+  z-index: 5;
+  margin: 0;
+  padding: 0 0 16px 0.32em;
+  transform: translate(-50%, -50%);
+  font: 500 12px/1 var(--mono);
+  letter-spacing: 0.32em;
+  white-space: nowrap;
+  color: var(--c-amber-398);
+  background: linear-gradient(90deg, transparent, var(--c-amber-398), transparent) bottom/120px 1px no-repeat;
+  animation: hall-pulse 1.4s ease-in-out infinite;
+}
+.hall[data-h3d] > .hall-loading {
+  display: none;
+}
+@keyframes hall-pulse {
+  0%,
+  100% {
+    opacity: 0.55;
+  }
+  50% {
+    opacity: 1;
+  }
+}

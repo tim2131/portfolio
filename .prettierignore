@@ -1,0 +1,8 @@
+# 編譯出來的
+assets
+/index.html
+!web/index.html
+design-system
+# 自己有設定的子專案
+design-system-src
+package-lock.json
