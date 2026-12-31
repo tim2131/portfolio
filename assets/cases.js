@@ -1,7 +1,7 @@
 // 案例頁文案。寫法：標題講結論；問題寫看得到的現象；做法用「我」開頭，寫出為什麼；結果只寫網站上查得到的事實。
 // 截圖放在 cases/v2/<dir>/：01… 是主要畫面，d1–d3 是三個設計決定
 // 還沒公開的作品：平常看不到，網址加上 ?preview 才會出現。要公開時把它從清單拿掉
-window.DRAFT = ['mist-market']
+window.DRAFT = []
 window.PREVIEW = /[?&]preview\b/.test(location.search)
 
 window.CASES = {
