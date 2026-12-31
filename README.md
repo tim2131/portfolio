@@ -24,6 +24,8 @@
 
 「做過的專案」清單在 `assets/record.js`：加一行就會自動算進 21 所、63 套這些數字，首頁、展示廳和案例頁都讀同一份，不要在別的地方手寫。
 
+頁首：選單項目在 `assets/index-camp5a.js`，樣式和「目前看到哪一區」的標示在 `assets/header.css`、`assets/header.js`；展示廳裡收起、叫出頁首由 `src/hall3d.src.js` 處理。
+
 企劃書：內容在 `src/proposal/<代號>.cjs`，執行 `cd src/proposal && node build.cjs <代號> <畫面資料夾>`，會順便檢查每一頁有沒有字超出去。森活營家的 LOGO 和標準字原稿在 `src/brand/`，`python3 camp5.py` 產生案例頁用的檔案。
 
 流程與架構圖用程式產生：內容寫在 `src/arch/<代號>.cjs`，執行 `cd src/arch && node arch.cjs <代號>`（需要 Playwright）。

@@ -1,17 +1,19 @@
 // 企劃書 PDF：node build.cjs mist <畫面資料夾> → proposals/mist-proposal.pdf
+// 履歷附件要小一點的檔案：後面再加輸出路徑和縮小比例，例如 … ~/霧林帶-企劃書.pdf 0.7
 // 文字在 <代號>.cjs，樣式在 style.css。改完重跑，會順便檢查每一頁有沒有字超出去
 const { chromium } = require('playwright')
 const { execFileSync } = require('child_process')
 const fs = require('fs')
 const path = require('path')
 
-const [slug = 'mist', shots] = process.argv.slice(2)
+const [slug = 'mist', shots, target, ratio = 1] = process.argv.slice(2)
 const doc = require(`./${slug}.cjs`)
 const root = path.join(__dirname, '../..')
 const work = fs.mkdtempSync(path.join(require('os').tmpdir(), 'proposal-'))
 
 // 畫面先縮到印得清楚的大小，PDF 才不會太大
-const image = (name, width) => {
+const image = (name, full) => {
+  const width = Math.round(full * ratio)
   const file = [shots && path.join(shots, name + '.png'), path.join(root, 'cases/arch', name + '.webp')].find((f) => f && fs.existsSync(f))
   if (!file) throw Error('找不到畫面 ' + name)
   const out = path.join(work, `${name}-${width}.jpg`)
@@ -51,7 +53,7 @@ const font = (file) => 'data:font/woff2;base64,' + fs.readFileSync(path.join(__d
     }),
   )
   console.log(bad.join('\n'))
-  const out = path.join(root, `proposals/${slug}-proposal.pdf`)
+  const out = target || path.join(root, `proposals/${slug}-proposal.pdf`)
   await page.pdf({ path: out, format: 'A4', printBackground: true, preferCSSPageSize: true })
   await browser.close()
   fs.rmSync(work, { recursive: true })
