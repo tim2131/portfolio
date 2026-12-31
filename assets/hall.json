@@ -26,7 +26,8 @@
    "items": [
     "zhuzhan-cms",
     "camp5-remake",
-    "8bit-toys"
+    "8bit-toys",
+    "mist-market"
    ]
   },
   {
@@ -109,6 +110,14 @@
    "screens/cy-04.webp",
    "screens/cy-05.webp",
    "screens/cy-06.webp"
+  ],
+  "mist-market": [
+   "screens/mist-01.webp",
+   "screens/mist-02.webp",
+   "screens/mist-03.webp",
+   "screens/mist-04.webp",
+   "screens/mist-05.webp",
+   "screens/mist-06.webp"
   ]
  },
  "_海報範例": {
@@ -131,6 +140,7 @@
   "8bit-toys": "art/8bit.webp",
   "design-system": "art/eds.webp",
   "highschool-website": "art/hc.webp",
-  "accounting-website": "art/cy.webp"
+  "accounting-website": "art/cy.webp",
+  "mist-market": "art/mist.webp"
  }
 }

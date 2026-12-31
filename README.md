@@ -19,6 +19,10 @@
 
 新增一件作品：文案寫在 `assets/cases.js`，基本資料與連結寫在 `assets/index-camp5a.js` 的作品清單，展示廳位置寫在 `assets/hall.json`，圖放進上面的資料夾。Figma 播放模式的起點編號（桌機、平板、手機）在 `assets/cases.js` 最下面的 `FIGMA_START`。
 
+還沒要公開的作品：把代號放進 `assets/cases.js` 最上面的 `DRAFT`，首頁、展示廳和案例網址都不會出現；自己要看時網址加上 `?preview`（例如 `/portfolio/?preview#/`）。要公開時從 `DRAFT` 拿掉，並更新 `index.html` 的 `?v=`。
+
+流程與架構圖用程式產生：內容寫在 `src/arch/<代號>.cjs`，執行 `cd src/arch && node arch.cjs <代號>`（需要 Playwright）。
+
 ## 本機預覽
 
 ```bash
