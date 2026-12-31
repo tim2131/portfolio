@@ -118,6 +118,9 @@ html.h3d-pending section.hall:not([data-h3d])::after{content:"展廳開燈中";p
 /* 同一套載入字樣：頁面佔位與 3D 開燈畫面位置、底色、動畫完全一致，接手時不跳動 */
 html.h3d-pending section.hall:not([data-h3d])::after,.h3d-loading{font:500 12px/1 var(--mono);letter-spacing:.32em;color:var(--c-amber-398);margin:0;padding:0 0 16px .32em;white-space:nowrap;background:linear-gradient(90deg,transparent,var(--c-amber-398),transparent) bottom/120px 1px no-repeat;animation:h3dPulseTxt 1.4s ease-in-out infinite}
 .h3d-loading{position:fixed;left:50%;top:50vh;top:50svh;transform:translate(-50%,-50%)}
+/* 人不在展廳（直接打開或跳到別的區塊）：不顯示載入字樣 */
+.h3d-veil.away .h3d-loading{display:none}
+html.h3d-pending.hd-aim section.hall:not([data-h3d])::after{display:none}
 @keyframes h3dPulseTxt{0%,100%{opacity:.55}50%{opacity:1}}
 html.h3d-none section.hall{display:none!important}
 /* 首頁作品卡片：改用實際畫面（16:10），圖片填滿不留白邊，卡片高度跟著文字收斂 */

@@ -1491,7 +1491,9 @@ class Hall3D {
     } else this.gkLast = 0
     const r = this.track.getBoundingClientRect()
     if (this.headerTick) this.headerTick(r)
-    if (r.bottom < -50 || r.top > innerHeight + 50) { this.dirty = true; return }   // 不在畫面上就不畫
+    const away = r.bottom < -50 || r.top > innerHeight + 50
+    if (away !== this.away) { this.away = away; this.$veil.classList.toggle('away', away) }   // 從案例頁直接跳到「實績」時，「展廳開燈中」不能浮在別的區塊上
+    if (away) { this.dirty = true; return }   // 不在畫面上就不畫
     const time = (now - this.t0) / 1000
     // 開燈：燈一盞一盞亮起
     this.lightsOn = reduce ? 1 : Math.min(1, (now - (this.tl0 || this.t0)) / 2200)
