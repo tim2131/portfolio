@@ -1,15 +1,16 @@
 import { useState } from 'react'
 import { Card, useToast } from '../../lib'
 import { H2, Page, P } from '../kit'
+import { ago, DAYS } from '../sample'
 import { ApplyForm, LeaveDetail, ReviewList, type Leave } from './playground'
 
 const SAMPLE: Leave[] = [
-  { id: 'A1203', name: '王小明', sid: 'B11203045', cls: '資管二甲', type: '事假', from: '2026/12/18', to: '2026/12/19', days: 2, reason: '家中有事需返鄉處理。', files: [{ name: '家長同意書.jpg', size: 286000 }], status: 'pending', stage: 1, updated: '12/16 09:12',
-    log: [{ kind: 'submit', who: '王小明', role: '學生', action: '送出事假申請（2 天）', time: '12/16 09:12' }] },
-  { id: 'A1205', name: '張家瑋', sid: 'B11203063', cls: '資管二甲', type: '喪假', from: '2026/12/21', to: '2026/12/25', days: 5, reason: '祖父過世，返鄉參加告別式。', files: [{ name: '訃聞.pdf', size: 320000 }], status: 'pending', stage: 1, updated: '12/17 11:02',
-    log: [{ kind: 'submit', who: '張家瑋', role: '學生', action: '送出喪假申請（5 天）', time: '12/17 11:02' }] },
-  { id: 'A1206', name: '吳佩珊', sid: 'B11203038', cls: '資管二甲', type: '病假', from: '2026/12/17', to: '2026/12/17', days: 1, reason: '腸胃炎就醫。', files: [], status: 'pending', stage: 1, updated: '12/17 08:15',
-    log: [{ kind: 'submit', who: '吳佩珊', role: '學生', action: '送出病假申請（1 天）', time: '12/17 08:15' }] },
+  { id: 'A1203', name: '王小明', sid: 'B11203045', cls: '資管二甲', type: '事假', ...DAYS.personal2, reason: '家中有事需返鄉處理。', files: [{ name: '家長同意書.jpg', size: 286000 }], status: 'pending', stage: 1, updated: ago(1, '09:12'),
+    log: [{ kind: 'submit', who: '王小明', role: '學生', action: '送出事假申請（2 天）', time: ago(1, '09:12') }] },
+  { id: 'A1205', name: '張家瑋', sid: 'B11203063', cls: '資管二甲', type: '喪假', ...DAYS.funeral5, reason: '祖父過世，返鄉參加告別式。', files: [{ name: '訃聞.pdf', size: 320000 }], status: 'pending', stage: 1, updated: ago(0, '11:02'),
+    log: [{ kind: 'submit', who: '張家瑋', role: '學生', action: '送出喪假申請（5 天）', time: ago(0, '11:02') }] },
+  { id: 'A1206', name: '吳佩珊', sid: 'B11203038', cls: '資管二甲', type: '病假', ...DAYS.on(0), reason: '腸胃炎就醫。', files: [], status: 'pending', stage: 1, updated: ago(0, '08:15'),
+    log: [{ kind: 'submit', who: '吳佩珊', role: '學生', action: '送出病假申請（1 天）', time: ago(0, '08:15') }] },
 ]
 
 export function ApplyPattern() {
@@ -48,8 +49,8 @@ export function DetailPattern() {
     <Page kicker="模式 · REVIEW DETAIL" title="審核詳情" lead="審核者要在一個畫面裡做決定：上面是進度、中間是申請內容、下面是審核紀錄，動作按鈕放最後。退回一定要寫原因。">
       <div className="eds" style={{ marginTop: 24, maxWidth: 560 }}>
         <LeaveDetail l={l} role="tutor"
-          onApprove={() => { setL({ ...l, status: 'reviewing', stage: 2, log: [...l.log, { kind: 'approve', who: '林老師', role: '導師', action: '核准', time: '12/17 08:31' }] }); toast({ tone: 'success', text: '已核准，交給系辦' }) }}
-          onReturn={(note) => { setL({ ...l, status: 'returned', note, log: [...l.log, { kind: 'return', who: '林老師', role: '導師', action: '退回補件', time: '12/17 08:31', note }] }); toast({ tone: 'success', text: '已退回' }) }} />
+          onApprove={() => { setL({ ...l, status: 'reviewing', stage: 2, log: [...l.log, { kind: 'approve', who: '林老師', role: '導師', action: '核准', time: ago(0, '08:31') }] }); toast({ tone: 'success', text: '已核准，交給系辦' }) }}
+          onReturn={(note) => { setL({ ...l, status: 'returned', note, log: [...l.log, { kind: 'return', who: '林老師', role: '導師', action: '退回補件', time: ago(0, '08:31'), note }] }); toast({ tone: 'success', text: '已退回' }) }} />
       </div>
       <p className="d-note" style={{ marginTop: 12 }}>按「核准」或「退回補件」看看畫面怎麼變；<a href="#/patterns/detail" onClick={() => setL(SAMPLE[0])}>重設</a>。</p>
     </Page>

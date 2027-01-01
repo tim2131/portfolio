@@ -1,6 +1,7 @@
 import { useEffect } from 'react'
 import { Button, StatusTag, Stepper, Card } from '../../lib'
 import { H2, H3, P, Page, Demo, Code } from '../kit'
+import { DAYS, withDay } from '../sample'
 
 export function Home() {
   useEffect(() => { document.title = '教育機構系統設計規範 EDS｜蔡岳樺' }, [])
@@ -21,7 +22,7 @@ export function Home() {
           <div style={{ padding: 20, display: 'grid', gap: 16 }}>
             <Stepper steps={[{ label: '填寫申請' }, { label: '導師審核' }, { label: '系辦核准' }, { label: '完成' }]} current={2} responsive={false} />
             <Card title="王小明・事假 2 天" actions={<StatusTag status="reviewing" label="待系辦審核" />}>
-              <p style={{ margin: '0 0 14px', color: 'var(--eds-n-600)', fontSize: 14 }}>12/18（四）～ 12/19（五），附件 1 份</p>
+              <p style={{ margin: '0 0 14px', color: 'var(--eds-n-600)', fontSize: 14 }}>{withDay(DAYS.personal2.from)}～ {withDay(DAYS.personal2.to)}，附件 1 份</p>
               <div className="eds-btn-group"><Button>核准</Button><Button variant="secondary">退回補件</Button></div>
             </Card>
           </div>
@@ -159,7 +160,7 @@ export function Type() {
       <ul className="d-ul">
         <li>一個畫面最多三種字級；強調用粗細，不用顏色。</li>
         <li>標題不加句號；按鈕寫動作（「送出申請」），不寫「確定」。</li>
-        <li>日期一律 <span className="d-code-inline">2026/12/18（四）</span>，時間 24 小時制。</li>
+        <li>日期一律 <span className="d-code-inline">2026/12/18（五）</span>，時間 24 小時制。</li>
       </ul>
     </Page>
   )

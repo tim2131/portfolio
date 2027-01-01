@@ -130,7 +130,7 @@ export function App() {
           </nav>
         </div>
         <div className="d-foot__bar">
-          <span>© 2026 蔡岳樺 Tim Tsai</span>
+          <span>© {new Date().getFullYear()} 蔡岳樺 Tim Tsai</span>
           <span>v{VERSION}・更新於 {UPDATED}</span>
           <button type="button" onClick={() => window.scrollTo({ top: 0, behavior: 'smooth' })}>回到頁首 ↑</button>
         </div>

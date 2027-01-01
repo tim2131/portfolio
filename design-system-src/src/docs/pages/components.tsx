@@ -5,18 +5,19 @@ import {
   BulkBar, useToast, type Column, type Sort, type Status, type UploadItem, IconSend,
 } from '../../lib'
 import { Demo, DoDont, H2, P, Page, Props } from '../kit'
+import { ago, DAYS, DUE, TERM, withDay } from '../sample'
 
 export type CompDoc = { slug: string; name: string; en: string; render: () => ReactNode }
 
 /* 共用示範資料（虛構） */
 type Req = { id: string; name: string; sid: string; type: string; date: string; days: number; status: Status }
 export const SAMPLE: Req[] = [
-  { id: 'A1203', name: '王小明', sid: 'B11203045', type: '事假', date: '2026/12/18', days: 2, status: 'pending' },
-  { id: 'A1198', name: '陳怡君', sid: 'B11203012', type: '病假', date: '2026/12/16', days: 1, status: 'reviewing' },
-  { id: 'A1191', name: '林志豪', sid: 'B11203077', type: '公假', date: '2026/12/12', days: 3, status: 'returned' },
-  { id: 'A1187', name: '黃雅婷', sid: 'B11203021', type: '事假', date: '2026/12/10', days: 1, status: 'approved' },
-  { id: 'A1180', name: '張家瑋', sid: 'B11203063', type: '喪假', date: '2026/12/08', days: 5, status: 'approved' },
-  { id: 'A1176', name: '吳佩珊', sid: 'B11203038', type: '病假', date: '2026/12/05', days: 2, status: 'withdrawn' },
+  { id: 'A1203', name: '王小明', sid: 'B11203045', type: '事假', date: DAYS.personal2.from, days: 2, status: 'pending' },
+  { id: 'A1198', name: '陳怡君', sid: 'B11203012', type: '病假', date: DAYS.on(1).from, days: 1, status: 'reviewing' },
+  { id: 'A1191', name: '林志豪', sid: 'B11203077', type: '公假', date: DAYS.official3.from, days: 3, status: 'returned' },
+  { id: 'A1187', name: '黃雅婷', sid: 'B11203021', type: '事假', date: DAYS.on(5).from, days: 1, status: 'approved' },
+  { id: 'A1180', name: '張家瑋', sid: 'B11203063', type: '喪假', date: DAYS.funeralPast5.from, days: 5, status: 'approved' },
+  { id: 'A1176', name: '吳佩珊', sid: 'B11203038', type: '病假', date: DAYS.on(12).from, days: 2, status: 'withdrawn' },
 ]
 
 function ButtonDoc() {
@@ -248,12 +249,12 @@ function StepperDoc() {
   return (
     <Page kicker="元件 · STEPPER" title="申請進度" lead="把每一關攤開：已完成打勾、目前這一關有外圈、被退回變紅色並寫出原因在哪。手機上改成直的。">
       <Demo title="切換狀態看看" code={`<Stepper current={1} returned={false} steps={[
-  { label: '填寫申請', meta: '12/16 09:12' },
+  { label: '填寫申請', meta: '${ago(1, '09:12')}' },
   { label: '導師審核', meta: '林老師' },
   { label: '系辦核准', meta: '陳助教' },
   { label: '完成' },
 ]} />`}>
-        <Stepper current={cur} returned={ret} steps={[{ label: '填寫申請', meta: '12/16 09:12' }, { label: '導師審核', meta: '林老師' }, { label: '系辦核准', meta: '陳助教' }, { label: '完成' }]} />
+        <Stepper current={cur} returned={ret} steps={[{ label: '填寫申請', meta: ago(1, '09:12') }, { label: '導師審核', meta: '林老師' }, { label: '系辦核准', meta: '陳助教' }, { label: '完成' }]} />
         <div className="d-row" style={{ marginTop: 20 }}>
           <Button size="sm" variant="secondary" onClick={() => setCur(Math.max(0, cur - 1))}>上一關</Button>
           <Button size="sm" variant="secondary" onClick={() => setCur(Math.min(4, cur + 1))}>下一關</Button>
@@ -268,16 +269,16 @@ function TimelineDoc() {
   return (
     <Page kicker="元件 · TIMELINE" title="審核紀錄" lead="誰、什麼時候、做了什麼、說了什麼。退回的意見用紅色底框標出來，還沒輪到的關卡用空心圓。">
       <Demo title="審核紀錄" bg="white" code={`<Timeline items={[
-  { kind: 'submit', who: '王小明', role: '學生', action: '送出申請', time: '12/16 09:12' },
+  { kind: 'submit', who: '王小明', role: '學生', action: '送出申請', time: '${ago(1, '09:12')}' },
   { kind: 'return', who: '林老師', role: '導師', action: '退回補件', note: '請補上家長簽名' },
   { kind: 'waiting', who: '系辦', action: '等待審核' },
 ]} />`}>
         <div style={{ maxWidth: 520 }}>
           <Timeline items={[
-            { kind: 'submit', who: '王小明', role: '學生', action: '送出事假申請（2 天）', time: '12/16 09:12' },
-            { kind: 'return', who: '林老師', role: '導師', action: '退回補件', time: '12/16 13:40', note: '請補上家長簽名的同意書照片。' },
-            { kind: 'submit', who: '王小明', role: '學生', action: '補件後重新送出', time: '12/16 20:05' },
-            { kind: 'approve', who: '林老師', role: '導師', action: '核准', time: '12/17 08:31' },
+            { kind: 'submit', who: '王小明', role: '學生', action: '送出事假申請（2 天）', time: ago(1, '09:12') },
+            { kind: 'return', who: '林老師', role: '導師', action: '退回補件', time: ago(1, '13:40'), note: '請補上家長簽名的同意書照片。' },
+            { kind: 'submit', who: '王小明', role: '學生', action: '補件後重新送出', time: ago(1, '20:05') },
+            { kind: 'approve', who: '林老師', role: '導師', action: '核准', time: ago(0, '08:31') },
             { kind: 'waiting', who: '系辦公室', action: '等待審核（預計 2 個工作天）' },
           ]} />
         </div>
@@ -291,11 +292,11 @@ function AlertDoc() {
   const [show, setShow] = useState(true)
   return (
     <Page kicker="元件 · FEEDBACK" title="提示與通知" lead="會影響使用者決定的訊息放在頁面上（Alert）；操作完成的回饋用右下角的通知（Toast），4 秒後自動消失、可以復原。">
-      <Demo title="頁面提示" code={`<Alert tone="warning" title="12/20 前送出">期末考週的請假需在 12/20 前送出。</Alert>`}>
+      <Demo title="頁面提示" code={`<Alert tone="warning" title="${DUE} 前送出">期末考週的請假需在 ${DUE} 前送出。</Alert>`}>
         <div className="d-col">
           <Alert tone="info" title="申請說明">事假一學期最多 7 天，超過需由系主任核准。</Alert>
           <Alert tone="success">申請已送出，導師審核後會寄信通知你。</Alert>
-          {show && <Alert tone="warning" title="12/20 前送出" onClose={() => setShow(false)}>期末考週的請假需在 12/20 前送出，逾期不受理。</Alert>}
+          {show && <Alert tone="warning" title={`${DUE} 前送出`} onClose={() => setShow(false)}>期末考週的請假需在 {DUE} 前送出，逾期不受理。</Alert>}
           <Alert tone="danger" title="有 2 個欄位需要修正">請檢查「請假日期」與「證明文件」。</Alert>
         </div>
       </Demo>
@@ -351,10 +352,10 @@ function EmptyDoc() {
 function PageHeadDoc() {
   return (
     <Page kicker="元件 · PAGE HEADER" title="頁首與麵包屑" lead="每一頁都有標題、所在位置與這一頁的主要動作。麵包屑最後一層是目前頁面，不能點。">
-      <Demo bg="white" code={`<PageHeader title="請假申請" desc="114 學年度第 1 學期"
+      <Demo bg="white" code={`<PageHeader title="請假申請" desc="${TERM}"
   crumbs={[{ label: '首頁', href: '#' }, { label: '學生事務' }, { label: '請假申請' }]}
   actions={<Button icon={<IconPlus />}>新增申請</Button>} />`}>
-        <PageHeader title="請假申請" desc="114 學年度第 1 學期" crumbs={[{ label: '首頁', href: '#/' }, { label: '學生事務', href: '#/' }, { label: '請假申請' }]} actions={<Button icon={<IconPlus size={16} />}>新增申請</Button>} />
+        <PageHeader title="請假申請" desc={TERM} crumbs={[{ label: '首頁', href: '#/' }, { label: '學生事務', href: '#/' }, { label: '請假申請' }]} actions={<Button icon={<IconPlus size={16} />}>新增申請</Button>} />
         <Breadcrumb items={[{ label: '首頁', href: '#/' }, { label: '審核清單' }]} />
       </Demo>
     </Page>
@@ -373,8 +374,8 @@ function CardDoc() {
         </div>
       </Demo>
       <Demo title="內容卡片" bg="white">
-        <Card title="申請內容" actions={<StatusTag status="pending" label="待導師審核" size="sm" />} footer={<span className="d-note">最後更新 12/16 09:12</span>}>
-          <p style={{ margin: 0 }}>事假 2 天：2026/12/18（四）～ 12/19（五）</p>
+        <Card title="申請內容" actions={<StatusTag status="pending" label="待導師審核" size="sm" />} footer={<span className="d-note">最後更新 {ago(1, '09:12')}</span>}>
+          <p style={{ margin: 0 }}>事假 2 天：{withDay(DAYS.personal2.from)}～ {withDay(DAYS.personal2.to)}</p>
         </Card>
       </Demo>
     </Page>
