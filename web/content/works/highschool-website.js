@@ -5,7 +5,7 @@ export default {
   title: '禾川高中 WordPress 網站',
   summary:
     '中英文各 36 頁的高中網站。處室老師自己發公告、放相簿、改首頁，不用找工程師；線上可以一鍵進後台試改，每位訪客改的都是自己那一份。',
-  image: 'art/hc.webp',
+  image: 'art/hc.webp?v=2',
   role: '資訊架構、UI 設計、WordPress 佈景主題與 Elementor 元件開發',
   period: '2026 / 12',
   tools: 'Figma、WordPress 多站台、OceanWP 子主題、Elementor、PHP、JavaScript、Docker、Vercel',

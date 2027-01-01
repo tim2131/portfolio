@@ -5,7 +5,7 @@ export default {
   title: '築站 ZHUZHAN CMS',
   summary:
     '讓不會寫程式的人也能自己蓋網站的管理平台。拖拉編輯頁面、說一句話請 AI 排版、文章送審、修訂版本比對與還原、多站台與權限，一個後台管五個風格完全不同的網站。',
-  image: 'art/zhuzhan.webp?v=2',
+  image: 'art/zhuzhan.webp?v=3',
   role: '後台 UI／UX、版型編輯器與元件設計、前端；作品集版前後端開發',
   period: '2026 / 11 – 12（作品集版）',
   tools: 'Figma、React、TypeScript、GrapesJS、Laravel、MySQL、Gemini API',
@@ -14,7 +14,7 @@ export default {
     prototype:
       'https://www.figma.com/proto/K4Z5vCFjo2dcwrcIoH3reZ/?node-id=35-30929&starting-point-node-id=35%3A30929&page-id=29%3A2&scaling=scale-down-width&content-scaling=fixed&hide-ui=1',
     figma: 'https://www.figma.com/design/K4Z5vCFjo2dcwrcIoH3reZ/',
-    proposal: 'proposals/zhuzhan-proposal.pdf?v=4',
+    proposal: 'proposals/zhuzhan-proposal.pdf?v=5',
   },
 
   // Figma 播放模式的起點 [頁面編號, 畫面編號]：依看的裝置直接開對應的版本
@@ -161,9 +161,10 @@ export default {
     {
       image: '07',
       title: '多站台',
-      text: '在同一頁管理所有網站',
+      text: '點站台名稱就能換，留在原本的功能',
       who: '後台',
-      detail: '主站台可以新增子站台、設定負責人與狀態，新站台會產生一組救援帳號。刪除站台前要再輸入一次自己的密碼。',
+      detail:
+        '正在看文章時換到別的網站，看到的就是那個網站的文章，不用每次從首頁重新找。清單上可以直接看網站、寫文章，也會標出哪個網站有文章等著審核。開兩個分頁可以同時管兩個網站，互不影響。登入後看網站，最上面有一條工具列，可以直接編輯正在看的那一頁。',
     },
   ],
 
