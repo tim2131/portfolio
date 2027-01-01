@@ -74,25 +74,6 @@ export function noiseTex(size, base, amp, scale, rep) {
   t.repeat.set(rep[0], rep[1])
   return t
 }
-export function wrapText(g, text, x, y, maxW, lh, maxLines) {
-  const chars = [...text]
-  let line = '',
-    lines = []
-  for (const ch of chars) {
-    if (g.measureText(line + ch).width > maxW && line) {
-      lines.push(line)
-      line = ch
-    } else line += ch
-  }
-  if (line) lines.push(line)
-  if (maxLines && lines.length > maxLines) {
-    lines = lines.slice(0, maxLines)
-    lines[maxLines - 1] = lines[maxLines - 1].slice(0, -1) + '…'
-  }
-  lines.forEach((l, i) => g.fillText(l, x, y + i * lh))
-  return lines.length
-}
-
 // 展區名牌的牌面：霧面、微微自發光，燈打在上面不會反光把字洗白
 export const signFace = (map) =>
   new THREE.MeshLambertMaterial({ map, emissive: '#FFFFFF', emissiveMap: map, emissiveIntensity: 0.3 })

@@ -1,7 +1,7 @@
-// 展品：畫作、展台上的裝置、說明牌、底牆的實績牌
+// 展品：畫作、展台上的裝置、底牆的實績牌（名牌在 labels.js）
 import * as THREE from 'three'
 import { C, EYE, H, MONO, SANS, SERIF, W, room } from '../theme.js'
-import { canvasTex, grainTile, wrapText } from '../tools.js'
+import { canvasTex, grainTile } from '../tools.js'
 
 export const Exhibits = (Base) =>
   class extends Base {
@@ -29,7 +29,6 @@ export const Exhibits = (Base) =>
     }
 
     exhibits() {
-      const s = this.scene
       this.hits = []
       this.screens = []
       const total = this.plan.reduce((a, zn) => a + zn.items.length, 0)
@@ -44,17 +43,13 @@ export const Exhibits = (Base) =>
           const x = it.side * (W / 2),
             sd = it.side
           const rotY = sd < 0 ? Math.PI / 2 : -Math.PI / 2
-          // 展台放在觀眾右手邊、說明卡在左手邊（左下角是畫面上的說明框，不能擋到展台）
+          // 展台放在觀眾右手邊、名牌在左手邊（左下角是畫面上的說明框，不能擋到展台）
           const leftDz = sd < 0 ? -1 : 1
           const half = this.paintSize(it)[0] / 2 + 0.145
           const artCenter = new THREE.Vector3(x, 1.75, it.z)
           const hitGroup = this.painting(it, x, rotY)
           this.device(it, new THREE.Vector3(x - sd * 0.62, 0, it.z + leftDz * (half + 0.48)), sd)
-          const lab = this.labelCard(it, it.n - 1)
-          const lz = it.z - leftDz * (half + 0.36)
-          lab.position.set(x - sd * 0.012, 1.42, lz)
-          lab.rotation.y = rotY
-          s.add(lab)
+          this.label(it, hitGroup, half)
           this.spot([x - sd * 1.7, H - 0.05, it.z + 0.25], [x, 1.72, it.z], 34, 0.44, true)
           this.spot(
             [x - sd * 1.9, H - 0.05, it.z + leftDz * (half + 0.48)],
@@ -412,44 +407,6 @@ export const Exhibits = (Base) =>
         img.onerror = () => res(null)
         img.src = src
       })
-    }
-
-    labelCard(it, i) {
-      const tex = canvasTex(720, 900, (c, w, h) => {
-        c.fillStyle = '#EEE7D7'
-        c.fillRect(0, 0, w, h)
-        c.fillStyle = '#7A6A4E'
-        c.font = `500 30px ${MONO}`
-        c.fillText(`NO. ${String(i + 1).padStart(2, '0')}`, 60, 92)
-        c.fillStyle = '#8C7650'
-        c.font = `500 30px ${SANS}`
-        c.fillText(it.kicker.trim(), 60, 150)
-        c.fillStyle = '#1C1814'
-        c.font = `700 64px ${SERIF}`
-        const n = wrapText(c, it.title.trim(), 60, 250, 600, 80, 2)
-        c.fillStyle = '#C9A86A'
-        c.fillRect(60, 250 + (n - 1) * 80 + 44, 70, 4)
-        c.fillStyle = '#3E372F'
-        c.font = `400 33px ${SANS}`
-        wrapText(c, it.blurb.trim(), 60, 250 + (n - 1) * 80 + 120, 600, 52, 7)
-        c.fillStyle = '#8C7650'
-        c.font = `500 30px ${SANS}`
-        c.fillText('點畫作進入這件作品 →', 60, h - 70)
-      })
-      const g = new THREE.Group()
-      const card = new THREE.Mesh(
-        new THREE.BoxGeometry(0.4, 0.5, 0.012),
-        [0, 0, 0, 0, 0, 0].map((_, k) =>
-          k === 4
-            ? new THREE.MeshStandardMaterial({ map: tex, roughness: 0.85 })
-            : new THREE.MeshStandardMaterial({ color: '#D9D1BF', roughness: 0.9 }),
-        ),
-      )
-      card.position.z = 0.006
-      card.castShadow = true
-      card.receiveShadow = true
-      g.add(card)
-      return g
     }
 
     recordPiece() {

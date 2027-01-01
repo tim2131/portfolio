@@ -6,6 +6,15 @@ import { FR } from '../transfer.js'
 
 export const Route = (Base) =>
   class extends Base {
+    /** 直式螢幕視角放寬：半個畫面高 ÷ 距離 */
+    tanOf(asp) {
+      return Math.tan((this.fovOf(asp) * Math.PI) / 360)
+    }
+
+    fovOf(asp) {
+      return asp < 0.8 ? 64 : asp < 1.2 ? 58 : 52
+    }
+
     // ── 導覽路線 ───────────────────────────────────────
     path() {
       const st = this.stations
@@ -23,10 +32,12 @@ export const Route = (Base) =>
           const v = this.caseView(c, D, asp),
             dz = c.side < 0 ? -1 : 1,
             y0 = asp < 0.8 ? 1.4 : 1.5
-          c.pos = V(c.art.x - c.side * v.d, EYE - (y0 - v.y), c.art.z + dz * 0.1)
-          c.look = V(c.art.x, v.y, c.art.z + dz * 0.12)
+          const move = dz * this.hangLabel(c.n, v.d, v.y)
+          c.pos = V(c.art.x - c.side * v.d, EYE - (y0 - v.y), c.art.z + move)
+          c.look = V(c.art.x, v.y, c.art.z + move)
         }
       })
+      this.renderer.shadowMap.needsUpdate = true // 名牌換了大小，影子重算一次
       const rec = st.find((x) => x.kind === 'record')
       if (rec) {
         const v = this.recordView(asp)
@@ -123,7 +134,7 @@ export const Route = (Base) =>
     // 站在作品前：畫框和旁邊的小名牌要在說明卡上面，不能被蓋到。高度不夠就把鏡頭放低一點，再不夠才往後站
     caseView(st, D, asp) {
       const h = Math.max(1, this.view.clientHeight),
-        f = h / 2 / Math.tan(((asp < 0.8 ? 64 : asp < 1.2 ? 58 : 52) * Math.PI) / 360)
+        f = h / 2 / this.tanOf(asp)
       const y0 = asp < 0.8 ? 1.4 : 1.5,
         room = this.cardBox(st).top - 18
       for (let d = D; ; d += 0.15) {
@@ -143,7 +154,7 @@ export const Route = (Base) =>
       const PW = 3.6,
         PH = 2.16,
         CY = 1.9,
-        tan = Math.tan(((asp < 0.8 ? 64 : asp < 1.2 ? 58 : 52) * Math.PI) / 360)
+        tan = this.tanOf(asp)
       const small = h <= 560,
         phone = w <= 767,
         card = this.cardBox(this.stations.find((x) => x.kind === 'record'))
@@ -168,8 +179,7 @@ export const Route = (Base) =>
       const vh = Math.max(1, this.view.clientHeight),
         GZ = zone.signZ + 0.6
       const hh = 40 // 走進展廳後頁首已經收起來，上面只要留一點空間
-      const fov = asp < 0.8 ? 64 : asp < 1.2 ? 58 : 52,
-        tan = Math.tan((fov * Math.PI) / 360)
+      const tan = this.tanOf(asp)
       const yb = -0.06,
         yt = 4.04,
         top = Math.min(0.2, hh / vh + 0.025),

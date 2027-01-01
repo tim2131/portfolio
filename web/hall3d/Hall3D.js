@@ -7,12 +7,13 @@ import { Xfer } from './transfer.js'
 import { Room } from './parts/room.js'
 import { Gates } from './parts/gates.js'
 import { Exhibits } from './parts/exhibits.js'
+import { Labels } from './parts/labels.js'
 import { Route } from './parts/route.js'
 import { Hud } from './parts/hud.js'
 import { Controls } from './parts/controls.js'
 import { Render } from './parts/render.js'
 
-const Parts = [Room, Gates, Exhibits, Route, Hud, Controls, Render].reduce((Base, part) => part(Base), class {})
+const Parts = [Room, Gates, Labels, Exhibits, Route, Hud, Controls, Render].reduce((Base, part) => part(Base), class {})
 
 export class Hall3D extends Parts {
   constructor(section, data) {

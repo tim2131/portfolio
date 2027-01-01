@@ -13,6 +13,7 @@ export const hallPlan = () => ({
       kicker: work.kicker,
       title: work.title,
       blurb: work.summary,
+      role: work.role,
       cover: work.image,
       art: work.image,
       device: work.hall.device ?? 'web',

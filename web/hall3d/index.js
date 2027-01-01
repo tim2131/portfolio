@@ -9,7 +9,10 @@ const loadFonts = ({ zones, record }) => {
   const items = zones.flatMap((zone) => zone.items)
   const titles = DOOR + zones.map((zone) => zone.label).join('') + items.map((item) => item.title).join('')
   const body =
-    titles + items.map((item) => item.kicker + item.blurb).join('') + record.stats.map((s) => s.label).join('')
+    '我負責' +
+    titles +
+    items.map((item) => item.kicker + item.blurb + item.role).join('') +
+    record.stats.map((s) => s.label).join('')
   const load = [
     document.fonts.load(`700 100px ${SERIF}`, titles),
     document.fonts.load(`500 40px ${SANS}`, body),

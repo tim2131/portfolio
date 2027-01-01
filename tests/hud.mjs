@@ -60,6 +60,66 @@ const problems = () => {
   return [...out]
 }
 
+/** 牆上的名牌、畫作、展台：站在每件作品前，不能被畫面上的按鈕和說明卡蓋到，名牌的字要看得清楚 */
+const hidden = () => {
+  const hall = window.__h3d
+  const V = hall.view.getBoundingClientRect()
+  const cam = hall.cam.clone()
+  const out = new Set()
+  /** 一塊東西在畫面上的範圍 */
+  const box = (mesh) => {
+    mesh.geometry.computeBoundingBox()
+    const { min, max } = mesh.geometry.boundingBox
+    const xs = [],
+      ys = []
+    for (const x of [min.x, max.x])
+      for (const y of [min.y, max.y]) {
+        const p = cam.position.clone().set(x, y, max.z).applyMatrix4(mesh.matrixWorld).project(cam)
+        xs.push(((p.x + 1) / 2) * V.width)
+        ys.push(((1 - p.y) / 2) * V.height)
+      }
+    return { left: Math.min(...xs), right: Math.max(...xs), top: Math.min(...ys), bottom: Math.max(...ys) }
+  }
+  hall.scene.updateMatrixWorld(true)
+  for (const st of hall.stations.filter((s) => s.kind === 'case')) {
+    cam.position.copy(st.pos)
+    cam.lookAt(st.look)
+    cam.updateMatrixWorld(true)
+    hall.fillCard(hall.$card, st)
+    const { mesh, plan } = hall.labels.find((l) => l.item.n === st.n)
+    const things = [['畫作', box(mesh.parent.children[0])]]
+    if (plan) {
+      const b = box(mesh)
+      things.push(['名牌', b])
+      const scale = (b.right - b.left) / plan.w
+      if (plan.size.title * scale < 14) out.add(`${st.title}：名牌的字只有 ${(plan.size.title * scale).toFixed(1)}px`)
+    }
+    const c = hall.$card.cloneNode(true)
+    c.style.cssText = 'visibility:hidden;transition:none;transform:none'
+    hall.view.append(c)
+    const ui = [
+      ['說明卡', c],
+      ['選單', hall.view.querySelector('.h3d-menu')],
+      ...[...hall.$map.children].map((el) => ['導覽點', el.firstElementChild]),
+      ...[...hall.view.querySelectorAll('.h3d-ctrl button')].map((el) => ['按鈕', el]),
+    ].map(([name, el]) => [name, el.getBoundingClientRect()])
+    c.remove()
+    for (const [a, r] of things) {
+      if (r.left < 4 || r.right > V.width - 4 || r.top < 4) out.add(`${st.title}：${a}超出畫面`)
+      for (const [b, q] of ui)
+        if (
+          q.width &&
+          r.left < q.right - V.left &&
+          r.right > q.left - V.left &&
+          r.top < q.bottom - V.top &&
+          r.bottom > q.top - V.top
+        )
+          out.add(`${st.title}：${a}被${b}蓋到`)
+    }
+  }
+  return [[...out], hall.labels.filter((l) => l.plan).length, hall.labels.filter((l) => l.plan?.rows.length > 4).length]
+}
+
 run(async ({ browser, site }) => {
   for (const [sizes, touch] of [
     [DESK, false],
@@ -77,6 +137,9 @@ run(async ({ browser, site }) => {
       await page.waitForTimeout(400)
       const bad = await page.evaluate(problems)
       check(`${width}×${height}${touch ? ' 觸控' : ''} 展廳的按鈕和導覽沒有疊到`, !bad.length, bad.join('；'))
+      const [cover, hung] = await page.evaluate(hidden)
+      check(`${width}×${height} 展品沒有被蓋到、名牌看得清楚`, !cover.length, cover.join('；'))
+      if (width >= 1024) check(`${width}×${height} 每件作品都有名牌`, hung === 10, `只有 ${hung} 塊`)
     }
     await page.context().close()
     console.log(touch ? '手機、平板看完' : '電腦看完')

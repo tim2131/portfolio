@@ -62,7 +62,7 @@ export const Render = (Base) =>
       if (re) this.pathSize = [w, h]
       this.renderer.setSize(w, h, false)
       this.cam.aspect = w / h
-      this.cam.fov = w / h < 0.8 ? 64 : w / h < 1.2 ? 58 : 52 // 直式螢幕視角放寬，畫作才放得進來
+      this.cam.fov = this.fovOf(w / h) // 直式螢幕視角放寬，畫作才放得進來
       this.cam.updateProjectionMatrix()
       if (this.composer) {
         this.composer.setSize(w, h)
