@@ -4,7 +4,7 @@ export default {
   kicker: '個人原創專案 · 已上線',
   title: '霧林帶',
   summary:
-    '活體甲蟲與爬蟲的競標、直購網站。整個網站是一棵神木，蟲照真實大小停在樹幹上，往下爬就能逛；還有飼育紀錄、採集日記，在 LINE 也能出價。',
+    '活體甲蟲與爬蟲的競標、直購網站。整個網站是一棵神木，蟲照真實大小停在樹幹上，往下爬就能逛；還有飼育和投產紀錄、採集日記，在 LINE 也能出價。',
   image: 'art/mist.webp',
   role: '企劃、UI／UX、視覺與場景動畫、前後端開發',
   period: '2026 / 12',
@@ -14,7 +14,7 @@ export default {
     prototype:
       'https://www.figma.com/proto/GAjMKMiiTYiI0cJrCp59nC/?node-id=48-8645&starting-point-node-id=48%3A8645&page-id=24%3A18&scaling=scale-down&content-scaling=fixed&hide-ui=1',
     figma: 'https://www.figma.com/design/GAjMKMiiTYiI0cJrCp59nC/',
-    proposal: 'proposals/mist-proposal.pdf?v=1',
+    proposal: 'proposals/mist-proposal.pdf?v=2',
   },
 
   // Figma 播放模式的起點 [頁面編號, 畫面編號]：依看的裝置直接開對應的版本
@@ -75,7 +75,7 @@ export default {
       problem: '飼育心得散在社團貼文裡，每個人寫法不同，很難比較。',
       approach: '我把每筆紀錄拆成木屑、溫度、每次換瓶的重量和羽化尺寸',
       detail: '，同一種蟲用卡尺並排。',
-      result: '想養大一點的人，直接看別人用什麼養到幾毫米。',
+      result: '想養大一點的人，直接看別人用什麼養到幾毫米；想繁殖的人，也看得到一窩怎麼配、收了幾隻。',
     },
   ],
   diagrams: {
@@ -90,17 +90,17 @@ export default {
       },
       {
         title: '資訊架構',
-        note: '前台 23 頁、會員 8 頁、管理後台 13 頁。紅框是一次買賣會經過的頁面。',
-        src: 'cases/arch/mist-ia.webp?v=1',
+        note: '前台 26 頁、會員 8 頁、管理後台 13 頁。紅框是一次買賣會經過的頁面。',
+        src: 'cases/arch/mist-ia.webp?v=2',
         w: 2400,
-        h: 2206,
+        h: 2224,
       },
     ],
     roles: [
       {
         title: '買家',
         note: '找到想要的尺寸和產地，放心付款，拿到活的。',
-        src: 'cases/arch/mist-role-buyer.webp?v=1',
+        src: 'cases/arch/mist-role-buyer.webp?v=2',
         w: 2400,
         h: 1868,
       },
@@ -213,7 +213,7 @@ export default {
   ],
   system: {
     title: '場景可以華麗，買賣要清楚',
-    note: '刻痕字只用在標題、蟲名和尺寸；規格、價格說明和表單一律用清楚的黑體。樹皮、木桌、夜晚森林是三種背景，但紙標、商品卡、按鈕和分頁在每一頁都長得一樣。\n手機會換成小一號的圖，首頁下載量少一半以上；商品、日記、訂單都有分頁，資料變多也不會越拉越長。每個畫面都有對應的 Figma 設計稿（桌機、平板、手機各 96 張），接好原型連線，並和網站逐頁比對。',
+    note: '刻痕字只用在標題、蟲名和尺寸；規格、價格說明和表單一律用清楚的黑體。樹皮、木桌、夜晚森林是三種背景，但紙標、商品卡、按鈕和分頁在每一頁都長得一樣。\n手機會換成小一號的圖，首頁下載量少一半以上；商品、日記、訂單都有分頁，資料變多也不會越拉越長。每個畫面都有對應的 Figma 設計稿（桌機、平板、手機各 100 張），接好原型連線，並和網站逐頁比對。',
   },
   disclaimer:
     '這是個人原創的網站，目前的商品、價格、店家和帳號都是示範資料。蟲的照片和場景素材使用公開授權的圖片，出處列在網站頁尾。以 AI 協作開發。',
