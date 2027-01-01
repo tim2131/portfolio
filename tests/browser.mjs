@@ -15,12 +15,15 @@ export function check(name, passed, detail = '') {
   if (!passed || process.env.VERBOSE) console.log(passed ? '  好' : '  壞', name, passed ? '' : detail)
 }
 
-/** 用編譯好的網站開瀏覽器，跑完自動關掉。有任何一項不對，指令就會失敗 */
-export async function run(test) {
+/**
+ * 用編譯好的網站開瀏覽器，跑完自動關掉。有任何一項不對，指令就會失敗。
+ * webgl: false 是給不看 3D 的測試用：測試機沒有顯示卡，3D 會把整頁卡住，等到逾時
+ */
+export async function run(test, { webgl = true } = {}) {
   const server = process.env.SITE ? null : await preview({ root: '.', build: { outDir: '.' }, preview: { port: 0 } })
   const site = process.env.SITE ?? `http://localhost:${server.httpServer.address().port}/`
   const browser = await chromium.launch({
-    args: ['--use-gl=swiftshader', '--enable-webgl', '--ignore-gpu-blocklist'],
+    args: webgl ? ['--use-gl=swiftshader', '--enable-webgl', '--ignore-gpu-blocklist'] : ['--disable-3d-apis'],
   })
   try {
     await test({ browser, site })
