@@ -14,7 +14,7 @@ export default {
     prototype:
       'https://www.figma.com/proto/b7ZKlWqvSikiLM52MdWTkC/?node-id=27-2&starting-point-node-id=27%3A2&page-id=17%3A63&scaling=scale-down-width&content-scaling=fixed&hide-ui=1',
     figma: 'https://www.figma.com/design/b7ZKlWqvSikiLM52MdWTkC/',
-    proposal: 'proposals/cyber-proposal.pdf',
+    proposal: 'proposals/cyber-proposal.pdf?v=2',
   },
 
   // Figma 播放模式的起點 [頁面編號, 畫面編號]：依看的裝置直接開對應的版本
@@ -143,9 +143,9 @@ export default {
     {
       image: '05',
       title: '學習歷程',
-      text: '今年累計的時數和修過的課',
+      text: '近一年的時數和修過的課',
       who: '學員',
-      detail: '年度研習時數、完成的課程和各分類時數都在這一頁，需要證明時直接從這裡下載。',
+      detail: '近一年的研習時數、完成的課程和各分類時數都在這一頁，需要證明時直接從這裡下載。',
     },
     {
       image: '06',

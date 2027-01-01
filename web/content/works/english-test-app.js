@@ -14,7 +14,7 @@ export default {
     prototype:
       'https://www.figma.com/proto/Amvia7EWKjZewLKdmHzwyi/?node-id=2054-1015&starting-point-node-id=2054%3A1015&page-id=2054%3A1013&scaling=scale-down-width&content-scaling=fixed&hide-ui=1',
     figma: 'https://www.figma.com/design/Amvia7EWKjZewLKdmHzwyi/',
-    proposal: 'proposals/english-proposal.pdf',
+    proposal: 'proposals/english-proposal.pdf?v=2',
   },
 
   // Figma 播放模式的起點 [頁面編號, 畫面編號]：依看的裝置直接開對應的版本
@@ -159,7 +159,7 @@ export default {
       text: '每月營收和待處理的事',
       who: '管理者',
       detail:
-        '作品集版補上的身分。打開就看到本月營收、代碼兌換率，以及待回覆的回饋、付款失敗、快到期的代碼；每一則提醒點下去就是處理的頁面。',
+        '作品集版補上的身分。打開就看到近 30 天營收、代碼兌換率，以及待回覆的回饋、付款失敗、快到期的代碼；每一則提醒點下去就是處理的頁面。',
     },
     { image: '06', title: '訂單管理', text: '用狀態、期間、付款方式找訂單', who: '管理者' },
     { image: '07', title: '題庫管理', text: '從答對率找出該修正的題目', who: '管理者' },

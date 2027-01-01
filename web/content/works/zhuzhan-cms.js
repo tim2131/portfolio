@@ -14,7 +14,7 @@ export default {
     prototype:
       'https://www.figma.com/proto/K4Z5vCFjo2dcwrcIoH3reZ/?node-id=35-30929&starting-point-node-id=35%3A30929&page-id=29%3A2&scaling=scale-down-width&content-scaling=fixed&hide-ui=1',
     figma: 'https://www.figma.com/design/K4Z5vCFjo2dcwrcIoH3reZ/',
-    proposal: 'proposals/zhuzhan-proposal.pdf?v=2',
+    proposal: 'proposals/zhuzhan-proposal.pdf?v=3',
   },
 
   // Figma 播放模式的起點 [頁面編號, 畫面編號]：依看的裝置直接開對應的版本

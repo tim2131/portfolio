@@ -14,7 +14,7 @@ export default {
     prototype:
       'https://www.figma.com/proto/p4lJlZgL1GFuhxM7XO0PJR/?node-id=39-104764&starting-point-node-id=39%3A104764&page-id=0%3A1&scaling=scale-down-width&content-scaling=fixed&hide-ui=1',
     figma: 'https://www.figma.com/design/p4lJlZgL1GFuhxM7XO0PJR/',
-    proposal: 'proposals/8bit-proposal.pdf?v=8',
+    proposal: 'proposals/8bit-proposal.pdf?v=9',
   },
 
   // Figma 播放模式的起點 [頁面編號, 畫面編號]：依看的裝置直接開對應的版本

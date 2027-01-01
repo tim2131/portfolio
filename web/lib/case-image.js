@@ -1,4 +1,4 @@
-const VERSION = '5' // 換掉 cases/ 底下的圖時加一，瀏覽器才會抓新的
+const VERSION = '6' // 換掉 cases/ 底下的圖時加一，瀏覽器才會抓新的
 
 /** 案例截圖：一般 1200 寬，高解析螢幕和看大圖用 @2x */
 export function shot(dir, file, title, note) {
