@@ -14,7 +14,7 @@ export default {
     prototype:
       'https://www.figma.com/proto/Vp2raqP3PZ8rLSw6Tybw5T/?node-id=217-11&starting-point-node-id=217%3A11&page-id=13%3A2&scaling=scale-down-width&content-scaling=fixed&hide-ui=1',
     figma: 'https://www.figma.com/design/Vp2raqP3PZ8rLSw6Tybw5T/',
-    proposal: 'proposals/camp5-proposal.pdf?v=3',
+    proposal: 'proposals/camp5-proposal.pdf?v=4',
   },
 
   // Figma 播放模式的起點 [頁面編號, 畫面編號]：依看的裝置直接開對應的版本
