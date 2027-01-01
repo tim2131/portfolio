@@ -204,11 +204,44 @@ export const Hud = (Base) =>
         html += `<button type="button" data-i="${i}"><b></b><span>${name}</span></button>`
       })
       this.$map.innerHTML = html
-      this.$map.style.setProperty('--rows', this.$map.children.length)
       this.$map
         .querySelectorAll('button')
         .forEach((b) =>
           b.addEventListener('click', () => (this.free ? this.walkTo(+b.dataset.i) : this.goStation(+b.dataset.i))),
         )
+    }
+
+    // 右邊的導覽照剩下的空間排：上面讓開頁首，下面讓開按鈕和說明卡。作品變多、視窗變矮，每一格就縮短一點
+    fitMap() {
+      const map = this.$map
+      if (!map?.children.length) return
+      const W = this.view.clientWidth,
+        H = this.view.clientHeight
+      const top = W <= 900 ? 76 : 86
+      let end = this.view.querySelector('.h3d-ctrl').offsetTop - 16
+      map.classList.remove('none')
+      // 手機的說明卡是滿版的，以內容最多的那一張為準
+      const card = this.$card.cloneNode(true)
+      card.style.cssText = 'visibility:hidden;transition:none;transform:none'
+      this.view.append(card)
+      if (card.offsetLeft + card.offsetWidth > map.offsetLeft - 4)
+        for (const st of this.stations.slice(1)) {
+          this.fillCard(card, st)
+          end = Math.min(end, card.offsetTop - 10)
+        }
+      card.remove()
+
+      const all = map.children.length
+      const places = map.querySelectorAll('button').length
+      const slim = (end - top) / all < 15 // 太擠先拿掉展區代號，只留作品
+      const count = slim ? places : all
+      const row = Math.min(28, Math.floor(((end - top) / count) * 10) / 10)
+      map.classList.toggle('slim', slim)
+      map.classList.toggle('tight', row < 25) // 標籤高 22px
+      map.classList.toggle('none', row < 11)
+      const tall = row * count
+      const y = W < 768 ? top : Math.max(top, Math.min(H / 2 - tall / 2, end - tall))
+      map.style.setProperty('--row', row + 'px')
+      map.style.setProperty('--y', Math.round(y) + 'px')
     }
   }

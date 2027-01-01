@@ -11,7 +11,7 @@
     "format": "prettier --write .",
     "lint": "prettier --check . && eslint .",
     "check": "npm run lint && npm test",
-    "test": "node tests/pages.mjs && node tests/hall.mjs"
+    "test": "node tests/pages.mjs && node tests/hall.mjs && node tests/hud.mjs"
   },
   "dependencies": {
     "three": "0.170.0",

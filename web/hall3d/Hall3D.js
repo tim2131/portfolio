@@ -71,6 +71,7 @@ export class Hall3D extends Parts {
     this.post()
     this.events()
     this.resize()
+    document.fonts?.ready.then(() => this.alive !== false && this.fitMap()) // 字型到了，按鈕和說明卡的大小會變
     this.lightsOn = 0
     this.frames = 0
     renderer.shadowMap.needsUpdate = true

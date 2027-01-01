@@ -69,6 +69,7 @@ export const Render = (Base) =>
         this.composer.setPixelRatio(this.renderer.getPixelRatio())
       }
       if (this.bloom) this.bloom.resolution.set(w / 2, h / 2)
+      if (this.$map) this.fitMap()
     }
 
     loop(now) {

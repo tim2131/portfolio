@@ -382,6 +382,7 @@ export const Controls = (Base) =>
       this.keys = {}
       this.joyV = null
       this.view.classList.remove('free')
+      this.fitMap()
       document.documentElement.classList.remove('h3d-walking')
       this.$free.querySelector('.on-off').textContent = '自由走動'
       // 回到離現在位置最近的導覽站，鏡頭用 0.8 秒滑回路線
@@ -499,6 +500,7 @@ export const Controls = (Base) =>
       if (this.free) {
         this.free = false
         this.view.classList.remove('free')
+        this.fitMap()
         document.documentElement.classList.remove('h3d-walking')
         this.$free.querySelector('.on-off').textContent = '自由走動'
       }
@@ -687,6 +689,7 @@ export const Controls = (Base) =>
       if (this.free) {
         this.free = false
         this.view.classList.remove('free')
+        this.fitMap()
         document.documentElement.classList.remove('h3d-walking')
       }
       const x = !reduce && st.artSrc && /^#\/case\//.test(h.to) ? Xfer.begin(st.artSrc) : null

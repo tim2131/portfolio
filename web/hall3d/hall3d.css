@@ -360,39 +360,35 @@
   border-color: var(--c-amber-263);
   background: var(--c-amber-067-a70);
 }
-/* 展區導覽：分組標題 */
-
-/* 導覽點在中灰牆面上要清楚：加一點底色 */
-
-/* 展區導覽：米白霧面底板＋深色字（灰牆上也清楚） */
-
-/* 展區導覽：細進度軸（不用整塊底板） */
+/* 展區導覽：細進度軸。
+   位置（--y）、每一格的高度（--row）由 hud.js 的 fitMap() 量過畫面上剩下的空間才決定，作品再多、視窗再矮都不會壓到按鈕和說明卡 */
 .h3d-map {
+  --row: 28px;
+  --dot: min(12px, calc(var(--row) - 5px));
   position: absolute;
   z-index: 4;
   right: max(3vw, 22px);
-  top: 50%;
-  transform: translateY(-50%);
+  top: var(--y, 86px);
   width: 22px;
   display: flex;
   flex-direction: column;
   align-items: center;
-  gap: 6px;
-  padding: 6px 0;
-}
-.h3d-map {
   transition: opacity 0.35s;
 }
 .h3d-map.tuck {
   opacity: 0;
   pointer-events: none;
 }
+/* 真的放不下（很小的手機橫放）就不顯示，用滑的一樣能走 */
+.h3d-map.none {
+  display: none;
+}
 .h3d-map::before {
   content: '';
   position: absolute;
   left: 50%;
-  top: 10px;
-  bottom: 10px;
+  top: calc(var(--row) / 2);
+  bottom: calc(var(--row) / 2);
   width: 2px;
   margin-left: -1px;
   border-radius: 1px;
@@ -404,14 +400,14 @@
   cursor: pointer;
   position: relative;
   width: 22px;
-  height: 22px;
+  height: var(--row);
   display: flex;
   align-items: center;
   justify-content: center;
 }
 .h3d-map button b {
-  width: 12px;
-  height: 12px;
+  width: var(--dot);
+  height: var(--dot);
   border-radius: 50%;
   box-sizing: border-box;
   background: var(--c-gray-014);
@@ -425,8 +421,8 @@
   transform: scale(1.15);
 }
 .h3d-map button.on b {
-  width: 14px;
-  height: 14px;
+  width: calc(var(--dot) + 2px);
+  height: calc(var(--dot) + 2px);
   background: var(--c-amber-686);
   border-color: var(--c-gray-014);
   box-shadow:
@@ -459,23 +455,31 @@
   color: var(--c-gray-898);
   font-weight: 700;
 }
-.h3d-map:hover button span {
+.h3d-map:not(.tight):hover button span,
+.h3d-map.tight button:hover span {
   opacity: 1;
   transform: translate(0, -50%);
+}
+/* 格子比標籤矮的時候，一次只顯示滑鼠指到的那一個，標籤才不會疊在一起 */
+.h3d-map.tight:hover button.on:not(:hover) span {
+  opacity: 0;
 }
 /* 展區代號：實心小方塊壓在線上當作分段節點 */
 .h3d-map .grp {
   position: relative;
   width: 22px;
-  height: 22px;
-  margin: 6px 0 0;
+  height: var(--row);
+  margin: 0;
   display: flex;
   align-items: center;
   justify-content: center;
 }
+.h3d-map.slim .grp {
+  display: none;
+}
 .h3d-map .grp b {
-  width: 20px;
-  height: 20px;
+  width: min(20px, calc(var(--row) - 2px));
+  height: min(20px, calc(var(--row) - 2px));
   border-radius: 3px;
   display: flex;
   align-items: center;
@@ -503,9 +507,13 @@
   pointer-events: none;
   transition: opacity 0.25s;
 }
-.h3d-map:hover .grp span,
+.h3d-map:not(.tight):hover .grp span,
+.h3d-map .grp:hover span,
 .h3d-map .grp.on span {
   opacity: 1;
+}
+.h3d-map.tight:hover .grp.on:not(:hover) span {
+  opacity: 0;
 }
 .h3d-map .grp.on b {
   background: var(--c-amber-275);
@@ -514,33 +522,10 @@
 @media (max-width: 767px) {
   .h3d-map {
     right: 10px;
-    top: 84px;
-    gap: 0;
-    transform: none;
-  }
-  /* 手機高度不夠時每一格縮短一點，最後一格停在說明卡上面，不會疊到 */
-  .h3d-map button,
-  .h3d-map .grp {
-    height: clamp(16px, calc((100svh - 350px) / var(--rows)), 28px);
-    margin: 0;
   }
   .h3d-map button span,
   .h3d-map .grp span {
     display: none;
-  }
-}
-@media (min-width: 768px) and (max-height: 560px) {
-  .h3d-map {
-    top: 86px;
-    transform: none;
-    gap: 1px;
-  }
-  .h3d-map .grp {
-    margin-top: 2px;
-  }
-  .h3d-map button,
-  .h3d-map .grp {
-    height: 20px;
   }
 }
 .h3d-view.flying .h3d-map {
@@ -880,6 +865,17 @@ html.h3d-walking {
   .h3d-ctrl {
     bottom: 12px;
   }
+  /* 三顆排成一列，右邊的導覽才有地方放 */
+  .h3d-ctrl {
+    flex-direction: row-reverse;
+    align-items: stretch;
+  }
+  .h3d-skip .l {
+    display: none;
+  }
+  .h3d-skip .s {
+    display: inline;
+  }
   .h3d-ctrl button {
     min-height: 38px !important;
     padding-top: 8px;
@@ -952,6 +948,71 @@ html.h3d-walking {
 }
 .h3d-view[data-dev='phone'] .h3d-help i {
   margin: 0 7px;
+}
+/* 手機橫放、平板分割畫面：提示在中間，不要伸到右邊的導覽標籤 */
+@media (min-width: 768px) {
+  .h3d-view[data-dev='phone'] .h3d-help {
+    left: 50%;
+    right: auto;
+    width: max-content;
+    max-width: calc(100vw - 260px);
+    transform: translate(-50%, -6px);
+  }
+  .h3d-view[data-dev='phone'].hint:not(.free) .h3d-help {
+    transform: translate(-50%, 0);
+  }
+}
+@media (max-width: 767px) {
+  .h3d-view[data-dev].free .h3d-help {
+    top: auto;
+    bottom: 160px;
+    left: 50%;
+    right: auto;
+    transform: translateX(-50%);
+    white-space: nowrap;
+  }
+}
+/* 自由走動有搖桿（左下角）：說明卡讓開。直式放在搖桿上面，橫式放在搖桿右邊 */
+@media (pointer: coarse) and (min-width: 768px) {
+  .h3d-view.free .h3d-card {
+    bottom: 168px;
+  }
+  /* 走動時卡片只留標題和按鈕，不擋畫作 */
+  .h3d-view.free .h3d-card .s {
+    display: none;
+  }
+}
+@media (pointer: coarse) and (min-width: 1000px) {
+  .h3d-view.free .h3d-card {
+    left: 166px;
+    bottom: 26px;
+  }
+}
+@media (pointer: coarse) and (max-height: 560px) and (orientation: landscape) {
+  .h3d-view.free .h3d-card {
+    top: auto;
+    right: auto;
+    left: 138px;
+    bottom: 16px;
+    width: min(300px, calc(100vw - 350px));
+    box-sizing: border-box;
+  }
+  .h3d-view[data-dev].free .h3d-help {
+    top: 12px;
+    bottom: auto;
+    left: 128px;
+    right: 62px;
+    width: auto;
+    max-width: none;
+    transform: none;
+    white-space: normal;
+    text-align: center;
+  }
+}
+@media (pointer: coarse) and (min-width: 768px) and (max-height: 560px) {
+  .h3d-view[data-dev].free .h3d-help {
+    left: calc(max(5vw, 24px) + 116px);
+  }
 }
 /* 操作說明面板 */
 .h3d-helpback {
