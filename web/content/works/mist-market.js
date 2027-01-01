@@ -14,7 +14,7 @@ export default {
     prototype:
       'https://www.figma.com/proto/GAjMKMiiTYiI0cJrCp59nC/?node-id=48-8645&starting-point-node-id=48%3A8645&page-id=24%3A18&scaling=scale-down&content-scaling=fixed&hide-ui=1',
     figma: 'https://www.figma.com/design/GAjMKMiiTYiI0cJrCp59nC/',
-    proposal: 'proposals/mist-proposal.pdf?v=2',
+    proposal: 'proposals/mist-proposal.pdf?v=3',
   },
 
   // Figma 播放模式的起點 [頁面編號, 畫面編號]：依看的裝置直接開對應的版本
@@ -154,9 +154,10 @@ export default {
     {
       image: '05',
       title: '商品與出價',
-      text: '出價前會再確認一次',
+      text: '填最高願意出多少，系統慢慢幫你加',
       who: '買家',
-      detail: '左邊是照片和尺寸，右邊是目前出價和倒數。按下出價會再確認一次，也可以設上限讓系統幫忙加。',
+      detail:
+        '左邊是照片和尺寸，右邊是目前出價和倒數。只填一格「最高願意出多少」，系統先用剛好贏的價格出，有人追才往上加；送出前會再確認一次。',
     },
     {
       image: '06',

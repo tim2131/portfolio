@@ -14,8 +14,9 @@
 .hall[data-h3d] {
   padding-bottom: 140px;
 }
+/* 還沒放進來就先占好一樣的高度（.h3d-track 的高度＋上面的留白），下面的區塊才不會被往下推 */
 .hall:not([data-h3d]) {
-  min-height: max(100svh, 620px);
+  height: calc(780svh + 140px);
   background: radial-gradient(60% 50% at 50% 50%, var(--c-orange-739), var(--c-orange-790));
 }
 
@@ -37,8 +38,20 @@
   background: linear-gradient(90deg, transparent, var(--c-amber-398), transparent) bottom/120px 1px no-repeat;
   animation: hall-pulse 1.4s ease-in-out infinite;
 }
+.hall:not([data-h3d]) > .hall-loading {
+  position: sticky;
+  left: auto;
+  width: max-content;
+  margin: 50svh auto 0;
+  transform: translate(0, -50%);
+}
 .hall[data-h3d] > .hall-loading {
   display: none;
+}
+@media (max-width: 767px) {
+  .hall:not([data-h3d]) {
+    height: calc(700svh + 140px);
+  }
 }
 @keyframes hall-pulse {
   0%,

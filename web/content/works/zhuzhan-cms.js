@@ -5,7 +5,7 @@ export default {
   title: '築站 ZHUZHAN CMS',
   summary:
     '讓不會寫程式的人也能自己蓋網站的管理平台。拖拉編輯頁面、說一句話請 AI 排版、文章送審、修訂版本比對與還原、多站台與權限，一個後台管五個風格完全不同的網站。',
-  image: 'art/zhuzhan.webp',
+  image: 'art/zhuzhan.webp?v=2',
   role: '後台 UI／UX、版型編輯器與元件設計、前端；作品集版前後端開發',
   period: '2026 / 11 – 12（作品集版）',
   tools: 'Figma、React、TypeScript、GrapesJS、Laravel、MySQL、Gemini API',
