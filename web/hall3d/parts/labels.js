@@ -5,7 +5,7 @@ import { MONO, SANS, SERIF } from '../theme.js'
 import { canvasTex, signFace } from '../tools.js'
 
 const GAP = 0.16 // 跟畫框的距離（公尺）
-const TALL = 1.28 // 最高跟畫框差不多高
+const TALL = 1.34 // 最高跟畫框差不多高
 const HANG = 1.72 // 掛的高度，跟畫作的中心一樣
 const INK = '#1C1814',
   GOLD = '#8A6420',
@@ -53,29 +53,36 @@ const titleLines = (c, title, width) => {
 const pen = document.createElement('canvas').getContext('2d')
 const fits = (lines, width) => lines.every((line) => pen.measureText(line).width <= width)
 
-/** 算好名牌的內容要多高（單位是螢幕上的 px）。放不下回傳 null */
-const compose = (item, w, maxH, k, full) => {
-  const pad = (full ? 18 : 11) * k
+// 由詳細到簡單的三種版面，單位是螢幕上的 px：牆上夠高用 full，矮的螢幕用 tight，很窄只寫編號和名稱
+const LAYOUTS = [
+  { pad: 18, title: 23, text: 14.5, gap: 12, rule: 18, head: 27, widths: [236, 212, 190, 270, 300, 330] },
+  { pad: 14, title: 20, text: 14, gap: 7, rule: 0, head: 25, widths: [236, 212, 270, 300, 330, 360] },
+  { pad: 11, title: 15, text: 0, gap: 5, widths: [150, 132, 116, 102] },
+]
+
+/** 算好名牌的內容要多高。放不下回傳 null */
+const compose = (item, w, maxH, k, layout) => {
+  const pad = layout.pad * k
   const inner = w - pad * 2
-  const size = { no: 13 * k, title: (full ? 23 : 15) * k, text: 14.5 * k }
+  const size = { no: 13 * k, title: layout.title * k, text: layout.text * k }
   pen.font = `700 ${size.title}px ${SERIF}`
   const title = titleLines(pen, item.title, inner)
   if (title.length > 3 || !fits(title, inner)) return null
-  pen.font = `500 ${size.text}px ${SANS}`
-  const role = full ? breakLines(pen, item.role, inner) : []
-  if (!fits(role, inner)) return null
   const rows = []
   let y = pad + size.no
   rows.push({ t: 'no', y })
-  y += full ? 12 * k : 5 * k
+  y += layout.gap * k
   for (const text of title) rows.push({ t: 'title', text, y: (y += size.title * 1.32) })
-  if (full) {
-    rows.push({ t: 'rule', y: (y += 18 * k) })
-    rows.push({ t: 'head', y: (y += 27 * k) })
-    y += 3 * k
+  if (layout.text) {
+    pen.font = `500 ${size.text}px ${SANS}`
+    const role = breakLines(pen, item.role, inner)
+    if (!fits(role, inner)) return null
+    if (layout.rule) rows.push({ t: 'rule', y: (y += layout.rule * k) })
+    rows.push({ t: 'head', y: (y += layout.head * k) })
+    y += 2 * k
     for (const text of role) rows.push({ t: 'text', text, y: (y += size.text * 1.6) })
   }
-  const h = y + pad + (full ? 2 : 1) * k
+  const h = y + pad + k
   return h <= maxH ? { rows, size, pad, w, h, k } : null
 }
 
@@ -125,7 +132,8 @@ export const Labels = (Base) =>
       const vw = Math.max(1, this.view.clientWidth),
         vh = Math.max(1, this.view.clientHeight)
       const px = vh / 2 / this.tanOf(vw / vh) / far // 1 公尺在螢幕上是幾 px
-      const slack = 1.12 // 手機網址列收合時畫面會高一點，東西跟著放大，先留空間
+      // 手機網址列收合時畫面會高一點，東西跟著放大，先留空間
+      const slack = matchMedia('(pointer: coarse)').matches ? 1.12 : 1.02
       const left = vw / 2 - (0.12 + half + GAP) * px * slack // 名牌右緣最左會到哪
       const menu = this.view.querySelector('.h3d-menu')
       const k = Math.min(1.7, Math.max(1, vh / 860))
@@ -136,13 +144,10 @@ export const Labels = (Base) =>
         return (left - edge) / slack
       }
       let plan = null
-      for (const [full, widths] of [
-        [true, [236, 212, 190]],
-        [false, [150, 132, 116, 102]],
-      ])
-        for (const w of widths) {
+      for (const layout of LAYOUTS)
+        for (const w of layout.widths) {
           if (plan) break
-          const next = compose(item, w * k, TALL * px, k, full)
+          const next = compose(item, w * k, TALL * px, k, layout)
           if (next && next.w <= room(next.h)) plan = next
         }
       label.plan = plan

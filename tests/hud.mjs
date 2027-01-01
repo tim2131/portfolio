@@ -117,7 +117,11 @@ const hidden = () => {
           out.add(`${st.title}：${a}被${b}蓋到`)
     }
   }
-  return [[...out], hall.labels.filter((l) => l.plan).length, hall.labels.filter((l) => l.plan?.rows.length > 4).length]
+  return [
+    [...out],
+    hall.labels.filter((l) => l.plan).length,
+    hall.labels.filter((l) => l.plan?.rows.some((row) => row.t === 'text')).length,
+  ]
 }
 
 run(async ({ browser, site }) => {
@@ -137,9 +141,11 @@ run(async ({ browser, site }) => {
       await page.waitForTimeout(400)
       const bad = await page.evaluate(problems)
       check(`${width}×${height}${touch ? ' 觸控' : ''} 展廳的按鈕和導覽沒有疊到`, !bad.length, bad.join('；'))
-      const [cover, hung] = await page.evaluate(hidden)
+      const [cover, hung, full] = await page.evaluate(hidden)
       check(`${width}×${height} 展品沒有被蓋到、名牌看得清楚`, !cover.length, cover.join('；'))
       if (width >= 1024) check(`${width}×${height} 每件作品都有名牌`, hung === 10, `只有 ${hung} 塊`)
+      if (width >= 1280 && height >= 577)
+        check(`${width}×${height} 名牌都寫得下「我負責」`, full === 10, `只有 ${full} 塊`)
     }
     await page.context().close()
     console.log(touch ? '手機、平板看完' : '電腦看完')

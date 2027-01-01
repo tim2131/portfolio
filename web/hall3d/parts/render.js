@@ -51,7 +51,9 @@ export const Render = (Base) =>
         h = this.view.clientHeight
       const cls = w / h < 0.8 ? 0 : w / h < 1.2 ? 1 : 2
       // 視窗大小變了就重排路線（實績牌要重新避開說明卡）；手機網址列伸縮只差一點高度，不重排
-      const re = !this.pathSize || cls !== this.aspCls || w !== this.pathSize[0] || Math.abs(h - this.pathSize[1]) > 120
+      const drift = matchMedia('(pointer: coarse)').matches ? 120 : 12
+      const re =
+        !this.pathSize || cls !== this.aspCls || w !== this.pathSize[0] || Math.abs(h - this.pathSize[1]) > drift
       if (this.K && re) {
         const u = this.u
         this.path()
