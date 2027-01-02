@@ -455,8 +455,14 @@
   color: var(--c-gray-898);
   font-weight: 700;
 }
+/* 站在作品前：說明卡已經寫了名稱，標籤先收起來，才不會壓到展台上的螢幕 */
+.h3d-card.on ~ .h3d-map button.on span {
+  opacity: 0;
+}
 .h3d-map:not(.tight):hover button span,
-.h3d-map.tight button:hover span {
+.h3d-card.on ~ .h3d-map:not(.tight):hover button.on span,
+.h3d-map.tight button:hover span,
+.h3d-card.on ~ .h3d-map.tight button.on:hover span {
   opacity: 1;
   transform: translate(0, -50%);
 }
@@ -836,7 +842,8 @@ html.h3d-walking {
     min-height: 44px;
   }
 }
-@media (max-width: 520px) {
+/* 手機，還有 4:3 的橫式螢幕（右下角離展台比較近）：按鈕用短的 */
+@media (max-width: 520px), (min-width: 768px) and (min-aspect-ratio: 23/20) and (max-aspect-ratio: 3/2) {
   .h3d-skip .l {
     display: none;
   }

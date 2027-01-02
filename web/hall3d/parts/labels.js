@@ -122,6 +122,16 @@ export const Labels = (Base) =>
       ;(this.labels ||= []).push({ item, mesh, face, half })
     }
 
+    /** 展台不能站到右下角的按鈕後面：算出鏡頭至少要往右移幾公尺 */
+    clearOfButtons(half, far, eye) {
+      const vw = Math.max(1, this.view.clientWidth),
+        vh = Math.max(1, this.view.clientHeight)
+      const px = vh / 2 / this.tanOf(vw / vh) / (far - 0.93) // 展台最靠近觀眾的那一面，1 公尺是幾 px
+      const ctrl = this.view.querySelector('.h3d-ctrl')
+      if (vh / 2 + eye * px < ctrl.offsetTop - 8) return 0
+      return half + 0.79 - (ctrl.offsetLeft - 14 - vw / 2) / px
+    }
+
     /**
      * 站在這件作品前 far 公尺、視線高 eye 公尺的地方看：決定名牌多大、寫多少字。
      * 回傳鏡頭要往右移幾公尺，讓「名牌＋畫作＋展台」在畫面上左右平衡
@@ -143,13 +153,22 @@ export const Labels = (Base) =>
         const edge = top < menu.offsetTop + menu.offsetHeight + 8 ? menu.offsetLeft + menu.offsetWidth + 10 : 8
         return (left - edge) / slack
       }
-      let plan = null
-      for (const layout of LAYOUTS)
-        for (const w of layout.widths) {
-          if (plan) break
-          const next = compose(item, w * k, TALL * px, k, layout)
-          if (next && next.w <= room(next.h)) plan = next
-        }
+      // 鏡頭往右移多少，展台才不會站到右下角的按鈕後面；名牌跟著往左，所以要挑放得下的大小
+      const move = Math.max(0.12, this.clearOfButtons(half, far, eye))
+      let shift = (move - 0.12) * px
+      const fits = () => {
+        for (const layout of LAYOUTS)
+          for (const w of layout.widths) {
+            const next = compose(item, w * k, TALL * px, k, layout)
+            if (next && next.w <= room(next.h) - shift) return next
+          }
+        return null
+      }
+      let plan = fits()
+      if (!plan) {
+        shift = 0
+        plan = fits()
+      }
       label.plan = plan
       mesh.visible = !!plan
       if (plan) {
@@ -159,7 +178,7 @@ export const Labels = (Base) =>
         face.map?.dispose()
         face.map = face.emissiveMap = paint(item, plan)
         face.needsUpdate = true
-        return 0.12
+        return 0.12 + shift / px
       }
       // 不掛名牌（直式手機）：畫作和展台移到畫面中間，右邊留給導覽的小點
       const right = half + 0.9,

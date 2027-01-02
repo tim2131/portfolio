@@ -419,19 +419,14 @@ export const Room = (Base) =>
           head(c, w, 'FLOOR GUIDE', '展區導覽', 170)
           // 展區清單在標題下方垂直置中（拿掉原本頁尾那兩行小字，讓清單的字可以放大）
           const zs = this.plan.filter((zn) => zn.items.length).slice(0, 3)
-          let ZH = 150,
-            IH = 88,
-            GAP = 84 // 行距拉開，字不擠
-          // 第一行到最後一行的高度；作品變多時等比縮小行距，最後一行一定離下緣的金框有距離
-          const span = () =>
-            zs.reduce((a, zn) => a + ZH + Math.min(6, zn.items.length) * IH, 0) + GAP * (zs.length - 1) - IH
+          // 標題＋英文的高度固定，英文下面一定留白；作品變多時只縮行距和字級，最後一行離下緣的金框有距離
           const TOP = 468,
-            BOTTOM = 1304,
-            k = Math.min(1, (BOTTOM - TOP) / span())
-          ZH *= k
-          IH *= k
-          GAP *= k
-          let y = TOP + Math.max(0, (BOTTOM - TOP - span()) / 2)
+            BOTTOM = 1330,
+            HEAD = 136
+          const rows = zs.reduce((a, zn) => a + Math.min(6, zn.items.length), 0)
+          const IH = Math.min(88, (BOTTOM - TOP - HEAD * zs.length) / Math.max(1, rows + zs.length - 2))
+          const tall = HEAD * zs.length + IH * (rows + zs.length - 2)
+          let y = TOP + Math.max(0, (BOTTOM - TOP - tall) / 2)
           for (const zn of zs) {
             c.fillStyle = C.accent
             c.fillRect(110, y - 72, 92, 92)
@@ -446,15 +441,15 @@ export const Room = (Base) =>
             c.fillStyle = '#C9BCA6'
             c.font = `500 34px ${MONO}`
             c.fillText(`${zn.en || ''} · ${zn.items.length}`, 232, y + 52)
-            y += ZH
+            y += HEAD
             c.fillStyle = '#F1E7D0'
-            c.font = `500 52px ${SANS}`
+            c.font = `500 ${Math.round(Math.min(52, IH * 0.8))}px ${SANS}`
             for (const it of zn.items.slice(0, 6)) {
               const t = shortName(it.title)
               c.fillText('・' + (t.length > 11 ? t.slice(0, 11) + '…' : t), 200, y)
               y += IH
             }
-            y += GAP
+            y += IH
           }
           c.textAlign = 'center'
         }),
