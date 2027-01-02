@@ -1,11 +1,11 @@
 <script setup>
-import { computed, ref } from 'vue'
+import { computed, ref, shallowRef } from 'vue'
 
 // 看大圖。給一組圖片就有上一張、下一張；plain 是整張一次看完（證書），不用在裡面捲動
 const props = defineProps({ images: { type: Array, required: true }, plain: Boolean })
 const dialog = ref(null)
 const pane = ref(null)
-const list = ref([])
+const list = shallowRef([])
 const at = ref(0)
 const now = computed(() => list.value[at.value])
 

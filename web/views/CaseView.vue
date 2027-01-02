@@ -1,6 +1,6 @@
 <script setup>
 import '../styles/case.css' // 要比各區塊的樣式先載入
-import { computed, ref } from 'vue'
+import { computed, ref, shallowRef, watch } from 'vue'
 import { useRouter } from 'vue-router'
 import CaseBrand from '../components/case/CaseBrand.vue'
 import CaseBrief from '../components/case/CaseBrief.vue'
@@ -27,7 +27,9 @@ const images = computed(() => {
     shots: shots.map((s) => ({ ...shot(dir, s.image, s.title, s.detail ?? s.text), text: s.text, who: s.who })),
   }
 })
-const visible = ref({ diagram: null, shots: null }) // 頁籤切換後，現在看得到的圖
+// 頁籤切換後，現在看得到的圖。用 shallowRef：ref 會把圖包一層，看大圖時就找不到是哪一張
+const visible = shallowRef({})
+watch(work, () => (visible.value = {})) // 換一件作品就從頭來
 function open(image) {
   const { decisions, diagrams, shots } = images.value
   box.value.open(image, [...decisions, visible.value.diagram ?? diagrams[0], ...(visible.value.shots ?? shots)])

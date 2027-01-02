@@ -81,6 +81,22 @@ run(
         check(`${at} ${slug} 沒有空的文字`, !empty.length, empty.join())
         await page.locator('.cp-arch [role=tab]').nth(1).click()
         check(`${at} ${slug} 頁籤會換圖`, (await page.locator('.cp-arch [role=tabpanel]:visible').count()) === 1)
+        // 每個頁籤點開的大圖，要跟頁面上那一張一樣
+        for (const area of ['.cp-arch', '.cp-gal']) {
+          const tabs = page.locator(
+            area === '.cp-arch' ? '.cp-arch [role=tab]' : '.cp-tabs[aria-label=依身分篩選] [role=tab]',
+          )
+          for (let i = 0; i < (await tabs.count()); i++) {
+            await tabs.nth(i).click()
+            const image = page.locator(`${area} .cp-im:visible`).first()
+            const title = (await image.getAttribute('aria-label')).replace('放大：', '')
+            await image.click()
+            const shown = await page.locator('dialog[open] h3').textContent()
+            check(`${at} ${slug} 點「${title}」看到的是同一張`, shown === title, shown)
+            await page.keyboard.press('Escape')
+          }
+          if (await tabs.count()) await tabs.first().click()
+        }
         await page.locator('.cp-gal .cp-im').first().click()
         const first = await page.locator('dialog[open] h3').textContent()
         await page.keyboard.press('ArrowRight')
