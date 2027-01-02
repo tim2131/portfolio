@@ -90,6 +90,11 @@ run(
             await tabs.nth(i).click()
             const image = page.locator(`${area} .cp-im:visible`).first()
             const title = (await image.getAttribute('aria-label')).replace('放大：', '')
+            const cut = await image.locator('img').evaluate(async (img) => {
+              await img.decode()
+              return Math.abs(img.width / img.height / (img.naturalWidth / img.naturalHeight) - 1) > 0.01
+            })
+            check(`${at} ${slug}「${title}」整張都看得到，沒有被裁掉`, !cut)
             await image.click()
             const shown = await page.locator('dialog[open] h3').textContent()
             check(`${at} ${slug} 點「${title}」看到的是同一張`, shown === title, shown)

@@ -93,7 +93,7 @@ export default {
         note: '四種身分登入後各自的首頁與選單；橘色框是一季排課會經過的頁面。',
         src: 'cases/arch/sched-ia.webp?v=5',
         w: 2400,
-        h: 2036,
+        h: 2154,
       },
     ],
     roles: [
@@ -102,7 +102,7 @@ export default {
         note: '每季把課表排好、學生分好班，並處理學生的調整申請。',
         src: 'cases/arch/sched-role-admin.webp?v=5',
         w: 2400,
-        h: 2014,
+        h: 2094,
       },
       {
         title: '老師',
