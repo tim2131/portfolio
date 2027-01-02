@@ -1,5 +1,5 @@
 // 案例頁的架構圖：node arch.cjs mist → cases/arch/mist-*.webp（2400 寬）。文字都在 mist.cjs，改完重跑就好
-// 其他作品（zhuzhan、hc、cy、eds）的檔案只有後來補的角色，比較早的圖沒有在這裡
+// 禾川、澄遠、霧林帶的圖全部在這裡；zhuzhan、eds 只有後來補的角色，其他張在 Figma「架構圖」頁
 /* global FLOW, TASK -- 在瀏覽器裡畫圖時才有 */
 const { chromium } = require('playwright'),
   path = require('path'),
@@ -17,8 +17,8 @@ header{background:${T.dark};color:#fff;padding:16px 40px 0;height:92px;border-bo
 .leg{display:flex;gap:26px;align-items:center;font-size:12.5px;color:${T.sub};margin-top:24px}.leg span{display:flex;align-items:center;gap:8px}.leg i{width:17px;height:17px;border-radius:3px;background:#fff;border:1.5px solid ${T.line}}svg.ln{position:absolute;inset:0;overflow:visible;pointer-events:none}`
 const head = (sub, en, who) =>
   `<header><h1>${E(D.name)}<span>${E(D.kind)}</span></h1><p>${sub}　·　<span class="mono">${en}</span></p>${who ? `<div class="who">${E(who[0])}<small class="mono">${who[1]}</small></div>` : ''}</header>`
-const leg = (L) =>
-  `<div class="leg"><b>圖例</b>${L.map((l) => ({ page: '<span><i></i>頁面</span>', act: '<span><i></i>使用者操作</span>', key: `<span><i style="border:2px solid ${T.key};border-left-width:5px"></i>${D.words?.key ?? '關鍵步驟'}</span>`, core: `<span><i style="border:2px solid ${T.key};border-left-width:5px"></i>核心流程經過的頁面</span>`, sys: `<span><i style="border:1.5px dashed ${T.sys};background:${T.sysbg}"></i>${D.words?.sys ?? '系統或站方處理'}</span>`, q: '<span><b class="n q"></b>判斷</span>', num: `<span><b class="n">1</b>${D.words?.num ?? '依序進行'}</span>`, loop: `<span><u style="width:22px;border-top:2px dashed ${T.key}"></u>重來一次</span>` })[l]).join('')}</div>`
+const leg = (L, W = D.words ?? {}) =>
+  `<div class="leg"><b>圖例</b>${L.map((l) => ({ page: '<span><i></i>頁面</span>', act: '<span><i></i>使用者操作</span>', key: `<span><i style="border:2px solid ${T.key};border-left-width:5px"></i>${W.key ?? '關鍵步驟'}</span>`, core: `<span><i style="border:2px solid ${T.key};border-left-width:5px"></i>核心流程經過的頁面</span>`, sys: `<span><i style="border:1.5px dashed ${T.sys};background:${T.sysbg}"></i>${W.sys ?? '系統或站方處理'}</span>`, q: '<span><b class="n q"></b>判斷</span>', num: `<span><b class="n">1</b>${W.num ?? '依序進行'}</span>`, loop: `<span><u style="width:22px;border-top:2px dashed ${T.key}"></u>${W.loop ?? '重來一次'}</span>` })[l]).join('')}</div>`
 const card = (c, cls = '') =>
   `<div class="card ${c.key ? 'key' : ''} ${c.sys ? 'sys' : ''} ${cls}" ${c.id ? `data-id="${c.id}"` : ''}>${c.n !== undefined ? `<div style="display:flex;gap:11px;align-items:${c.s ? 'flex-start' : 'center'}">${c.n === '?' ? '<span class="n q"><i>?</i></span>' : `<span class="n">${c.n}</span>`}<div><b>${E(c.t)}</b>${c.s ? `<small>${E(c.s)}</small>` : ''}</div></div>` : `<b>${E(c.t)}</b>${c.s ? `<small>${E(c.s)}</small>` : ''}`}</div>`
 const P = {
@@ -26,8 +26,8 @@ const P = {
     const X = D.ia
     return (
       head('資訊架構', 'INFORMATION ARCHITECTURE') +
-      `<main><div style="display:flex;gap:26px;margin-bottom:28px"><b style="font-size:12.5px;color:${T.sub};letter-spacing:.1em;padding-top:5px;white-space:nowrap">全站共用</b><div style="display:flex;flex-wrap:wrap;gap:8px">${X.common.map((c) => `<span style="background:${T.chip};border-radius:4px;padding:5px 14px;font-size:13px">${E(c)}</span>`).join('')}</div></div>
-    <div style="display:grid;grid-template-columns:repeat(${X.cols.length},1fr);gap:20px;align-items:start">${X.cols.map((c) => `<div class="col"><h3>${E(c.t)}<em>${c.g.flatMap((g) => g[1]).reduce((n, x) => n + (x.k || 1), 0)} 頁</em><small class="mono">${c.en}</small></h3><div>${c.g.map(([s, L]) => (s ? `<div class="sec">${E(s)}</div>` : '<div style="height:18px"></div>') + `<div style="display:grid;gap:9px">${L.map((l) => card(l, l.sub ? 'sub' : '')).join('')}</div>`).join('')}</div></div>`).join('')}</div><div style="display:flex;justify-content:space-between;align-items:end">${leg(['page', 'core'])}<span style="font-size:12px;color:${T.sub}">${E(X.foot)}</span></div></main><style>.sub{margin-left:20px}</style>`
+      `<main><div style="display:flex;gap:26px;margin-bottom:28px"><b style="font-size:12.5px;color:${T.sub};letter-spacing:.1em;padding-top:5px;white-space:nowrap">${E(D.words?.common ?? '全站共用')}</b><div style="display:flex;flex-wrap:wrap;gap:8px">${X.common.map((c) => `<span style="background:${T.chip};border-radius:4px;padding:5px 14px;font-size:13px">${E(c)}</span>`).join('')}</div></div>
+    <div style="display:grid;grid-template-columns:repeat(${X.cols.length},1fr);gap:20px;align-items:start">${X.cols.map((c) => `<div class="col"><h3>${E(c.t)}<em>${c.g.flatMap((g) => g[1]).reduce((n, x) => n + (x.k || 1), 0)} ${D.words?.unit ?? '頁'}</em><small class="mono">${c.en}</small></h3><div>${c.g.map(([s, L]) => (s ? `<div class="sec">${E(s)}</div>` : '<div style="height:18px"></div>') + `<div style="display:grid;gap:9px">${L.map((l, i) => card({ ...l, id: X.tree ? `i-${c.en}-${s}-${i}` : undefined }, l.sub ? 'sub' : '')).join('')}</div>`).join('')}</div></div>`).join('')}</div><div style="display:flex;justify-content:space-between;align-items:end">${leg(['page', 'core', ...(X.num ? ['num'] : [])])}<span style="font-size:12px;color:${T.sub}">${E(X.foot)}</span></div></main><style>.sub{margin-left:20px}</style>`
     )
   },
   flow: () => {
@@ -37,7 +37,7 @@ const P = {
     return (
       head('使用者流程', 'USER FLOW') +
       `<main><h2 style="font-size:16px">${E(F.t)}</h2><p style="font-size:13px;color:${T.sub};margin:3px 0 18px">${E(F.s)}</p><div style="position:relative"><div style="display:grid;grid-template-columns:repeat(${N},1fr);gap:6px">${F.lanes.map((l, i) => `<div style="background:${i === F.sys ? T.lane2 : T.lane};border-radius:4px;height:${52 + F.steps.length * 96 + 26}px"><div class="col"><h3 style="justify-content:center;height:56px;padding:6px;text-align:center">${E(l[0])}<small class="mono" style="text-align:center">${l[1]}</small></h3></div></div>`).join('')}</div>
-    ${F.steps.map((s, i) => `<div style="position:absolute;top:${82 + i * 96}px;left:${s.lane * (w + 6) + 34}px;width:${w - 68}px">${card({ ...s, id: 's' + i })}</div>`).join('')}</div>${leg(['act', 'key', 'sys', 'q', 'num', 'loop'])}</main><script>window.FLOW=${JSON.stringify(F.steps.map((s) => ({ loop: s.loop, yes: s.yes, no: s.no })))}</script>`
+    ${F.steps.map((s, i) => `<div style="position:absolute;top:${82 + i * 96}px;left:${s.lane * (w + 6) + 34}px;width:${w - 68}px">${card({ ...s, id: 's' + i })}</div>`).join('')}</div>${leg(['act', 'key', 'sys', 'q', 'num', 'loop'], { ...D.words, ...D.words?.flow })}</main><script>window.FLOW=${JSON.stringify(F.steps.map((s) => ({ loop: s.loop, yes: s.yes, no: s.no, again: s.again })))}</script>`
     )
   },
   role: (r) =>
@@ -49,7 +49,7 @@ const P = {
     ]
       .map(
         ([a, b, k]) =>
-          `<div class="card" style="border-top:3px solid ${k ? T.key : T.head};padding:14px 18px 16px;border-radius:3px"><small style="font-weight:700;letter-spacing:.08em">${a}</small><p style="font-size:14px;margin-top:5px;line-height:1.6">${E(b)}</p></div>`,
+          `<div class="card" style="border-top:3px solid ${k ? T.key : T.head};padding:14px 12px 16px 18px;border-radius:3px"><small style="font-weight:700;letter-spacing:.08em">${a}</small><p style="font-size:14px;margin-top:5px;line-height:1.6">${E(b)}</p></div>`,
       )
       .join('')}</div>
     <div style="display:flex;align-items:center;gap:14px"><h2 style="font-size:16px">可以去的地方</h2><span class="mono" style="font-size:11.5px;color:${T.sub}">SITEMAP</span><i style="flex:1;height:1px;background:${T.line}"></i></div><p style="font-size:12.5px;color:${T.sub};margin:5px 0 16px">${E(r.nav)}</p>
@@ -99,6 +99,13 @@ const LINES = (T) => {
     }
   if (R('s0'))
     FLOW.forEach((s, i) => {
+      if (s.again) {
+        const a = R('s' + i),
+          t = R('s0'),
+          x = 24
+        line(`M${a.x} ${a.cy}H${x}V${t.cy}H${t.x - 2}`, { c: T.key, dash: 1 })
+        word(s.again, x - 27, (a.cy + t.cy) / 2 - s.again.length * 6.5, { v: 1 })
+      }
       const a = R('s' + i),
         z = R('s' + (i + 1))
       if (z) {
@@ -124,6 +131,16 @@ const LINES = (T) => {
         }
       }
     })
+  // 架構圖上，子頁接到上一層
+  document.querySelectorAll('[data-id^="i-"].sub').forEach((e) => {
+    let up = e.previousElementSibling
+    while (up && up.classList.contains('sub')) up = up.previousElementSibling
+    if (!up) return
+    const a = R(up.dataset.id),
+      z = R(e.dataset.id),
+      key = e.classList.contains('key') || e.querySelector('.n')
+    line(`M${a.x + 11} ${a.b}V${z.cy}H${z.x}`, { c: key ? T.key : T.tree, w: 1.4, end: 0 })
+  })
   if (R('root')) {
     const r = R('root'),
       n = document.querySelectorAll('[data-col]').length,
