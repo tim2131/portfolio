@@ -414,3 +414,14 @@ dl.kv dt {
 main > .card {
   height: auto;
 }
+/* 五張架構圖放同一頁：圖小一點，說明排成一行 */
+.five {
+  width: 86%;
+  margin: 0 auto;
+  row-gap: 8px;
+}
+.five figcaption {
+  display: flex;
+  align-items: baseline;
+  gap: 8px;
+}

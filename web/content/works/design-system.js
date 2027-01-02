@@ -97,6 +97,13 @@ export default {
     ],
     roles: [
       {
+        title: '設計師與工程師',
+        note: '在文件網站找到元件怎麼用，複製就能貼。',
+        src: 'cases/arch/eds-role-maker.webp?v=1',
+        w: 2400,
+        h: 1928,
+      },
+      {
         title: '學生',
         note: '用手機送出請假，看申請進度，被退回時照原因補件。',
         src: 'cases/arch/eds-role-student.webp?v=1',

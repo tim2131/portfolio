@@ -108,6 +108,13 @@ export default {
         w: 2400,
         h: 1684,
       },
+      {
+        title: '網站管理員',
+        note: '管帳號、換外觀、改全站設定，不影響秘書平常發文。',
+        src: 'cases/arch/cy-role-admin.webp?v=1',
+        w: 2400,
+        h: 1830,
+      },
     ],
   },
 

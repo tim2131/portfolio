@@ -14,7 +14,7 @@ export default {
     prototype:
       'https://www.figma.com/proto/K4Z5vCFjo2dcwrcIoH3reZ/?node-id=35-30929&starting-point-node-id=35%3A30929&page-id=29%3A2&scaling=scale-down-width&content-scaling=fixed&hide-ui=1',
     figma: 'https://www.figma.com/design/K4Z5vCFjo2dcwrcIoH3reZ/',
-    proposal: 'proposals/zhuzhan-proposal.pdf?v=5',
+    proposal: 'proposals/zhuzhan-proposal.pdf?v=6',
   },
 
   // Figma 播放模式的起點 [頁面編號, 畫面編號]：依看的裝置直接開對應的版本
@@ -92,6 +92,13 @@ export default {
     ],
     roles: [
       {
+        title: '網站訪客',
+        note: '查展覽、看開館時間。五個站台各有風格，不用登入。',
+        src: 'cases/arch/zhuzhan-role-visitor.webp?v=1',
+        w: 2400,
+        h: 2040,
+      },
+      {
         title: '最高管理者',
         note: '決定各站台的風格與權限，開新站台，維護帳號安全。',
         src: 'cases/arch/zhuzhan-role-super.webp?v=1',
@@ -111,6 +118,13 @@ export default {
         src: 'cases/arch/zhuzhan-role-writer.webp?v=1',
         w: 2400,
         h: 1818,
+      },
+      {
+        title: '救援帳號',
+        note: '管理者都登不進去時，用來解除鎖定、重設密碼；每次登入都會留下紀錄。',
+        src: 'cases/arch/zhuzhan-role-rescue.webp?v=1',
+        w: 2400,
+        h: 1868,
       },
     ],
   },

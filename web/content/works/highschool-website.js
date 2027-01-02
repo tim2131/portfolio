@@ -104,9 +104,16 @@ export default {
       {
         title: '處室編輯',
         note: '自己發公告、放照片、排相簿順序，不用找工程師。',
-        src: 'cases/arch/hc-role-editor.webp?v=1',
+        src: 'cases/arch/hc-role-editor.webp?v=2',
         w: 2400,
-        h: 1684,
+        h: 1710,
+      },
+      {
+        title: '網站管理員',
+        note: '管帳號、換外觀、改全站設定，不影響處室平常發文。',
+        src: 'cases/arch/hc-role-admin.webp?v=1',
+        w: 2400,
+        h: 1830,
       },
     ],
   },

@@ -1,4 +1,5 @@
 // 案例頁的架構圖：node arch.cjs mist → cases/arch/mist-*.webp（2400 寬）。文字都在 mist.cjs，改完重跑就好
+// 其他作品（zhuzhan、hc、cy、eds）的檔案只有後來補的角色，比較早的圖沒有在這裡
 /* global FLOW, TASK -- 在瀏覽器裡畫圖時才有 */
 const { chromium } = require('playwright'),
   path = require('path'),
@@ -8,8 +9,8 @@ const { chromium } = require('playwright'),
   OUT = path.join(__dirname, '../../cases/arch/')
 const E = (s) => String(s ?? '').replace(/[&<>]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;' })[c])
 const CSS = `*{box-sizing:border-box;margin:0}body{width:1200px;background:${T.bg};color:${T.ink};font:14px/1.5 "Noto Sans CJK TC","Noto Sans TC",sans-serif;position:relative}
-header{background:${T.dark};color:#fff;padding:16px 40px 0;height:92px;border-bottom:4px solid ${T.key};position:relative}header h1{font-size:25px;line-height:1.3;letter-spacing:.02em}header h1 span{margin-left:22px}header p{font-size:12.5px;color:#d9d2c8;letter-spacing:.06em;margin-top:6px}.who{position:absolute;right:40px;top:22px;background:#fff;color:${T.ink};border-radius:4px;padding:5px 32px;text-align:center;font-weight:700;font-size:17px;line-height:1.35}.who small{display:block;font-weight:400;font-size:11px;letter-spacing:.08em;color:${T.sub}}
-.mono{font-family:"DejaVu Sans Mono",monospace;letter-spacing:.06em}main{padding:24px 40px 26px;position:relative}.card{background:#fff;border:1px solid ${T.line};border-radius:5px;box-shadow:0 1px 2px #0001;padding:9px 12px;position:relative}.card b{display:block;font-size:14.5px;line-height:1.5}.card small{display:block;color:${T.sub};font-size:12px;line-height:1.55}.key{border:2px solid ${T.key};border-left-width:5px;padding:8px 11px 8px 8px}.sys{border:1.5px dashed ${T.sys};background:${T.sysbg}}
+header{background:${T.dark};color:#fff;padding:16px 40px 0;height:92px;border-bottom:4px solid ${T.bar ?? T.key};position:relative}header h1{font-size:25px;line-height:1.3;letter-spacing:.02em}header h1 span{margin-left:22px}header p{font-size:12.5px;color:#d9d2c8;letter-spacing:.06em;margin-top:6px}.who{position:absolute;right:40px;top:22px;background:#fff;color:${T.ink};border-radius:4px;padding:5px 32px;text-align:center;font-weight:700;font-size:17px;line-height:1.35}.who small{display:block;font-weight:400;font-size:11px;letter-spacing:.08em;color:${T.sub}}
+.mono{font-family:"DejaVu Sans Mono",monospace;letter-spacing:.06em}main{padding:24px 40px 26px;position:relative}.card{background:#fff;border:1px solid ${T.line};border-radius:${T.r ?? 5}px;box-shadow:0 1px 2px #0001;padding:9px 12px;position:relative}.card b{display:block;font-size:14.5px;line-height:1.5}.card small{display:block;color:${T.sub};font-size:12px;line-height:1.55}.key{border:2px solid ${T.key};border-left-width:5px;padding:8px 11px 8px 8px}.sys{border:1.5px dashed ${T.sys};background:${T.sysbg}}
 .n{display:inline-grid;place-items:center;width:20px;height:20px;border-radius:50%;background:${T.key};color:#fff;font:700 11.5px/1 "DejaVu Sans Mono",monospace;flex:none}.sys .n{background:${T.sys}}.q{width:15px;height:15px;border-radius:0;rotate:45deg;margin:2px}.q i{rotate:-45deg;font-style:normal}
 .col h3{background:${T.head};color:#fff;border-bottom:3px solid ${T.gold};border-radius:4px 4px 0 0;padding:8px 14px;font-size:16.5px;line-height:1.4;display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;height:62px}.col h3 em{font:12px/1 sans-serif;color:#e0d9cf}.col h3 small{flex-basis:100%;font-weight:400;font-size:11px;color:#d0c8bc}
 .sec{display:flex;align-items:center;gap:8px;font-size:12px;font-weight:700;color:${T.sub};letter-spacing:.08em;margin:14px 0 6px}.sec::after{content:"";flex:1;height:1px;background:${T.line}}
@@ -17,7 +18,7 @@ header{background:${T.dark};color:#fff;padding:16px 40px 0;height:92px;border-bo
 const head = (sub, en, who) =>
   `<header><h1>${E(D.name)}<span>${E(D.kind)}</span></h1><p>${sub}　·　<span class="mono">${en}</span></p>${who ? `<div class="who">${E(who[0])}<small class="mono">${who[1]}</small></div>` : ''}</header>`
 const leg = (L) =>
-  `<div class="leg"><b>圖例</b>${L.map((l) => ({ page: '<span><i></i>頁面</span>', act: '<span><i></i>使用者操作</span>', key: `<span><i style="border:2px solid ${T.key};border-left-width:5px"></i>${l === 'key' ? '關鍵步驟' : ''}</span>`, core: `<span><i style="border:2px solid ${T.key};border-left-width:5px"></i>核心流程經過的頁面</span>`, sys: `<span><i style="border:1.5px dashed ${T.sys};background:${T.sysbg}"></i>系統或站方處理</span>`, q: '<span><b class="n q"></b>判斷</span>', num: '<span><b class="n">1</b>依序進行</span>', loop: `<span><u style="width:22px;border-top:2px dashed ${T.key}"></u>重來一次</span>` })[l]).join('')}</div>`
+  `<div class="leg"><b>圖例</b>${L.map((l) => ({ page: '<span><i></i>頁面</span>', act: '<span><i></i>使用者操作</span>', key: `<span><i style="border:2px solid ${T.key};border-left-width:5px"></i>${D.words?.key ?? '關鍵步驟'}</span>`, core: `<span><i style="border:2px solid ${T.key};border-left-width:5px"></i>核心流程經過的頁面</span>`, sys: `<span><i style="border:1.5px dashed ${T.sys};background:${T.sysbg}"></i>${D.words?.sys ?? '系統或站方處理'}</span>`, q: '<span><b class="n q"></b>判斷</span>', num: `<span><b class="n">1</b>${D.words?.num ?? '依序進行'}</span>`, loop: `<span><u style="width:22px;border-top:2px dashed ${T.key}"></u>重來一次</span>` })[l]).join('')}</div>`
 const card = (c, cls = '') =>
   `<div class="card ${c.key ? 'key' : ''} ${c.sys ? 'sys' : ''} ${cls}" ${c.id ? `data-id="${c.id}"` : ''}>${c.n !== undefined ? `<div style="display:flex;gap:11px;align-items:${c.s ? 'flex-start' : 'center'}">${c.n === '?' ? '<span class="n q"><i>?</i></span>' : `<span class="n">${c.n}</span>`}<div><b>${E(c.t)}</b>${c.s ? `<small>${E(c.s)}</small>` : ''}</div></div>` : `<b>${E(c.t)}</b>${c.s ? `<small>${E(c.s)}</small>` : ''}`}</div>`
 const P = {
@@ -52,7 +53,7 @@ const P = {
       )
       .join('')}</div>
     <div style="display:flex;align-items:center;gap:14px"><h2 style="font-size:16px">可以去的地方</h2><span class="mono" style="font-size:11.5px;color:${T.sub}">SITEMAP</span><i style="flex:1;height:1px;background:${T.line}"></i></div><p style="font-size:12.5px;color:${T.sub};margin:5px 0 16px">${E(r.nav)}</p>
-    <div class="col" style="width:220px;margin:0 auto 40px" data-id="root"><h3 style="height:46px;justify-content:center;border-radius:4px">${E(r.root)}</h3></div><div style="display:grid;grid-template-columns:repeat(${r.map.length},1fr);gap:14px;align-items:start">${r.map.map((c, i) => `<div data-col="${i}">${card({ ...c, id: 'c' + i })}<div style="display:grid;gap:7px;margin:8px 0 0 22px">${c.c.map((x, k) => card({ ...x, id: `c${i}k${k}` })).join('')}</div></div>`).join('')}</div>
+    <div class="col" style="width:220px;margin:0 auto 40px" data-id="root"><h3 style="height:46px;justify-content:center;border-radius:4px">${E(r.root)}</h3></div><div style="display:grid;grid-template-columns:repeat(${r.map.length},1fr);gap:14px;align-items:start">${r.map.map((c, i) => `<div data-col="${i}">${card({ ...c, id: 'c' + i })}<div style="display:grid;gap:7px;margin:8px 0 0 22px">${(c.c ?? []).map((x, k) => card({ ...x, id: `c${i}k${k}` })).join('')}</div></div>`).join('')}</div>
     <div style="display:flex;align-items:center;gap:14px;margin-top:34px"><h2 style="font-size:16px">${E('主要任務：' + r.task.t)}</h2><span class="mono" style="font-size:11.5px;color:${T.sub}">KEY TASK FLOW</span><i style="flex:1;height:1px;background:${T.line}"></i></div><p style="font-size:12.5px;color:${T.sub};margin:5px 0 26px">${E(r.task.s)}</p>
     <div style="display:grid;grid-template-columns:repeat(4,1fr);gap:44px 40px">${r.task.steps.map((s, i) => `<div style="position:relative">${s.sys ? `<small style="position:absolute;top:-20px;left:2px;font-size:11.5px;font-weight:700;color:${T.sub}">由 ${E(s.by || '系統')}</small>` : ''}${card({ ...s, id: 't' + i })}</div>`).join('')}</div><div style="height:6px"></div>${leg(['page', 'key', 'num', 'sys', 'q'])}</main><script>window.TASK=${JSON.stringify(r.task.steps.map((s) => ({ no: s.no })))}</script>`,
 }
@@ -142,16 +143,23 @@ const LINES = (T) => {
       if (!z) return
       if (z.y - a.y < 10) line(`M${a.r + 2} ${a.cy}H${z.x - 3}`)
       else {
-        const m = a.b + 14
+        // 從這一排最高的框下面繞過去，線才不會穿過別的框
+        const row = TASK.map((_, k) => R('t' + k)).filter((q) => Math.abs(q.y - a.y) < 10)
+        const m = Math.max(...row.map((q) => q.b)) + 12
         line(`M${a.cx} ${a.b}V${m}H${z.cx}V${z.y - 3}`)
+        if (s.no) word(s.no, a.cx + 6, a.b + 1)
       }
-      if (s.no) word(s.no, a.cx + 6, a.b + 1)
+      if (s.no && z.y - a.y < 10) word(s.no, (a.r + z.x) / 2 - 5 - s.no.length * 6, a.cy - 24)
     })
 }
 ;(async () => {
   const b = await chromium.launch(),
     p = await b.newPage({ viewport: { width: 1200, height: 800 }, deviceScaleFactor: 2 }),
-    J = [['ia', P.ia()], ['flow', P.flow()], ...D.roles.map((r) => ['role-' + r.id, P.role(r)])]
+    J = [
+      ...(D.ia ? [['ia', P.ia()]] : []),
+      ...(D.flow ? [['flow', P.flow()]] : []),
+      ...D.roles.map((r) => ['role-' + r.id, P.role(r)]),
+    ]
   for (const [k, h] of J) {
     await p.setContent(`<!doctype html><meta charset="utf-8"><style>${CSS}</style><body>${h}`)
     await p.evaluate(LINES, T)

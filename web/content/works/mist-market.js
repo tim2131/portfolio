@@ -14,7 +14,7 @@ export default {
     prototype:
       'https://www.figma.com/proto/GAjMKMiiTYiI0cJrCp59nC/?node-id=48-8645&starting-point-node-id=48%3A8645&page-id=24%3A18&scaling=scale-down&content-scaling=fixed&hide-ui=1',
     figma: 'https://www.figma.com/design/GAjMKMiiTYiI0cJrCp59nC/',
-    proposal: 'proposals/mist-proposal.pdf?v=3',
+    proposal: 'proposals/mist-proposal.pdf?v=4',
   },
 
   // Figma 播放模式的起點 [頁面編號, 畫面編號]：依看的裝置直接開對應的版本
@@ -84,39 +84,53 @@ export default {
       {
         title: '使用者流程',
         note: '先付款才寄出，錢直接進賣家的帳戶。結標前五分鐘有人出價會自動延長，不用怕最後一秒被搶走。',
-        src: 'cases/arch/mist-flow.webp?v=1',
+        src: 'cases/arch/mist-flow.webp?v=2',
         w: 2400,
         h: 2386,
       },
       {
         title: '資訊架構',
         note: '前台 26 頁、會員 8 頁、管理後台 13 頁。紅框是一次買賣會經過的頁面。',
-        src: 'cases/arch/mist-ia.webp?v=2',
+        src: 'cases/arch/mist-ia.webp?v=3',
         w: 2400,
         h: 2224,
       },
     ],
     roles: [
       {
+        title: '訪客',
+        note: '看有沒有喜歡的蟲、能不能信任，再決定註冊。',
+        src: 'cases/arch/mist-role-visitor.webp?v=1',
+        w: 2400,
+        h: 2040,
+      },
+      {
         title: '買家',
         note: '找到想要的尺寸和產地，放心付款，拿到活的。',
-        src: 'cases/arch/mist-role-buyer.webp?v=2',
+        src: 'cases/arch/mist-role-buyer.webp?v=3',
         w: 2400,
         h: 1868,
       },
       {
         title: '賣家',
         note: '上架快一點，收到錢再寄，少回答重複的問題。',
-        src: 'cases/arch/mist-role-seller.webp?v=1',
+        src: 'cases/arch/mist-role-seller.webp?v=2',
         w: 2400,
         h: 1868,
       },
       {
         title: '管理員',
         note: '擋掉不能賣的和詐騙，幫買賣雙方處理問題。',
-        src: 'cases/arch/mist-role-admin.webp?v=1',
+        src: 'cases/arch/mist-role-admin.webp?v=2',
         w: 2400,
         h: 1868,
+      },
+      {
+        title: '站長',
+        note: '找人一起管，開放交易前把該設定的都設好。',
+        src: 'cases/arch/mist-role-owner.webp?v=1',
+        w: 2400,
+        h: 1966,
       },
     ],
   },
